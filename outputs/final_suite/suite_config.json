@@ -1,0 +1,56 @@
+{
+  "dataset": "digits",
+  "classes": null,
+  "fractions": [
+    1.0,
+    0.5,
+    0.25,
+    0.1,
+    0.05
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "epochs": 80,
+  "batch_size": 16,
+  "learning_rate": 0.03,
+  "test_size": 0.25,
+  "split_seed": 2027,
+  "qnn_layers": 5,
+  "classical_hidden_units": null,
+  "device": "cpu",
+  "data_dir": null,
+  "output_dir": "outputs\\final_suite",
+  "run_name": null,
+  "save_checkpoints": true,
+  "notes": "",
+  "extra": {},
+  "environment": {
+    "python": "3.13.7",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "machine": "AMD64",
+    "torch": "2.12.1+cpu",
+    "numpy": "2.3.1",
+    "pandas": "3.0.3",
+    "scikit_learn": "1.9.0",
+    "torch_num_threads": "6",
+    "cuda_available": "False"
+  },
+  "datasets": [
+    "heart",
+    "digits",
+    "fashion_mnist",
+    "breast_cancer",
+    "ionosphere"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "methodology": "5-fold CV logistic regression on the amplitude-encoded training pool: (a) on raw encoded features (linear separability); (b) on upper-triangle outer-product features x x^T (the even-quadratic function class that bounds the AmplitudeQNN readout, since <Z_q> = x^T A_q x and f(x)=f(-x) exactly; measured max|f(x)-f(-x)| = 0.0). cos_class_means is the cosine between the two class-mean vectors of the encoded inputs.",
+  "max_abs_sign_asymmetry": 0.0,
+  "datasets": {
+    "breast_cancer": {
+      "cos_class_means": -0.959,
+      "linear_logreg_cv_accuracy": 0.967,
+      "even_quadratic_logreg_cv_accuracy": 0.76
+    },
+    "heart": {
+      "cos_class_means": -0.984,
+      "linear_logreg_cv_accuracy": 0.866,
+      "even_quadratic_logreg_cv_accuracy": 0.638
+    },
+    "ionosphere": {
+      "cos_class_means": -0.843,
+      "linear_logreg_cv_accuracy": 0.844,
+      "even_quadratic_logreg_cv_accuracy": 0.897
+    },
+    "digits": {
+      "cos_class_means": 0.899,
+      "linear_logreg_cv_accuracy": 0.978,
+      "even_quadratic_logreg_cv_accuracy": 0.978
+    },
+    "fashion_mnist": {
+      "cos_class_means": 0.982,
+      "linear_logreg_cv_accuracy": 0.785,
+      "even_quadratic_logreg_cv_accuracy": 0.789
+    }
+  }
+}

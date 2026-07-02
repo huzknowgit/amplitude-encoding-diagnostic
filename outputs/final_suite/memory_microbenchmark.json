@@ -1,0 +1,17 @@
+{
+  "note": "Process-wide RSS measured around one representative 80-epoch training run per model (digits, fraction 1.0, seed 0), after the resources.py Win32 signature fix. The results.csv memory columns of the 2026-07-02 final_suite run recorded 0.0 due to that bug and must not be interpreted; timing columns were unaffected.",
+  "measurements": {
+    "ClassicalTinyNN": {
+      "rss_before_mb": 311.0,
+      "rss_after_mb": 380.4,
+      "peak_rss_mb": 380.4,
+      "train_seconds": 3.43
+    },
+    "AmplitudeQNN": {
+      "rss_before_mb": 381.2,
+      "rss_after_mb": 386.4,
+      "peak_rss_mb": 386.4,
+      "train_seconds": 6.81
+    }
+  }
+}
