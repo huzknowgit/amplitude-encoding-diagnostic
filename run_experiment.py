@@ -73,6 +73,20 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Override automatic classical hidden-width parameter matching.",
     )
+    parser.add_argument(
+        "--model-variant",
+        type=str,
+        default="amplitude",
+        choices=["amplitude", "reuploading"],
+        help="Quantum model: amplitude-encoded baseline or data re-uploading remedy.",
+    )
+    parser.add_argument(
+        "--preprocessing-variant",
+        type=str,
+        default="baseline",
+        choices=["baseline", "bias_pad", "positive_orthant"],
+        help="Symmetry-breaking preprocessing remedy applied to the dataset.",
+    )
     parser.add_argument("--device", type=str, default="cpu", choices=["cpu", "cuda"])
     parser.add_argument(
         "--no-checkpoints",
@@ -117,6 +131,8 @@ def main() -> None:
         split_seed=args.split_seed,
         qnn_layers=args.qnn_layers,
         classical_hidden_units=args.classical_hidden_units,
+        model_variant=args.model_variant,
+        preprocessing_variant=args.preprocessing_variant,
         device=args.device,
         data_dir=args.data_dir,
         output_dir=args.output_dir,

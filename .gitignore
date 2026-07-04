@@ -12,3 +12,4 @@ outputs/*
 !outputs/.gitkeep
 # Version the paper-grade final suite (results referenced by the dissertation)
 !outputs/final_suite/
+.claude/worktrees/

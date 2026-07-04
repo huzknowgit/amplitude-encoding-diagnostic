@@ -9,6 +9,7 @@ from .common import DatasetBundle, make_dataset_bundle
 def load_dataset(
     test_size: float = 0.25,
     split_seed: int = 2027,
+    preprocessing_variant: str = "baseline",
     **_: object,
 ) -> DatasetBundle:
     """Load Breast Cancer Wisconsin with train-only standardization."""
@@ -26,4 +27,5 @@ def load_dataset(
         standardize=True,
         image_shape=None,
         preprocessing=(),
+        preprocessing_variant=preprocessing_variant,
     )

@@ -6,13 +6,14 @@ import numpy as np
 from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 
-from .common import DatasetBundle, amplitude_normalize
+from .common import DatasetBundle, amplitude_normalize, make_dataset_bundle
 
 
 def load_dataset(
     classes: Sequence[int] | None = None,
     test_size: float = 0.25,
     split_seed: int = 2027,
+    preprocessing_variant: str = "baseline",
     **_: object,
 ) -> DatasetBundle:
     """Load the existing 3-vs-8 sklearn digits amplitude-encoding task."""
@@ -27,6 +28,25 @@ def load_dataset(
     raw_X = digits.images[mask].reshape(-1, 64).astype(np.float32) / 16.0
     labels = digits.target[mask].astype(np.int64)
     y = (labels == class_b).astype(np.float32)
+
+    if preprocessing_variant != "baseline":
+        # Remedy arms go through the shared factory (same split parameters and
+        # stratification, so the train/test partition is identical); the
+        # baseline keeps the original hand-built path byte-for-byte.
+        return make_dataset_bundle(
+            raw_X=raw_X,
+            labels=labels,
+            classes=resolved_classes,
+            dataset_name="digits",
+            display_name="Digits 3 vs 8",
+            source="sklearn.datasets.load_digits",
+            test_size=test_size,
+            split_seed=split_seed,
+            standardize=False,
+            image_shape=(8, 8),
+            preprocessing=("scale_pixels_by_16",),
+            preprocessing_variant=preprocessing_variant,
+        )
 
     split = train_test_split(
         raw_X,

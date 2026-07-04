@@ -12,6 +12,7 @@ def load_dataset(
     test_size: float = 0.25,
     split_seed: int = 2027,
     data_dir: str | Path | None = None,
+    preprocessing_variant: str = "baseline",
     **_: object,
 ) -> DatasetBundle:
     """Load the binary UCI Heart Disease/Statlog task from OpenML."""
@@ -30,4 +31,5 @@ def load_dataset(
         standardize=True,
         image_shape=None,
         preprocessing=(),
+        preprocessing_variant=preprocessing_variant,
     )

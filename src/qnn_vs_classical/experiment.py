@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import torch
 from torch import nn
@@ -35,6 +36,7 @@ from .models import (
     matched_classical_hidden_units,
     qnn_parameter_count,
 )
+from .models_reuploading import ReuploadingQNN, coverage_layers
 from .reporting import (
     combined_summary_table,
     plot_accuracy,
@@ -62,6 +64,8 @@ class ExperimentConfig:
     split_seed: int = 2027
     qnn_layers: int = 5
     classical_hidden_units: int | None = None
+    model_variant: str = "amplitude"  # "amplitude" | "reuploading"
+    preprocessing_variant: str = "baseline"  # "baseline" | "bias_pad" | "positive_orthant"
     device: str = "cpu"
     data_dir: Path | None = None
     output_dir: Path | None = None
@@ -111,17 +115,60 @@ def _resolved_classical_hidden_units(config: ExperimentConfig, bundle: DatasetBu
 def _make_models(
     config: ExperimentConfig, bundle: DatasetBundle, seed: int
 ) -> dict[str, nn.Module]:
-    """Build both models under the same seed so initialization is paired."""
+    """Build both models under the same seed so initialization is paired.
+
+    The classical control is always parameter-matched to the *amplitude*
+    baseline QNN (independent of ``model_variant``) so it is identical across
+    remedy arms and anchors cross-arm comparisons.
+    """
 
     hidden_units = _resolved_classical_hidden_units(config, bundle)
     set_global_seed(seed)
     classical = ClassicalTinyNN(input_dim=bundle.input_dimension, hidden_units=hidden_units)
     set_global_seed(seed)
-    qnn = AmplitudeQNN(n_qubits=bundle.n_qubits, n_layers=config.qnn_layers)
+    if config.model_variant == "reuploading":
+        n_features = int(bundle.original_feature_count)
+        quantum: nn.Module = ReuploadingQNN(
+            n_qubits=bundle.n_qubits,
+            n_layers=coverage_layers(n_features, bundle.n_qubits),
+            n_features=n_features,
+        )
+        quantum_name = "ReuploadingQNN"
+    else:
+        quantum = AmplitudeQNN(n_qubits=bundle.n_qubits, n_layers=config.qnn_layers)
+        quantum_name = "AmplitudeQNN"
     return {
         "ClassicalTinyNN": classical,
-        "AmplitudeQNN": qnn,
+        quantum_name: quantum,
     }
+
+
+def _model_inputs(
+    model_name: str, bundle: DatasetBundle
+) -> tuple[np.ndarray, np.ndarray]:
+    """Training/test inputs per model.
+
+    The re-uploading circuit consumes the raw (scaled, padded, NOT
+    amplitude-normalized) features because its input enters through rotation
+    angles, not amplitudes; every other model gets the amplitude-normalized
+    inputs, exactly as in the baseline protocol.
+    """
+
+    if model_name == "ReuploadingQNN":
+        return bundle.raw_X_train, bundle.raw_X_test
+    return bundle.X_train, bundle.X_test
+
+
+def _validate_variants(config: ExperimentConfig) -> None:
+    if config.model_variant not in {"amplitude", "reuploading"}:
+        raise ValueError(f"Unknown model_variant {config.model_variant!r}")
+    if config.preprocessing_variant not in {"baseline", "bias_pad", "positive_orthant"}:
+        raise ValueError(f"Unknown preprocessing_variant {config.preprocessing_variant!r}")
+    if config.model_variant == "reuploading" and config.preprocessing_variant != "baseline":
+        raise ValueError(
+            "Run one remedy per arm: model_variant='reuploading' requires "
+            "preprocessing_variant='baseline'."
+        )
 
 
 def _parameter_counts(config: ExperimentConfig, bundle: DatasetBundle) -> dict[str, int]:
@@ -137,6 +184,7 @@ def run_experiment(config: ExperimentConfig) -> dict[str, Path]:
     if config.device == "cuda" and not torch.cuda.is_available():
         raise ValueError("CUDA was requested, but torch.cuda.is_available() is false.")
 
+    _validate_variants(config)
     dataset_name = canonical_dataset_name(config.dataset)
     bundle = load_dataset(
         dataset_name,
@@ -144,6 +192,7 @@ def run_experiment(config: ExperimentConfig) -> dict[str, Path]:
         test_size=config.test_size,
         split_seed=config.split_seed,
         data_dir=config.data_dir,
+        preprocessing_variant=config.preprocessing_variant,
     )
     diagnostics = dataset_diagnostics(bundle)
     model_parameter_counts = _parameter_counts(config, bundle)
@@ -199,11 +248,12 @@ def run_experiment(config: ExperimentConfig) -> dict[str, Path]:
                 # subsets never collide across conditions.
                 subset_seed = int(seed + 10_000 * round(fraction * 1000))
                 subset = stratified_subset_indices(bundle.y_train, fraction, subset_seed)
-                X_train = bundle.X_train[subset]
                 y_train = bundle.y_train[subset]
 
                 models = _make_models(config, bundle, seed=seed)
                 for model_name, model in models.items():
+                    model_X_train_full, model_X_test = _model_inputs(model_name, bundle)
+                    X_train = model_X_train_full[subset]
                     grad = gradient_diagnostics(
                         model,
                         X_train,
@@ -216,7 +266,7 @@ def run_experiment(config: ExperimentConfig) -> dict[str, Path]:
                         model,
                         X_train,
                         y_train,
-                        bundle.X_test,
+                        model_X_test,
                         bundle.y_test,
                         seed=seed,
                         epochs=config.epochs,

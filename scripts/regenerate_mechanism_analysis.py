@@ -44,11 +44,11 @@ COLUMNS = (
 )
 
 
-def _compute_rows() -> list[dict[str, object]]:
+def _compute_rows(preprocessing_variant: str = "baseline") -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for name in DATASETS:
         try:
-            bundle = load_dataset(name)
+            bundle = load_dataset(name, preprocessing_variant=preprocessing_variant)
         except Exception as exc:  # noqa: BLE001 - offline download failure is expected
             if name == "fashion_mnist":
                 print(
@@ -115,14 +115,25 @@ def main(argv: list[str] | None = None) -> int:
         "--out",
         type=Path,
         default=None,
-        help="Output CSV path (default: <suite>/diagnostic_table.csv).",
+        help="Output CSV path (default: <suite>/diagnostic_table[_<variant>].csv).",
+    )
+    parser.add_argument(
+        "--preprocessing-variant",
+        type=str,
+        default="baseline",
+        choices=["baseline", "bias_pad", "positive_orthant"],
+        help="Compute the diagnostics AFTER applying this remedy (predicts recovery).",
     )
     args = parser.parse_args(argv)
 
     suite: Path = args.suite
-    out_path: Path = args.out if args.out is not None else suite / "diagnostic_table.csv"
+    variant: str = args.preprocessing_variant
+    default_name = (
+        "diagnostic_table.csv" if variant == "baseline" else f"diagnostic_table_{variant}.csv"
+    )
+    out_path: Path = args.out if args.out is not None else suite / default_name
 
-    rows = _compute_rows()
+    rows = _compute_rows(variant)
     if not rows:
         print("ERROR: no datasets could be loaded; nothing to write.", file=sys.stderr)
         return 1
@@ -130,9 +141,10 @@ def main(argv: list[str] | None = None) -> int:
     frame = pd.DataFrame(rows, columns=list(COLUMNS))
     out_path.parent.mkdir(parents=True, exist_ok=True)
     frame.to_csv(out_path, index=False)
-    print(f"Wrote {len(frame)} rows to {out_path}")
+    print(f"Wrote {len(frame)} rows to {out_path} (preprocessing_variant={variant})")
 
-    _print_comparison(rows, suite)
+    if variant == "baseline":
+        _print_comparison(rows, suite)
     return 0
 
 

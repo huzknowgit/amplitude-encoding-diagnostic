@@ -126,10 +126,11 @@ def _diagnostics_for_bundle(bundle: object) -> dict[str, float]:
         }
     X_train = bundle.X_train  # type: ignore[attr-defined]
     y_train = bundle.y_train  # type: ignore[attr-defined]
+    t_value = float(class_mean_trace_distance(X_train, y_train))
     return {
         "cos_class_means": float(class_mean_cosine(X_train, y_train)),
-        "trace_distance": float(class_mean_trace_distance(X_train, y_train)),
-        "helstrom_ceiling": float(helstrom_ceiling(X_train, y_train)),
+        "trace_distance": t_value,
+        "helstrom_ceiling": float(helstrom_ceiling(t_value)),
     }
 
 

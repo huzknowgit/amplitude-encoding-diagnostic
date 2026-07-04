@@ -40,6 +40,7 @@ def load_dataset(
     test_size: float = 0.25,
     split_seed: int = 2027,
     data_dir: str | Path | None = None,
+    preprocessing_variant: str = "baseline",
 ) -> DatasetBundle:
     """Load a named binary dataset through the shared experiment interface."""
 
@@ -51,5 +52,11 @@ def load_dataset(
             test_size=test_size,
             split_seed=split_seed,
             data_dir=data_dir,
+            preprocessing_variant=preprocessing_variant,
         )
-    return loader(test_size=test_size, split_seed=split_seed, data_dir=data_dir)
+    return loader(
+        test_size=test_size,
+        split_seed=split_seed,
+        data_dir=data_dir,
+        preprocessing_variant=preprocessing_variant,
+    )

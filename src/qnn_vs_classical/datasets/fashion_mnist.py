@@ -46,6 +46,7 @@ def load_dataset(
     data_dir: str | Path | None = None,
     image_size: tuple[int, int] = (8, 8),
     max_per_class: int | None = 1600,
+    preprocessing_variant: str = "baseline",
     **_: object,
 ) -> DatasetBundle:
     """Load a binary Fashion-MNIST task through torchvision.
@@ -101,6 +102,7 @@ def load_dataset(
         test_size=test_size,
         split_seed=split_seed,
         standardize=False,
+        preprocessing_variant=preprocessing_variant,
         image_shape=image_size,
         preprocessing=(
             "scale_pixels_by_255",

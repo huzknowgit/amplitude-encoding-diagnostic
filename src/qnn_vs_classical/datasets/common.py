@@ -7,6 +7,10 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
+from ..remedies import PositiveOrthantScaler, append_bias_feature
+
+PREPROCESSING_VARIANTS = ("baseline", "bias_pad", "positive_orthant")
+
 
 @dataclass(frozen=True)
 class DatasetBundle:
@@ -110,6 +114,7 @@ def make_dataset_bundle(
     standardize: bool,
     image_shape: tuple[int, int] | None,
     preprocessing: Sequence[str],
+    preprocessing_variant: str = "baseline",
 ) -> DatasetBundle:
     """Create the fixed split, optional scaler fit on train only, padding, and amplitudes.
 
@@ -121,7 +126,19 @@ def make_dataset_bundle(
     statistics) and applies equally to both models, preserving fairness. In a
     deployment scenario with genuinely scarce data the scaler would be fit on
     the subset only; see the report's threats-to-validity section.
+
+    ``preprocessing_variant`` selects a symmetry-breaking remedy (see
+    ``remedies.py``): "positive_orthant" replaces standardization with a
+    train-fit min-max map into [0.05, 1] so class means cannot become
+    antipodal; "bias_pad" keeps the dataset's usual scaling and then appends
+    a constant 1.0 feature, so no two encoded states can be antipodal.
     """
+
+    if preprocessing_variant not in PREPROCESSING_VARIANTS:
+        raise ValueError(
+            f"Unknown preprocessing_variant {preprocessing_variant!r}; "
+            f"expected one of {PREPROCESSING_VARIANTS}"
+        )
 
     raw_X = np.asarray(raw_X, dtype=np.float32)
     mask, y, resolved_classes = binary_targets(labels, classes)
@@ -142,11 +159,25 @@ def make_dataset_bundle(
     preprocessed_test = raw_X_test.astype(np.float32, copy=False)
 
     steps = list(preprocessing)
-    if standardize:
+    if preprocessing_variant == "positive_orthant":
+        # Remedy: replaces standardization entirely (its point is to avoid the
+        # centering that produces antipodal class means).
+        orthant_scaler = PositiveOrthantScaler()
+        preprocessed_train = orthant_scaler.fit_transform(preprocessed_train).astype(np.float32)
+        preprocessed_test = orthant_scaler.transform(preprocessed_test).astype(np.float32)
+        steps.append("positive_orthant_minmax_train_split_only")
+    elif standardize:
         scaler = StandardScaler()
         preprocessed_train = scaler.fit_transform(preprocessed_train).astype(np.float32)
         preprocessed_test = scaler.transform(preprocessed_test).astype(np.float32)
         steps.append("standardize_train_split_only")
+
+    if preprocessing_variant == "bias_pad":
+        # Remedy: appended AFTER any standardization (a constant column would
+        # otherwise be zeroed by the scaler), before padding/normalization.
+        preprocessed_train = append_bias_feature(preprocessed_train).astype(np.float32)
+        preprocessed_test = append_bias_feature(preprocessed_test).astype(np.float32)
+        steps.append("append_bias_feature_1.0")
 
     encoded_train = pad_features_to_power_of_two(preprocessed_train)
     encoded_test = pad_features_to_power_of_two(preprocessed_test)
