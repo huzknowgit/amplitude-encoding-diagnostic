@@ -1,0 +1,46 @@
+{
+  "dataset": "torchvision.datasets.FashionMNIST",
+  "dataset_name": "fashion_mnist",
+  "display_name": "Fashion-MNIST Pullover vs Coat",
+  "classes": [
+    2,
+    4
+  ],
+  "image_shape": [
+    8,
+    8
+  ],
+  "feature_count": 128,
+  "original_feature_count": 64,
+  "encoded_feature_count": 128,
+  "qubits_for_amplitude_encoding": 7,
+  "train_size": 2400,
+  "test_size": 800,
+  "train_class_counts": {
+    "2": 1200,
+    "4": 1200
+  },
+  "test_class_counts": {
+    "2": 400,
+    "4": 400
+  },
+  "preprocessing": [
+    "scale_pixels_by_255",
+    "resize_to_8x8",
+    "stratified_cap_1600_per_class_seed_2027",
+    "append_bias_feature_1.0",
+    "zero_pad_to_128"
+  ],
+  "pre_amplitude_feature_range_train": [
+    0.0,
+    1.0
+  ],
+  "amplitude_norm_range_train": [
+    0.9999998807907104,
+    1.0000001192092896
+  ],
+  "amplitude_norm_range_test": [
+    0.9999998807907104,
+    1.0000001192092896
+  ]
+}

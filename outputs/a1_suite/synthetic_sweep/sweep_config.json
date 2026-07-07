@@ -1,0 +1,21 @@
+{
+  "cos_values": [
+    -1.0,
+    -0.98,
+    -0.95,
+    -0.9,
+    -0.8,
+    -0.6,
+    -0.3,
+    0.0,
+    0.5
+  ],
+  "seeds": 10,
+  "epochs": 80,
+  "output_dir": "outputs\\a1_suite\\synthetic_sweep",
+  "quick": false,
+  "batch_size": 16,
+  "learning_rate": 0.03,
+  "qnn_layers": 5,
+  "diagnostics_available": true
+}

@@ -1,0 +1,20 @@
+2026-07-05 01:18:29,408 dataset=fashion_mnist input_dimension=64 n_qubits=6 classical_hidden_units=1
+2026-07-05 01:18:40,901 [001/100] dataset=fashion_mnist fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.801 time=11.49s
+2026-07-05 01:22:18,960 [002/100] dataset=fashion_mnist fraction=1.00 seed=0 model=ReuploadingQNN acc=0.796 time=218.03s
+2026-07-05 01:22:29,868 [003/100] dataset=fashion_mnist fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.776 time=10.89s
+2026-07-05 01:26:02,549 [004/100] dataset=fashion_mnist fraction=1.00 seed=1 model=ReuploadingQNN acc=0.790 time=212.66s
+2026-07-05 01:26:14,320 [005/100] dataset=fashion_mnist fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.811 time=11.76s
+2026-07-05 01:30:00,966 [006/100] dataset=fashion_mnist fraction=1.00 seed=2 model=ReuploadingQNN acc=0.819 time=226.63s
+2026-07-05 01:30:13,259 [007/100] dataset=fashion_mnist fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.802 time=12.28s
+2026-07-05 01:33:57,280 [008/100] dataset=fashion_mnist fraction=1.00 seed=3 model=ReuploadingQNN acc=0.796 time=223.99s
+2026-07-05 01:34:08,275 [009/100] dataset=fashion_mnist fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.807 time=10.98s
+2026-07-05 01:37:36,754 [010/100] dataset=fashion_mnist fraction=1.00 seed=4 model=ReuploadingQNN acc=0.795 time=208.46s
+2026-07-05 01:37:47,755 [011/100] dataset=fashion_mnist fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.801 time=10.98s
+2026-07-05 01:41:43,949 [012/100] dataset=fashion_mnist fraction=1.00 seed=5 model=ReuploadingQNN acc=0.791 time=236.17s
+2026-07-05 01:41:58,491 [013/100] dataset=fashion_mnist fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.800 time=14.51s
+2026-07-05 01:46:19,902 [014/100] dataset=fashion_mnist fraction=1.00 seed=6 model=ReuploadingQNN acc=0.786 time=261.38s
+2026-07-05 01:46:32,468 [015/100] dataset=fashion_mnist fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.799 time=12.55s
+2026-07-05 01:50:27,012 [016/100] dataset=fashion_mnist fraction=1.00 seed=7 model=ReuploadingQNN acc=0.802 time=234.52s
+2026-07-05 01:50:39,612 [017/100] dataset=fashion_mnist fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.812 time=12.58s
+2026-07-05 01:54:36,501 [018/100] dataset=fashion_mnist fraction=1.00 seed=8 model=ReuploadingQNN acc=0.801 time=236.86s
+2026-07-05 01:54:49,721 [019/100] dataset=fashion_mnist fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.791 time=13.21s

@@ -1,0 +1,43 @@
+{
+  "dataset": "sklearn.datasets.load_digits",
+  "dataset_name": "digits",
+  "display_name": "Digits 3 vs 8",
+  "classes": [
+    3,
+    8
+  ],
+  "image_shape": [
+    8,
+    8
+  ],
+  "feature_count": 64,
+  "original_feature_count": 64,
+  "encoded_feature_count": 64,
+  "qubits_for_amplitude_encoding": 6,
+  "train_size": 267,
+  "test_size": 90,
+  "train_class_counts": {
+    "3": 137,
+    "8": 130
+  },
+  "test_class_counts": {
+    "3": 46,
+    "8": 44
+  },
+  "preprocessing": [
+    "scale_pixels_by_16",
+    "positive_orthant_minmax_train_split_only"
+  ],
+  "pre_amplitude_feature_range_train": [
+    0.05000000074505806,
+    1.0
+  ],
+  "amplitude_norm_range_train": [
+    0.9999998807907104,
+    1.0000001192092896
+  ],
+  "amplitude_norm_range_test": [
+    0.9999999403953552,
+    1.0000001192092896
+  ]
+}

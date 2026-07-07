@@ -1,0 +1,40 @@
+{
+  "dataset": "sklearn.datasets.fetch_openml(data_id=59)",
+  "dataset_name": "ionosphere",
+  "display_name": "Ionosphere",
+  "classes": [
+    "b",
+    "g"
+  ],
+  "image_shape": null,
+  "feature_count": 64,
+  "original_feature_count": 34,
+  "encoded_feature_count": 64,
+  "qubits_for_amplitude_encoding": 6,
+  "train_size": 263,
+  "test_size": 88,
+  "train_class_counts": {
+    "b": 94,
+    "g": 169
+  },
+  "test_class_counts": {
+    "b": 32,
+    "g": 56
+  },
+  "preprocessing": [
+    "positive_orthant_minmax_train_split_only",
+    "zero_pad_to_64"
+  ],
+  "pre_amplitude_feature_range_train": [
+    0.0,
+    1.0
+  ],
+  "amplitude_norm_range_train": [
+    0.9999998807907104,
+    1.0000001192092896
+  ],
+  "amplitude_norm_range_test": [
+    0.9999998807907104,
+    1.0000001192092896
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "dataset": "sklearn.datasets.fetch_openml(data_id=53)",
+  "dataset_name": "heart",
+  "display_name": "Heart Disease",
+  "classes": [
+    "absent",
+    "present"
+  ],
+  "image_shape": null,
+  "feature_count": 16,
+  "original_feature_count": 13,
+  "encoded_feature_count": 16,
+  "qubits_for_amplitude_encoding": 4,
+  "train_size": 202,
+  "test_size": 68,
+  "train_class_counts": {
+    "absent": 112,
+    "present": 90
+  },
+  "test_class_counts": {
+    "absent": 38,
+    "present": 30
+  },
+  "preprocessing": [
+    "positive_orthant_minmax_train_split_only",
+    "zero_pad_to_16"
+  ],
+  "pre_amplitude_feature_range_train": [
+    0.0,
+    1.0
+  ],
+  "amplitude_norm_range_train": [
+    0.9999998807907104,
+    1.0000001192092896
+  ],
+  "amplitude_norm_range_test": [
+    0.9999998807907104,
+    1.0
+  ]
+}
