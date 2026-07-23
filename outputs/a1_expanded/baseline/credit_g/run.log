@@ -1,0 +1,21 @@
+2026-07-22 23:04:21,754 dataset=credit_g input_dimension=64 n_qubits=6 classical_hidden_units=1
+2026-07-22 23:04:25,859 [001/020] dataset=credit_g fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.728 time=4.10s
+2026-07-22 23:04:46,138 [002/020] dataset=credit_g fraction=1.00 seed=0 model=AmplitudeQNN acc=0.704 time=20.27s
+2026-07-22 23:04:50,134 [003/020] dataset=credit_g fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.724 time=3.98s
+2026-07-22 23:05:10,650 [004/020] dataset=credit_g fraction=1.00 seed=1 model=AmplitudeQNN acc=0.724 time=20.51s
+2026-07-22 23:05:14,625 [005/020] dataset=credit_g fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.728 time=3.96s
+2026-07-22 23:05:34,169 [006/020] dataset=credit_g fraction=1.00 seed=2 model=AmplitudeQNN acc=0.696 time=19.54s
+2026-07-22 23:05:38,202 [007/020] dataset=credit_g fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.724 time=4.02s
+2026-07-22 23:05:57,641 [008/020] dataset=credit_g fraction=1.00 seed=3 model=AmplitudeQNN acc=0.672 time=19.43s
+2026-07-22 23:06:01,606 [009/020] dataset=credit_g fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.736 time=3.95s
+2026-07-22 23:06:22,323 [010/020] dataset=credit_g fraction=1.00 seed=4 model=AmplitudeQNN acc=0.700 time=20.71s
+2026-07-22 23:06:26,184 [011/020] dataset=credit_g fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.728 time=3.85s
+2026-07-22 23:06:46,844 [012/020] dataset=credit_g fraction=1.00 seed=5 model=AmplitudeQNN acc=0.712 time=20.65s
+2026-07-22 23:06:50,946 [013/020] dataset=credit_g fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.720 time=4.09s
+2026-07-22 23:07:10,687 [014/020] dataset=credit_g fraction=1.00 seed=6 model=AmplitudeQNN acc=0.712 time=19.73s
+2026-07-22 23:07:14,586 [015/020] dataset=credit_g fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.712 time=3.89s
+2026-07-22 23:07:34,099 [016/020] dataset=credit_g fraction=1.00 seed=7 model=AmplitudeQNN acc=0.716 time=19.51s
+2026-07-22 23:07:38,036 [017/020] dataset=credit_g fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.720 time=3.92s
+2026-07-22 23:07:59,740 [018/020] dataset=credit_g fraction=1.00 seed=8 model=AmplitudeQNN acc=0.676 time=21.70s
+2026-07-22 23:08:05,491 [019/020] dataset=credit_g fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.712 time=5.73s
+2026-07-22 23:08:25,813 [020/020] dataset=credit_g fraction=1.00 seed=9 model=AmplitudeQNN acc=0.708 time=20.31s

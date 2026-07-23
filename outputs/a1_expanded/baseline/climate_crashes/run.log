@@ -1,0 +1,21 @@
+2026-07-22 22:43:43,981 dataset=climate_crashes input_dimension=32 n_qubits=5 classical_hidden_units=2
+2026-07-22 22:43:46,265 [001/020] dataset=climate_crashes fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.970 time=2.28s
+2026-07-22 22:43:54,119 [002/020] dataset=climate_crashes fraction=1.00 seed=0 model=AmplitudeQNN acc=0.889 time=7.85s
+2026-07-22 22:43:56,455 [003/020] dataset=climate_crashes fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.970 time=2.33s
+2026-07-22 22:44:04,157 [004/020] dataset=climate_crashes fraction=1.00 seed=1 model=AmplitudeQNN acc=0.889 time=7.69s
+2026-07-22 22:44:06,728 [005/020] dataset=climate_crashes fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.963 time=2.56s
+2026-07-22 22:44:14,324 [006/020] dataset=climate_crashes fraction=1.00 seed=2 model=AmplitudeQNN acc=0.889 time=7.59s
+2026-07-22 22:44:16,561 [007/020] dataset=climate_crashes fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.970 time=2.23s
+2026-07-22 22:44:24,493 [008/020] dataset=climate_crashes fraction=1.00 seed=3 model=AmplitudeQNN acc=0.874 time=7.93s
+2026-07-22 22:44:26,716 [009/020] dataset=climate_crashes fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.963 time=2.21s
+2026-07-22 22:44:34,346 [010/020] dataset=climate_crashes fraction=1.00 seed=4 model=AmplitudeQNN acc=0.881 time=7.62s
+2026-07-22 22:44:36,531 [011/020] dataset=climate_crashes fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.970 time=2.18s
+2026-07-22 22:44:44,164 [012/020] dataset=climate_crashes fraction=1.00 seed=5 model=AmplitudeQNN acc=0.881 time=7.63s
+2026-07-22 22:44:46,402 [013/020] dataset=climate_crashes fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.948 time=2.22s
+2026-07-22 22:44:54,231 [014/020] dataset=climate_crashes fraction=1.00 seed=6 model=AmplitudeQNN acc=0.881 time=7.82s
+2026-07-22 22:44:56,468 [015/020] dataset=climate_crashes fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.970 time=2.23s
+2026-07-22 22:45:03,892 [016/020] dataset=climate_crashes fraction=1.00 seed=7 model=AmplitudeQNN acc=0.881 time=7.42s
+2026-07-22 22:45:06,140 [017/020] dataset=climate_crashes fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.941 time=2.24s
+2026-07-22 22:45:13,708 [018/020] dataset=climate_crashes fraction=1.00 seed=8 model=AmplitudeQNN acc=0.911 time=7.56s
+2026-07-22 22:45:15,868 [019/020] dataset=climate_crashes fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.956 time=2.15s
+2026-07-22 22:45:23,285 [020/020] dataset=climate_crashes fraction=1.00 seed=9 model=AmplitudeQNN acc=0.896 time=7.41s

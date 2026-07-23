@@ -130,6 +130,11 @@ Barren plateaus in quantum neural network training landscapes. *Nature
 Communications*, 9, 4812. https://doi.org/10.1038/s41467-018-07090-4
 `[verified: nature.com / DOI 10.1038/s41467-018-07090-4]`
 
+Möttönen, M., Vartiainen, J. J., Bergholm, V., & Salomaa, M. M. (2005).
+Transformation of quantum states using uniformly controlled rotations. *Quantum
+Information and Computation*, 5(6), 467–473. arXiv:quant-ph/0407010.
+`[verified: arxiv.org/abs/quant-ph/0407010]`
+
 Pérez-Salinas, A., Cervera-Lierta, A., Gil-Fuster, E., & Latorre, J. I. (2020).
 Data re-uploading for a universal quantum classifier. *Quantum*, 4, 226.
 arXiv:1907.02085. https://doi.org/10.22331/q-2020-02-06-226
@@ -138,6 +143,18 @@ arXiv:1907.02085. https://doi.org/10.22331/q-2020-02-06-226
 Schuld, M. (2021). Supervised quantum machine learning models are kernel
 methods. arXiv:2101.11020.
 `[verified: arxiv.org/abs/2101.11020]`
+
+Schuld, M., & Petruccione, F. (2018). *Supervised Learning with Quantum
+Computers*. Springer. https://doi.org/10.1007/978-3-319-96424-9
+`[verified: link.springer.com / DOI 10.1007/978-3-319-96424-9]`
+
+Wang, X., Wang, Y., & Wu, R. (2026). Towards ultimate accuracy in quantum
+multi-class classification: A trace-distance binary tree AdaBoost classifier.
+arXiv:2602.02120.
+`[verified: arxiv.org/abs/2602.02120 — title/authors confirmed 2026-07-23. Uses
+trace distance between average (class-mean) quantum states as the bipartition
+criterion INSIDE the training algorithm; note same author group as Wang et al.
+2503.01545. Cited only to distinguish from our pre-training screening use.]`
 
 Wang, X., Wang, Y., Qi, B., & Wu, R. (2025). Limitations of amplitude encoding
 on quantum classification. arXiv:2503.01545.

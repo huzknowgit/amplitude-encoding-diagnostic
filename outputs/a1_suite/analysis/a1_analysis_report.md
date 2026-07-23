@@ -45,11 +45,13 @@ evidence of equivalence.
 
 ## Remedy: reuploading
 
-7 of 11 (dataset, fraction) conditions show a Holm-corrected Wilcoxon p < 0.05 for recovery. Per-dataset mean recovery:
+15 of 25 (dataset, fraction) conditions show a Holm-corrected Wilcoxon p < 0.05 for recovery. Per-dataset mean recovery:
 
+- breast_cancer: +24.2 pp mean recovery over fractions
 - digits: -1.9 pp mean recovery over fractions
-- fashion_mnist: -0.3 pp mean recovery over fractions
+- fashion_mnist: -1.9 pp mean recovery over fractions
 - heart: +11.5 pp mean recovery over fractions
+- ionosphere: +1.6 pp mean recovery over fractions
 
 ## Selective recovery (flagged vs. unflagged)
 
@@ -59,4 +61,4 @@ mechanism-confirming quantity: remedies should help where T flags failure.
 
 - bias_pad: flagged +16.8 pp vs. unflagged +0.4 pp; interaction +16.4 pp (95% CI [+12.4, +20.6] pp)
 - positive_orthant: flagged +19.1 pp vs. unflagged -2.1 pp; interaction +21.2 pp (95% CI [+17.7, +25.0] pp)
-- reuploading: flagged +11.5 pp vs. unflagged -1.6 pp; interaction +13.1 pp (95% CI [+10.1, +16.3] pp)
+- reuploading: flagged +17.9 pp vs. unflagged -0.7 pp; interaction +18.6 pp (95% CI [+14.0, +23.5] pp)

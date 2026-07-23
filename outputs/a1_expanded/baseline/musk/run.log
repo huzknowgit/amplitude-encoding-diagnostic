@@ -1,0 +1,21 @@
+2026-07-22 23:08:26,377 dataset=musk input_dimension=256 n_qubits=8 classical_hidden_units=1
+2026-07-22 23:08:53,051 [001/020] dataset=musk fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.951 time=26.66s
+2026-07-22 23:15:25,886 [002/020] dataset=musk fraction=1.00 seed=0 model=AmplitudeQNN acc=0.921 time=392.82s
+2026-07-22 23:15:56,817 [003/020] dataset=musk fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.953 time=30.89s
+2026-07-22 23:22:38,697 [004/020] dataset=musk fraction=1.00 seed=1 model=AmplitudeQNN acc=0.921 time=401.86s
+2026-07-22 23:23:11,904 [005/020] dataset=musk fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.947 time=33.17s
+2026-07-22 23:30:30,847 [006/020] dataset=musk fraction=1.00 seed=2 model=AmplitudeQNN acc=0.924 time=438.91s
+2026-07-22 23:31:01,931 [007/020] dataset=musk fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.955 time=31.05s
+2026-07-22 23:37:44,285 [008/020] dataset=musk fraction=1.00 seed=3 model=AmplitudeQNN acc=0.918 time=402.33s
+2026-07-22 23:38:14,405 [009/020] dataset=musk fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.949 time=30.08s
+2026-07-22 23:44:51,837 [010/020] dataset=musk fraction=1.00 seed=4 model=AmplitudeQNN acc=0.938 time=397.41s
+2026-07-22 23:45:21,062 [011/020] dataset=musk fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.947 time=29.19s
+2026-07-22 23:52:04,052 [012/020] dataset=musk fraction=1.00 seed=5 model=AmplitudeQNN acc=0.916 time=402.97s
+2026-07-22 23:52:35,278 [013/020] dataset=musk fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.943 time=31.19s
+2026-07-22 23:59:28,988 [014/020] dataset=musk fraction=1.00 seed=6 model=AmplitudeQNN acc=0.917 time=413.68s
+2026-07-23 00:00:01,197 [015/020] dataset=musk fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.953 time=32.17s
+2026-07-23 00:05:59,774 [016/020] dataset=musk fraction=1.00 seed=7 model=AmplitudeQNN acc=0.916 time=358.55s
+2026-07-23 00:06:24,105 [017/020] dataset=musk fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.944 time=24.30s
+2026-07-23 00:12:03,995 [018/020] dataset=musk fraction=1.00 seed=8 model=AmplitudeQNN acc=0.910 time=339.87s
+2026-07-23 00:12:28,516 [019/020] dataset=musk fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.952 time=24.49s
+2026-07-23 00:18:07,179 [020/020] dataset=musk fraction=1.00 seed=9 model=AmplitudeQNN acc=0.915 time=338.64s

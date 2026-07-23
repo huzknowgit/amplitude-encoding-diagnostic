@@ -1,0 +1,40 @@
+{
+  "dataset": "sklearn.datasets.fetch_openml(data_id=1116)",
+  "dataset_name": "musk",
+  "display_name": "Musk (Version 1)",
+  "classes": [
+    "0",
+    "1"
+  ],
+  "image_shape": null,
+  "feature_count": 256,
+  "original_feature_count": 166,
+  "encoded_feature_count": 256,
+  "qubits_for_amplitude_encoding": 8,
+  "train_size": 4948,
+  "test_size": 1650,
+  "train_class_counts": {
+    "0": 4185,
+    "1": 763
+  },
+  "test_class_counts": {
+    "0": 1396,
+    "1": 254
+  },
+  "preprocessing": [
+    "standardize_train_split_only",
+    "zero_pad_to_256"
+  ],
+  "pre_amplitude_feature_range_train": [
+    -5.457851886749268,
+    13.828897476196289
+  ],
+  "amplitude_norm_range_train": [
+    0.9999998211860657,
+    1.0000001192092896
+  ],
+  "amplitude_norm_range_test": [
+    0.9999998807907104,
+    1.0000001192092896
+  ]
+}

@@ -1,0 +1,56 @@
+# Cover letter & submission notes — A1
+
+*(Draft for the submission portal; not part of the manuscript. Fill bracketed fields.)*
+
+---
+
+**To:** The Editors, *Quantum Machine Intelligence*
+**Re:** Submission of *"A Pre-Training Diagnostic for Amplitude-Encoding Failure in Quantum Classifiers, with Validated Symmetry-Breaking Remedies"*
+
+Dear Editors,
+
+Please consider our manuscript for publication as a Research Article in *Quantum Machine Intelligence*.
+
+Amplitude encoding is one of the most widely used data-loading strategies for variational quantum classifiers, yet it suffers a structural failure mode — the ρ(x) = ρ(−x) symmetry that collapses antipodal class means — whose *existence* has recently been established theoretically, but which practitioners still have no way to anticipate before committing training compute. Our contribution is the missing practitioner workflow: a one-pass, pre-training **risk score** that predicts this failure, together with symmetry-breaking remedies validated under a rigorous paired statistical protocol.
+
+We believe the work is a good fit for QMI for three reasons:
+
+1. **An out-of-sample-validated predictor.** The class-mean cosine predicts the classical−QNN accuracy gap across fifteen public binary datasets (dataset-level Spearman ρ = −0.72, permutation p = 0.003), with ten of those datasets held out entirely from the calibration of the decision rule. We are candid that the *absolute binary thresholds* do not transfer across encoding dimensions, and we position the transferable instrument as the continuous risk score — a limitation we surface precisely because the extended datasets were held out.
+
+2. **Rigorous, honest statistics.** Remedies are A/B-tested with paired t- and Wilcoxon tests, Holm–Bonferroni correction, bootstrap CIs, and Cohen's d_z; the diagnostic↔outcome correlation uses a dataset-level permutation test that avoids pseudo-replication. A controlled synthetic sweep isolates the mechanism.
+
+3. **We do not claim the mechanism.** We cite the recent theory that established it and position our contribution strictly as operationalization, validation, and remediation — the workflow those analyses leave open.
+
+The study is simulator-only (exact statevector, verified against an independent dense-NumPy reference to ~10⁻⁷). All code and data are public and will be released with an archived DOI on acceptance. The manuscript has not been published elsewhere and is not under consideration by another journal. [If AI tooling assisted: disclosed in the manuscript's Statements and Declarations, per journal policy.]
+
+Thank you for your consideration.
+
+Sincerely,
+[Author name, affiliation, email]
+
+---
+
+## Suggested reviewers
+
+Candidates active in QML encodings/benchmarking. **Conflict note:** the authors of the two anchor theory papers (Wang et al., arXiv:2503.01545; Zając et al., arXiv:2602.21350) — and Wang et al. again for arXiv:2602.02120 — are the work we build directly upon; they are the most expert readers but should be treated as conflicted/closely-related rather than independent, and we flag them as such rather than proposing them.
+
+Independent suggestions (verify current affiliations/emails before entering):
+- **Maria Schuld** — QML foundations, encodings, benchmarking (co-author of the benchmarking-skepticism work our framing engages).
+- **Elies Gil-Fuster** — QML generalization and encoding expressivity.
+- **Ryan LaRose** — robust data encodings for quantum classifiers.
+- **Adrián Pérez-Salinas** — data re-uploading (our escape-the-regime remedy).
+
+*(Suggest 3–5; the portal may also ask for non-preferred reviewers.)*
+
+---
+
+## Pre-submission checklist (QMI)
+
+- [ ] Abstract ≤ 250 words, no citations — **done (~250)**
+- [ ] Title page: authors + affiliations + ORCID + 4–6 keywords — **keywords done; affiliation/ORCID PENDING**
+- [ ] Statements and Declarations block — **added; funding/competing-interests/AI PENDING user input**
+- [ ] Data & code availability with public repo + DOI — **statement added; repo + Zenodo DOI PENDING**
+- [ ] Figures at ≥300 dpi / vector — extended-validation scatter at 300 dpi; **convert the four a1_suite PNGs to vector/EPS or confirm 300 dpi before submission**
+- [ ] References in author–year (Harvard) with DOIs — reconcile inline list fully against A1_REFERENCES.md
+- [ ] Convert Markdown → QMI Word template
+- [ ] Cover letter (this file) finalized

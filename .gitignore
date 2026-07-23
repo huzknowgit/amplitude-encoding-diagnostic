@@ -12,4 +12,11 @@ outputs/*
 !outputs/.gitkeep
 # Version the paper-grade final suite (results referenced by the dissertation)
 !outputs/final_suite/
+# Version the A1 diagnostic suite and the n=15 extended suite (referenced by the paper)
+!outputs/a1_suite/
+!outputs/a1_expanded/
 .claude/worktrees/
+
+# Word temp/lock files and generated Office exports (Markdown is the source of truth)
+~$*
+*.docx

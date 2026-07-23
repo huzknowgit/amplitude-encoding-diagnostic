@@ -1,0 +1,21 @@
+2026-07-23 00:18:07,555 dataset=parkinsons input_dimension=32 n_qubits=5 classical_hidden_units=2
+2026-07-23 00:18:08,369 [001/020] dataset=parkinsons fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.878 time=0.81s
+2026-07-23 00:18:11,055 [002/020] dataset=parkinsons fraction=1.00 seed=0 model=AmplitudeQNN acc=0.857 time=2.68s
+2026-07-23 00:18:11,881 [003/020] dataset=parkinsons fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.837 time=0.81s
+2026-07-23 00:18:14,556 [004/020] dataset=parkinsons fraction=1.00 seed=1 model=AmplitudeQNN acc=0.776 time=2.67s
+2026-07-23 00:18:15,362 [005/020] dataset=parkinsons fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.816 time=0.80s
+2026-07-23 00:18:17,983 [006/020] dataset=parkinsons fraction=1.00 seed=2 model=AmplitudeQNN acc=0.878 time=2.61s
+2026-07-23 00:18:18,805 [007/020] dataset=parkinsons fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.878 time=0.81s
+2026-07-23 00:18:21,373 [008/020] dataset=parkinsons fraction=1.00 seed=3 model=AmplitudeQNN acc=0.796 time=2.56s
+2026-07-23 00:18:22,278 [009/020] dataset=parkinsons fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.878 time=0.89s
+2026-07-23 00:18:25,017 [010/020] dataset=parkinsons fraction=1.00 seed=4 model=AmplitudeQNN acc=0.837 time=2.73s
+2026-07-23 00:18:25,816 [011/020] dataset=parkinsons fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.878 time=0.79s
+2026-07-23 00:18:28,472 [012/020] dataset=parkinsons fraction=1.00 seed=5 model=AmplitudeQNN acc=0.878 time=2.65s
+2026-07-23 00:18:29,265 [013/020] dataset=parkinsons fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.837 time=0.79s
+2026-07-23 00:18:31,941 [014/020] dataset=parkinsons fraction=1.00 seed=6 model=AmplitudeQNN acc=0.816 time=2.67s
+2026-07-23 00:18:32,661 [015/020] dataset=parkinsons fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.878 time=0.71s
+2026-07-23 00:18:35,293 [016/020] dataset=parkinsons fraction=1.00 seed=7 model=AmplitudeQNN acc=0.878 time=2.63s
+2026-07-23 00:18:36,091 [017/020] dataset=parkinsons fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.857 time=0.79s
+2026-07-23 00:18:38,727 [018/020] dataset=parkinsons fraction=1.00 seed=8 model=AmplitudeQNN acc=0.857 time=2.63s
+2026-07-23 00:18:39,541 [019/020] dataset=parkinsons fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.857 time=0.80s
+2026-07-23 00:18:42,245 [020/020] dataset=parkinsons fraction=1.00 seed=9 model=AmplitudeQNN acc=0.837 time=2.70s

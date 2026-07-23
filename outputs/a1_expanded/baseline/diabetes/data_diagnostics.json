@@ -1,0 +1,39 @@
+{
+  "dataset": "sklearn.datasets.fetch_openml(data_id=37)",
+  "dataset_name": "diabetes",
+  "display_name": "Pima Indians Diabetes",
+  "classes": [
+    "tested_negative",
+    "tested_positive"
+  ],
+  "image_shape": null,
+  "feature_count": 8,
+  "original_feature_count": 8,
+  "encoded_feature_count": 8,
+  "qubits_for_amplitude_encoding": 3,
+  "train_size": 576,
+  "test_size": 192,
+  "train_class_counts": {
+    "tested_negative": 375,
+    "tested_positive": 201
+  },
+  "test_class_counts": {
+    "tested_negative": 125,
+    "tested_positive": 67
+  },
+  "preprocessing": [
+    "standardize_train_split_only"
+  ],
+  "pre_amplitude_feature_range_train": [
+    -4.055390357971191,
+    6.630056858062744
+  ],
+  "amplitude_norm_range_train": [
+    0.9999998807907104,
+    1.0000001192092896
+  ],
+  "amplitude_norm_range_test": [
+    0.9999998807907104,
+    1.0
+  ]
+}

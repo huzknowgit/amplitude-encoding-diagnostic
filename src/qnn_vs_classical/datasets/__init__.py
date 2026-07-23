@@ -1,12 +1,21 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from functools import partial
 from pathlib import Path
 
 from . import breast_cancer, digits, fashion_mnist, heart, ionosphere
 from .common import DatasetBundle
+from .openml_tabular import OPENML_SPECS, load_openml_dataset
 
 DEFAULT_DATASETS = ("heart", "digits", "fashion_mnist", "breast_cancer", "ionosphere")
+
+# The ten extended OpenML binary-tabular datasets (see openml_tabular.py) that
+# grow the diagnostic-validation suite from n=5 to n=15 datasets.
+EXTENDED_DATASETS = tuple(OPENML_SPECS.keys())
+
+# The full validation suite: original five + extended ten.
+ALL_DATASETS = DEFAULT_DATASETS + EXTENDED_DATASETS
 
 _LOADERS: dict[str, Callable[..., DatasetBundle]] = {
     "heart": heart.load_dataset,
@@ -17,6 +26,8 @@ _LOADERS: dict[str, Callable[..., DatasetBundle]] = {
     "breast_cancer": breast_cancer.load_dataset,
     "breast-cancer": breast_cancer.load_dataset,
     "ionosphere": ionosphere.load_dataset,
+    # Extended OpenML datasets, each bound to its registry key.
+    **{key: partial(load_openml_dataset, key) for key in OPENML_SPECS},
 }
 
 
@@ -28,7 +39,7 @@ def canonical_dataset_name(name: str) -> str:
         return "heart"
     if normalized not in {key.replace("-", "_") for key in _LOADERS}:
         raise ValueError(
-            f"Unknown dataset {name!r}. Available datasets: {', '.join(DEFAULT_DATASETS)}"
+            f"Unknown dataset {name!r}. Available datasets: {', '.join(ALL_DATASETS)}"
         )
     return normalized
 

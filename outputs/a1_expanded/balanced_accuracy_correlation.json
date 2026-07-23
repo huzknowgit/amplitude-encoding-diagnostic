@@ -1,0 +1,22 @@
+{
+  "cos_class_means": {
+    "diagnostic_col": "cos_class_means",
+    "spearman_rho": -0.7214285714285712,
+    "spearman_perm_p": 0.0033699663003369964,
+    "pearson_r": -0.5411643418125481,
+    "pearson_perm_p": 0.03168968310316897,
+    "n_datasets": 15,
+    "at_fraction": 1.0,
+    "permutation_method": "monte-carlo (100000 permutations)"
+  },
+  "trace_distance": {
+    "diagnostic_col": "trace_distance",
+    "spearman_rho": -0.5392857142857141,
+    "spearman_perm_p": 0.04087959120408796,
+    "pearson_r": -0.4335364811869238,
+    "pearson_perm_p": 0.1088189118108819,
+    "n_datasets": 15,
+    "at_fraction": 1.0,
+    "permutation_method": "monte-carlo (100000 permutations)"
+  }
+}

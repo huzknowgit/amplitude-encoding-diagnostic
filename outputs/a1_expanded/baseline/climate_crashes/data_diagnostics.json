@@ -1,0 +1,40 @@
+{
+  "dataset": "sklearn.datasets.fetch_openml(data_id=40994)",
+  "dataset_name": "climate_crashes",
+  "display_name": "Climate Model Simulation Crashes",
+  "classes": [
+    "0",
+    "1"
+  ],
+  "image_shape": null,
+  "feature_count": 32,
+  "original_feature_count": 18,
+  "encoded_feature_count": 32,
+  "qubits_for_amplitude_encoding": 5,
+  "train_size": 405,
+  "test_size": 135,
+  "train_class_counts": {
+    "0": 35,
+    "1": 370
+  },
+  "test_class_counts": {
+    "0": 11,
+    "1": 124
+  },
+  "preprocessing": [
+    "standardize_train_split_only",
+    "zero_pad_to_32"
+  ],
+  "pre_amplitude_feature_range_train": [
+    -1.7789583206176758,
+    1.8093732595443726
+  ],
+  "amplitude_norm_range_train": [
+    0.9999998807907104,
+    1.0000001192092896
+  ],
+  "amplitude_norm_range_test": [
+    0.9999998807907104,
+    1.0000001192092896
+  ]
+}

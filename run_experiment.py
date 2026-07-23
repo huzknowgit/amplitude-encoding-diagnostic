@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 from qnn_vs_classical import ExperimentConfig, run_experiment, run_experiment_suite
-from qnn_vs_classical.data import DEFAULT_DATASETS
+from qnn_vs_classical.datasets import ALL_DATASETS
 
 
 def _parse_int_pair(values: list[str] | None) -> tuple[int, int] | None:
@@ -26,7 +26,7 @@ def parse_args() -> argparse.Namespace:
         "--dataset",
         type=str,
         default="digits",
-        choices=[*DEFAULT_DATASETS, "all"],
+        choices=[*ALL_DATASETS, "all"],
         help="Dataset to run, or 'all' for the full suite.",
     )
     parser.add_argument(

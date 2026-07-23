@@ -8,6 +8,8 @@ import pytest
 
 from qnn_vs_classical.analysis_diagnostics import (
     correlate_diagnostic_outcome,
+    correlate_diagnostic_outcome_by_dataset,
+    dataset_level_outcome,
     diagnostic_outcome_table,
     main,
     plot_accuracy_vs_ceiling,
@@ -145,6 +147,72 @@ def test_correlate_degenerate_returns_nan() -> None:
     result = correlate_diagnostic_outcome(frame)
     assert np.isnan(result["spearman_rho"])
     assert result["n"] == 1
+
+
+def _multi_fraction_outcome_frame(
+    diagnostic_by_dataset: dict[str, float],
+    gap_by_dataset: dict[str, float],
+    fractions: tuple[float, ...] = (1.0, 0.5, 0.25),
+) -> pd.DataFrame:
+    """Outcome frame with several fraction rows per dataset (constant diagnostic)."""
+
+    rows: list[dict[str, object]] = []
+    for dataset, diag in diagnostic_by_dataset.items():
+        for frac in fractions:
+            rows.append(
+                {
+                    "dataset": dataset,
+                    "fraction": frac,
+                    "mean_qnn_accuracy": 0.6,
+                    "mean_classical_accuracy": 0.6 + gap_by_dataset[dataset],
+                    "trace_distance": diag,
+                    "cos_class_means": diag,
+                    "gap": gap_by_dataset[dataset],
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def test_dataset_level_outcome_collapses_to_one_row_per_dataset() -> None:
+    frame = _multi_fraction_outcome_frame(
+        {"a": 0.9, "b": 0.5, "c": 0.1}, {"a": 0.05, "b": 0.15, "c": 0.35}
+    )
+    collapsed = dataset_level_outcome(frame, at_fraction=1.0)
+    assert len(collapsed) == 3
+    assert set(collapsed["dataset"]) == {"a", "b", "c"}
+    # The retained row is the full-data (fraction 1.0) one for each dataset.
+    assert (collapsed["fraction"] == 1.0).all()
+
+
+def test_dataset_level_correlation_uses_dataset_count_not_fraction_rows() -> None:
+    # 3 datasets x 3 fractions = 9 rows, but the honest n is 3 datasets.
+    frame = _multi_fraction_outcome_frame(
+        {"a": -0.95, "b": 0.0, "c": 0.95}, {"a": 0.35, "b": 0.15, "c": 0.05}
+    )
+    result = correlate_diagnostic_outcome_by_dataset(
+        frame, diagnostic_col="cos_class_means"
+    )
+    assert result["n_datasets"] == 3
+    # Perfectly monotone (more antipodal -> larger gap): rho = -1.
+    assert result["spearman_rho"] == pytest.approx(-1.0)
+    assert result["permutation_method"].startswith("exact")
+    # With only 3 datasets the smallest possible two-sided perm p is 2/6 = 0.333,
+    # so even a perfect rank relation is not significant - the honest small-n floor.
+    assert result["spearman_perm_p"] == pytest.approx(1.0 / 3.0, abs=1e-9)
+
+
+def test_dataset_permutation_significant_at_larger_n() -> None:
+    # A monotone relation over 8 datasets: exact perm p should be clearly < 0.05.
+    diag = {f"d{i}": v for i, v in enumerate(np.linspace(-0.95, 0.95, 8))}
+    gap = {f"d{i}": v for i, v in enumerate(np.linspace(0.35, 0.02, 8))}
+    frame = _multi_fraction_outcome_frame(diag, gap)
+    result = correlate_diagnostic_outcome_by_dataset(
+        frame, diagnostic_col="cos_class_means"
+    )
+    assert result["n_datasets"] == 8
+    assert result["spearman_rho"] == pytest.approx(-1.0)
+    assert result["permutation_method"].startswith("exact")
+    assert result["spearman_perm_p"] < 0.05
 
 
 def test_diagnostic_outcome_table_joins_and_computes_gap() -> None:

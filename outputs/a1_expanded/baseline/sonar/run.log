@@ -1,0 +1,21 @@
+2026-07-22 22:31:44,011 dataset=sonar input_dimension=64 n_qubits=6 classical_hidden_units=1
+2026-07-22 22:31:44,894 [001/020] dataset=sonar fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.750 time=0.87s
+2026-07-22 22:31:49,112 [002/020] dataset=sonar fraction=1.00 seed=0 model=AmplitudeQNN acc=0.596 time=4.21s
+2026-07-22 22:31:50,022 [003/020] dataset=sonar fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.750 time=0.90s
+2026-07-22 22:31:54,586 [004/020] dataset=sonar fraction=1.00 seed=1 model=AmplitudeQNN acc=0.692 time=4.56s
+2026-07-22 22:31:55,436 [005/020] dataset=sonar fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.750 time=0.84s
+2026-07-22 22:31:59,961 [006/020] dataset=sonar fraction=1.00 seed=2 model=AmplitudeQNN acc=0.750 time=4.52s
+2026-07-22 22:32:00,840 [007/020] dataset=sonar fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.750 time=0.86s
+2026-07-22 22:32:05,670 [008/020] dataset=sonar fraction=1.00 seed=3 model=AmplitudeQNN acc=0.731 time=4.82s
+2026-07-22 22:32:06,564 [009/020] dataset=sonar fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.750 time=0.88s
+2026-07-22 22:32:11,087 [010/020] dataset=sonar fraction=1.00 seed=4 model=AmplitudeQNN acc=0.731 time=4.52s
+2026-07-22 22:32:11,959 [011/020] dataset=sonar fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.731 time=0.86s
+2026-07-22 22:32:16,453 [012/020] dataset=sonar fraction=1.00 seed=5 model=AmplitudeQNN acc=0.788 time=4.49s
+2026-07-22 22:32:17,323 [013/020] dataset=sonar fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.750 time=0.86s
+2026-07-22 22:32:21,836 [014/020] dataset=sonar fraction=1.00 seed=6 model=AmplitudeQNN acc=0.731 time=4.51s
+2026-07-22 22:32:22,695 [015/020] dataset=sonar fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.750 time=0.85s
+2026-07-22 22:32:27,153 [016/020] dataset=sonar fraction=1.00 seed=7 model=AmplitudeQNN acc=0.712 time=4.45s
+2026-07-22 22:32:28,141 [017/020] dataset=sonar fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.731 time=0.97s
+2026-07-22 22:32:32,629 [018/020] dataset=sonar fraction=1.00 seed=8 model=AmplitudeQNN acc=0.577 time=4.48s
+2026-07-22 22:32:33,649 [019/020] dataset=sonar fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.750 time=1.01s
+2026-07-22 22:32:38,047 [020/020] dataset=sonar fraction=1.00 seed=9 model=AmplitudeQNN acc=0.846 time=4.39s

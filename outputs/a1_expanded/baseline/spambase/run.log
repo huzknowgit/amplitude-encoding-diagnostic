@@ -1,0 +1,21 @@
+2026-07-22 22:45:23,513 dataset=spambase input_dimension=64 n_qubits=6 classical_hidden_units=1
+2026-07-22 22:45:41,749 [001/020] dataset=spambase fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.932 time=18.23s
+2026-07-22 22:47:13,834 [002/020] dataset=spambase fraction=1.00 seed=0 model=AmplitudeQNN acc=0.844 time=92.07s
+2026-07-22 22:47:32,305 [003/020] dataset=spambase fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.933 time=18.46s
+2026-07-22 22:49:05,320 [004/020] dataset=spambase fraction=1.00 seed=1 model=AmplitudeQNN acc=0.839 time=93.01s
+2026-07-22 22:49:24,607 [005/020] dataset=spambase fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.929 time=19.27s
+2026-07-22 22:50:59,336 [006/020] dataset=spambase fraction=1.00 seed=2 model=AmplitudeQNN acc=0.855 time=94.72s
+2026-07-22 22:51:18,284 [007/020] dataset=spambase fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.930 time=18.94s
+2026-07-22 22:52:53,300 [008/020] dataset=spambase fraction=1.00 seed=3 model=AmplitudeQNN acc=0.840 time=95.01s
+2026-07-22 22:53:11,586 [009/020] dataset=spambase fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.930 time=18.27s
+2026-07-22 22:54:47,619 [010/020] dataset=spambase fraction=1.00 seed=4 model=AmplitudeQNN acc=0.856 time=96.03s
+2026-07-22 22:55:07,936 [011/020] dataset=spambase fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.930 time=20.30s
+2026-07-22 22:56:47,155 [012/020] dataset=spambase fraction=1.00 seed=5 model=AmplitudeQNN acc=0.859 time=99.21s
+2026-07-22 22:57:07,540 [013/020] dataset=spambase fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.924 time=20.37s
+2026-07-22 22:58:47,876 [014/020] dataset=spambase fraction=1.00 seed=6 model=AmplitudeQNN acc=0.865 time=100.33s
+2026-07-22 22:59:06,564 [015/020] dataset=spambase fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.927 time=18.68s
+2026-07-22 23:00:42,048 [016/020] dataset=spambase fraction=1.00 seed=7 model=AmplitudeQNN acc=0.841 time=95.47s
+2026-07-22 23:01:00,002 [017/020] dataset=spambase fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.924 time=17.94s
+2026-07-22 23:02:32,841 [018/020] dataset=spambase fraction=1.00 seed=8 model=AmplitudeQNN acc=0.863 time=92.83s
+2026-07-22 23:02:50,667 [019/020] dataset=spambase fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.924 time=17.81s
+2026-07-22 23:04:21,458 [020/020] dataset=spambase fraction=1.00 seed=9 model=AmplitudeQNN acc=0.863 time=90.78s

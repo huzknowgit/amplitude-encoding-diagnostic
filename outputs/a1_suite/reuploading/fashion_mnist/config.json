@@ -33,7 +33,7 @@
   "data_dir": null,
   "output_dir": "outputs\\a1_suite\\reuploading\\fashion_mnist",
   "run_name": null,
-  "save_checkpoints": false,
+  "save_checkpoints": true,
   "notes": "",
   "extra": {},
   "environment": {

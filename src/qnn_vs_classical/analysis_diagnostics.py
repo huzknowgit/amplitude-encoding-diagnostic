@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from collections.abc import Callable
 from pathlib import Path
 
 import matplotlib
@@ -281,6 +282,141 @@ def correlate_diagnostic_outcome(
         "spearman_rho": float(spearman[0]),
         "spearman_p": float(spearman[1]),
         "n": n,
+    }
+
+
+def dataset_level_outcome(
+    outcome_table: pd.DataFrame,
+    *,
+    at_fraction: float = 1.0,
+) -> pd.DataFrame:
+    """Collapse the per-(dataset, fraction) outcome table to one row per dataset.
+
+    The pre-training diagnostic is a single value per dataset, so correlating it
+    against every (dataset, fraction) row treats the same diagnostic value as
+    several independent observations (pseudo-replication) and manufactures
+    degrees of freedom. This returns exactly one row per dataset, using the
+    full-data outcome (the row at ``at_fraction``; if a dataset lacks that
+    fraction, its largest available fraction is used), so that the correlation's
+    unit of independence is the dataset.
+    """
+
+    rows: list[pd.DataFrame] = []
+    for _, group in outcome_table.groupby("dataset", sort=False):
+        exact = group[np.isclose(group["fraction"], at_fraction)]
+        chosen = exact if not exact.empty else group[group["fraction"] == group["fraction"].max()]
+        rows.append(chosen.iloc[[0]])
+    return pd.concat(rows, ignore_index=True)
+
+
+def _permutation_p_value(
+    x: np.ndarray,
+    y: np.ndarray,
+    observed: float,
+    stat_fn: Callable[[np.ndarray, np.ndarray], float],
+    *,
+    n_permutations: int,
+    seed: int,
+    max_exact_n: int = 8,
+) -> tuple[float, str]:
+    """Two-sided permutation p-value for a correlation statistic over datasets.
+
+    Permutes the outcome vector across datasets (the correct exchangeable unit)
+    and recounts how often ``|stat|`` meets or exceeds the observed value. Uses
+    exact enumeration of all ``n!`` permutations when ``n <= max_exact_n``
+    (``8! = 40320``), otherwise a Monte-Carlo estimate with an add-one
+    correction so the p-value is never zero. ``stat_fn`` computes the statistic
+    (Spearman rho or Pearson r) from ``(x, permuted_y)``.
+    """
+
+    from itertools import permutations
+    from math import factorial
+
+    n = len(x)
+    threshold = abs(observed) - 1e-12
+
+    def _stat(perm_y: np.ndarray) -> float:
+        value = stat_fn(x, perm_y)
+        return 0.0 if np.isnan(value) else abs(float(value))
+
+    if n <= max_exact_n:
+        total = factorial(n)
+        count = sum(
+            1 for perm in permutations(range(n)) if _stat(y[list(perm)]) >= threshold
+        )
+        return count / total, f"exact ({total} permutations)"
+
+    rng = np.random.default_rng(seed)
+    y_work = y.copy()
+    count = 0
+    for _ in range(n_permutations):
+        rng.shuffle(y_work)
+        if _stat(y_work) >= threshold:
+            count += 1
+    return (count + 1) / (n_permutations + 1), f"monte-carlo ({n_permutations} permutations)"
+
+
+def _spearman_stat(a: np.ndarray, b: np.ndarray) -> float:
+    return float(stats.spearmanr(a, b).statistic)
+
+
+def _pearson_stat(a: np.ndarray, b: np.ndarray) -> float:
+    return float(stats.pearsonr(a, b).statistic)
+
+
+def correlate_diagnostic_outcome_by_dataset(
+    outcome_table: pd.DataFrame,
+    *,
+    diagnostic_col: str = "cos_class_means",
+    outcome_col: str = "gap",
+    at_fraction: float = 1.0,
+    n_permutations: int = 100_000,
+    seed: int = 0,
+) -> dict[str, float | str | int]:
+    """Dataset-level correlation with a dataset-permutation significance test.
+
+    This is the statistically honest version of
+    :func:`correlate_diagnostic_outcome`: it first collapses to one row per
+    dataset (:func:`dataset_level_outcome`) so ``n`` is the number of datasets,
+    then reports Spearman/Pearson with a permutation p-value that permutes whole
+    datasets rather than relying on the parametric formula's assumption of
+    ``n`` independent (dataset, fraction) pairs.
+    """
+
+    collapsed = dataset_level_outcome(outcome_table, at_fraction=at_fraction)
+    frame = collapsed[[diagnostic_col, outcome_col]].dropna()
+    x = frame[diagnostic_col].to_numpy(dtype=float)
+    y = frame[outcome_col].to_numpy(dtype=float)
+    n = len(x)
+    if n < 3 or np.all(x == x[0]) or np.all(y == y[0]):
+        return {
+            "diagnostic_col": diagnostic_col,
+            "spearman_rho": float("nan"),
+            "spearman_perm_p": float("nan"),
+            "pearson_r": float("nan"),
+            "pearson_perm_p": float("nan"),
+            "n_datasets": n,
+            "at_fraction": at_fraction,
+            "permutation_method": "insufficient data",
+        }
+
+    spearman_rho = float(stats.spearmanr(x, y).statistic)
+    pearson_r = float(stats.pearsonr(x, y).statistic)
+    spearman_perm_p, method = _permutation_p_value(
+        x, y, spearman_rho, _spearman_stat, n_permutations=n_permutations, seed=seed
+    )
+    pearson_perm_p, _ = _permutation_p_value(
+        x, y, pearson_r, _pearson_stat, n_permutations=n_permutations, seed=seed
+    )
+    return {
+        "diagnostic_col": diagnostic_col,
+        "spearman_rho": spearman_rho,
+        "spearman_perm_p": float(spearman_perm_p),
+        "pearson_r": pearson_r,
+        "pearson_perm_p": float(pearson_perm_p),
+        "n_datasets": n,
+        "at_fraction": at_fraction,
+        "permutation_method": method,
     }
 
 
@@ -770,6 +906,23 @@ def main(argv: list[str] | None = None) -> None:
             correlation = correlate_diagnostic_outcome(
                 outcome_table, diagnostic_col="cos_class_means"
             )
+        # Statistically honest, dataset-level correlations with a dataset-permutation
+        # test (one observation per dataset; avoids the fraction-row pseudo-replication
+        # that inflates the parametric p-value). This is the headline significance test.
+        by_dataset = {
+            "cos_class_means": correlate_diagnostic_outcome_by_dataset(
+                outcome_table, diagnostic_col="cos_class_means"
+            ),
+            "trace_distance": correlate_diagnostic_outcome_by_dataset(
+                outcome_table, diagnostic_col="trace_distance"
+            ),
+        }
+        (output_dir / "diagnostic_correlation_by_dataset.json").write_text(
+            json.dumps(by_dataset, indent=2), encoding="utf-8"
+        )
+        dataset_level_outcome(outcome_table).to_csv(
+            output_dir / "diagnostic_outcome_by_dataset.csv", index=False
+        )
         plot_diagnostic_scatter(outcome_table, output_dir / "diagnostic_scatter.png")
         if "helstrom_ceiling" in outcome_table.columns and not outcome_table[
             "helstrom_ceiling"
@@ -808,7 +961,11 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     if correlation is not None:
+        print("Fraction-level correlation (pseudo-replicated, kept for reference):")
         print(json.dumps(correlation, indent=2))
+    if diagnostic_table is not None:
+        print("\nDataset-level correlation (headline; dataset-permutation p-value):")
+        print(json.dumps(by_dataset, indent=2))
 
 
 if __name__ == "__main__":

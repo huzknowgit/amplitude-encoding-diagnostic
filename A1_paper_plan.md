@@ -61,7 +61,7 @@ Each breaks the x → −x symmetry that causes the collapse. Test as an A/B aga
 ## 4. Section-by-section outline
 
 1. **Introduction** — QML benchmarking skepticism (Bowles, Ahmed & Schuld 2024); amplitude encoding is popular yet fragile; practitioners lack a way to know in advance. Contribution bullets: diagnostic, remedies, empirical validation.
-2. **Background & related work** — Amplitude encoding; the quadratic-form/symmetry mechanism as *established* (Wang et al. 2025 Props 2–3; Zając et al. 2026 Equivalence Theorem + phase-complexity/Berry-connection/mutual-info diagnostics; Pointing 2024 parity result). Position clearly: *we operationalize, we don't rediscover.*
+2. **Background & related work** — Amplitude encoding; the quadratic-form/symmetry mechanism as *established* (Wang et al. 2025 Props 2–3; Zając et al. 2026 Equivalence Theorem + phase-complexity/Berry-connection/mutual-info diagnostics). [Note: "Pointing 2024" was investigated and CONFIRMED NOT TO EXIST — do not reintroduce; the parity/symmetry claim is attributed to Wang et al. 2025. See A1_REFERENCES.md ALERT 3.] Position clearly: *we operationalize, we don't rediscover.*
 3. **The diagnostic** — Definitions (§2), decision rule, computational cost, the "poor-man's" scalar variant.
 4. **Remedies** — The four symmetry-breaking strategies (§3), each with the mechanism it targets.
 5. **Experimental protocol** — 5 datasets; verified statevector simulator; fairness protocol; statistics (Holm–Bonferroni, bootstrap CIs, effect sizes, gradient/loss-barrier diagnostics); pre-registered decision thresholds for T.

@@ -1,0 +1,21 @@
+2026-07-22 22:32:38,253 dataset=diabetes input_dimension=8 n_qubits=3 classical_hidden_units=3
+2026-07-22 22:32:41,432 [001/020] dataset=diabetes fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.771 time=3.17s
+2026-07-22 22:32:49,945 [002/020] dataset=diabetes fraction=1.00 seed=0 model=AmplitudeQNN acc=0.641 time=8.51s
+2026-07-22 22:32:53,019 [003/020] dataset=diabetes fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.781 time=3.07s
+2026-07-22 22:33:01,141 [004/020] dataset=diabetes fraction=1.00 seed=1 model=AmplitudeQNN acc=0.641 time=8.12s
+2026-07-22 22:33:04,213 [005/020] dataset=diabetes fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.776 time=3.06s
+2026-07-22 22:33:12,109 [006/020] dataset=diabetes fraction=1.00 seed=2 model=AmplitudeQNN acc=0.615 time=7.89s
+2026-07-22 22:33:15,387 [007/020] dataset=diabetes fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.776 time=3.27s
+2026-07-22 22:33:23,365 [008/020] dataset=diabetes fraction=1.00 seed=3 model=AmplitudeQNN acc=0.651 time=7.97s
+2026-07-22 22:33:26,441 [009/020] dataset=diabetes fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.771 time=3.06s
+2026-07-22 22:33:34,868 [010/020] dataset=diabetes fraction=1.00 seed=4 model=AmplitudeQNN acc=0.635 time=8.42s
+2026-07-22 22:33:38,479 [011/020] dataset=diabetes fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.792 time=3.60s
+2026-07-22 22:33:46,335 [012/020] dataset=diabetes fraction=1.00 seed=5 model=AmplitudeQNN acc=0.641 time=7.85s
+2026-07-22 22:33:49,452 [013/020] dataset=diabetes fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.807 time=3.10s
+2026-07-22 22:33:57,086 [014/020] dataset=diabetes fraction=1.00 seed=6 model=AmplitudeQNN acc=0.641 time=7.63s
+2026-07-22 22:34:00,124 [015/020] dataset=diabetes fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.781 time=3.03s
+2026-07-22 22:34:07,652 [016/020] dataset=diabetes fraction=1.00 seed=7 model=AmplitudeQNN acc=0.625 time=7.52s
+2026-07-22 22:34:10,848 [017/020] dataset=diabetes fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.792 time=3.19s
+2026-07-22 22:34:18,567 [018/020] dataset=diabetes fraction=1.00 seed=8 model=AmplitudeQNN acc=0.646 time=7.71s
+2026-07-22 22:34:21,745 [019/020] dataset=diabetes fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.781 time=3.17s
+2026-07-22 22:34:30,358 [020/020] dataset=diabetes fraction=1.00 seed=9 model=AmplitudeQNN acc=0.651 time=8.61s

@@ -29,10 +29,37 @@ _SRC = _REPO_ROOT / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from qnn_vs_classical.datasets import load_dataset  # noqa: E402
+from qnn_vs_classical.datasets import (  # noqa: E402
+    ALL_DATASETS,
+    DEFAULT_DATASETS,
+    EXTENDED_DATASETS,
+    load_dataset,
+)
 from qnn_vs_classical.diagnostics import encoding_diagnostics  # noqa: E402
 
-DATASETS = ("heart", "digits", "fashion_mnist", "breast_cancer", "ionosphere")
+DATASETS = DEFAULT_DATASETS
+
+# Named collections selectable from the --datasets flag.
+_DATASET_GROUPS = {
+    "default": DEFAULT_DATASETS,
+    "extended": EXTENDED_DATASETS,
+    "all": ALL_DATASETS,
+}
+
+
+def _resolve_datasets(tokens: list[str] | None) -> tuple[str, ...]:
+    """Expand --datasets tokens (group names or dataset names) to a name tuple."""
+
+    if not tokens:
+        return DEFAULT_DATASETS
+    resolved: list[str] = []
+    for token in tokens:
+        group = _DATASET_GROUPS.get(token.strip().lower())
+        if group is not None:
+            resolved.extend(name for name in group if name not in resolved)
+        elif token not in resolved:
+            resolved.append(token)
+    return tuple(resolved)
 
 COLUMNS = (
     "dataset",
@@ -44,9 +71,12 @@ COLUMNS = (
 )
 
 
-def _compute_rows(preprocessing_variant: str = "baseline") -> list[dict[str, object]]:
+def _compute_rows(
+    preprocessing_variant: str = "baseline",
+    datasets: tuple[str, ...] = DATASETS,
+) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
-    for name in DATASETS:
+    for name in datasets:
         try:
             bundle = load_dataset(name, preprocessing_variant=preprocessing_variant)
         except Exception as exc:  # noqa: BLE001 - offline download failure is expected
@@ -124,7 +154,18 @@ def main(argv: list[str] | None = None) -> int:
         choices=["baseline", "bias_pad", "positive_orthant"],
         help="Compute the diagnostics AFTER applying this remedy (predicts recovery).",
     )
+    parser.add_argument(
+        "--datasets",
+        nargs="+",
+        default=None,
+        help=(
+            "Datasets to compute diagnostics for. Accepts individual names or the "
+            "groups 'default' (original 5), 'extended' (new 10), or 'all' (15). "
+            "Defaults to the original five."
+        ),
+    )
     args = parser.parse_args(argv)
+    datasets = _resolve_datasets(args.datasets)
 
     suite: Path = args.suite
     variant: str = args.preprocessing_variant
@@ -133,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     out_path: Path = args.out if args.out is not None else suite / default_name
 
-    rows = _compute_rows(variant)
+    rows = _compute_rows(variant, datasets)
     if not rows:
         print("ERROR: no datasets could be loaded; nothing to write.", file=sys.stderr)
         return 1
