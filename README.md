@@ -1,142 +1,172 @@
-# Quantum Neural Network vs. Classical Neural Network
+# Amplitude-Encoding Diagnostic for Quantum Classifiers
 
-A reproducible **data-efficiency comparison** between a small variational quantum
-neural network (QNN, statevector-simulated in PyTorch) and a parameter-matched
-classical neural network on binary classification tasks.
+A pre-training **diagnostic** that predicts when amplitude-encoded variational
+quantum classifiers will fail — before you spend any training compute — together
+with **validated symmetry-breaking remedies**. Simulator-only (exact PyTorch
+statevector, verified against an independent dense-NumPy reference to ~1e-7).
 
-**Research question:** does the QNN outperform, match, or underperform a small
-classical NN in held-out accuracy as the available training data shrinks?
+This repository hosts two linked studies:
 
-Key documents:
+1. **The A1 diagnostic paper** (flagship) — *A Pre-Training Diagnostic for
+   Amplitude-Encoding Failure in Quantum Classifiers, with Validated
+   Symmetry-Breaking Remedies.* See [`docs/DISSERTATION_A1.md`](docs/DISSERTATION_A1.md).
+2. **The companion study** it builds on — a data-efficiency comparison of a small
+   QNN against a parameter-matched classical network. See
+   [`docs/DISSERTATION.md`](docs/DISSERTATION.md).
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — component map and data flow
-- [docs/AUDIT.md](docs/AUDIT.md) — pre-publication audit findings
-- [docs/FAIRNESS.md](docs/FAIRNESS.md) — fairness-control checklist
+## The diagnostic in one paragraph
+
+Real amplitude encoding maps `x` to a state whose density satisfies
+`rho(x) = rho(-x)`, so any preprocessing that drives the two class means
+antipodally — most commonly z-scoring of mean-shift-separated data — collapses the
+encoded classes onto near-identical states and imposes a loss barrier. The
+mechanism is established theory; this work supplies the missing practitioner
+**workflow**: a one-pass, pre-training **risk score** (principally the class-mean
+cosine, with the class-mean trace distance `T` and a cheap classical linear probe
+forming a conservative go/no-go flag), plus three remedies (append-bias-feature,
+positive-orthant scaling, data re-uploading) A/B-tested under a fully paired,
+Holm-corrected protocol.
+
+**Headline result (honest).** Across 15 public binary datasets, the class-mean
+cosine predicts the classical-minus-QNN balanced-accuracy gap at dataset-level
+Spearman `rho = -0.72` (dataset-permutation `p = 0.003`), with **10 datasets held
+out** from the rule's calibration — an out-of-sample validation. Trace distance
+`T` alone is non-predictive (`rho = -0.37`). The *continuous cosine risk score*
+transfers out-of-sample; the *absolute binary thresholds* do not (they are
+encoding-dimension-dependent), so the transferable instrument is the continuous
+score, not a universal cutoff.
+
+## Key documents
+
+**A1 diagnostic paper**
+- [docs/DISSERTATION_A1.md](docs/DISSERTATION_A1.md) — the manuscript
+- [docs/A1_APPENDIX_THEORY.md](docs/A1_APPENDIX_THEORY.md) — loss-floor / Helstrom-ceiling theory
+- [docs/A1_RELATED_WORK.md](docs/A1_RELATED_WORK.md) · [docs/A1_REFERENCES.md](docs/A1_REFERENCES.md) — web-verified related work and bibliography
+- [docs/A1_COVER_LETTER.md](docs/A1_COVER_LETTER.md) — submission cover letter + suggested reviewers
+- [A1_paper_plan.md](A1_paper_plan.md) — outline and design rationale
+
+**Companion study**
 - [docs/DISSERTATION.md](docs/DISSERTATION.md) — full dissertation
-- [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) — reproducibility checklist
-- [CHANGELOG.md](CHANGELOG.md) — audit repairs
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/AUDIT.md](docs/AUDIT.md) · [docs/FAIRNESS.md](docs/FAIRNESS.md) · [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ## Datasets
 
-The default task uses `sklearn.datasets.load_digits`, restricted to digits 3 vs 8.
-Each image is 8x8 pixels, so the 64-pixel vector maps exactly to 6 amplitude-encoded
-qubits. The same amplitude-normalized vectors are supplied to both models.
+All processed through one pipeline: train-only standardization (or a remedy
+preprocessing), zero-padding to the next power of two, then amplitude
+normalization. Categorical features are one-hot encoded; identifier columns dropped.
 
-The experiment runner supports the same protocol on:
+**Original five** (calibration + companion study)
 
 | Dataset | Source | Features → encoded | Qubits |
 |---|---|---|---|
-| Heart Disease (Statlog) | OpenML id 53 | 13 → 16 | 4 |
 | Digits 3 vs 8 | sklearn | 64 → 64 | 6 |
-| Fashion-MNIST Pullover vs Coat | torchvision (capped at 1,600/class, resized 8x8) | 64 → 64 | 6 |
+| Fashion-MNIST Pullover vs Coat | torchvision (capped 1,600/class, 8x8) | 64 → 64 | 6 |
+| Heart Disease (Statlog) | OpenML 53 | 13 → 16 | 4 |
 | Breast Cancer Wisconsin | sklearn | 30 → 32 | 5 |
-| Ionosphere | OpenML id 59 | 34 → 64 | 6 |
+| Ionosphere | OpenML 59 | 34 → 64 | 6 |
 
-Tabular datasets are standardized using statistics fit on the training split only,
-zero-padded to the next power-of-two dimension, then amplitude-normalized.
+**Extended ten** (held out from threshold calibration; used for the n=15 validation)
 
-## Models
+| Dataset | OpenML id | Qubits | | Dataset | OpenML id | Qubits |
+|---|---|---|---|---|---|---|
+| Sonar | 40 | 6 | | Spambase | 44 | 6 |
+| Pima diabetes | 37 | 3 | | German credit | 31 | 6 |
+| Banknote | 1462 | 2 | | Musk (v1) | 1116 | 8 |
+| QSAR biodegradation | 1494 | 6 | | Parkinsons | 1488 | 5 |
+| Blood transfusion | 1464 | 2 | | Climate-model crashes | 40994 | 5 |
 
-- **QNN**: n amplitude-encoded qubits, 5 RY/RZ variational layers, ring CNOT
-  entanglement, trainable linear readout over per-qubit Z expectations. Simulated
-  with a fast dense-unitary statevector implementation (verified against an
-  independent reference; exact autograd gradients).
-- **Classical NN**: input → h → 1 tanh network, with h chosen so parameter counts
-  match the QNN as closely as possible (exactly 67 = 67 on 64-dim tasks;
-  approximate otherwise — counts are reported in every table).
-- **Shared procedure**: BCE-with-logits, Adam, same learning rate, batch size,
-  epochs, fixed train/test split, and identical stratified subset per
-  seed/fraction condition. Fractions: 100/50/25/10/5% of the training pool;
-  10 seeds by default.
+## Models and remedies
+
+- **Amplitude QNN**: n amplitude-encoded qubits, 5 RY/RZ variational layers, ring
+  CNOT entanglement, trainable linear readout over per-qubit Z expectations.
+- **Re-uploading QNN** (`--model-variant reuploading`): Pérez-Salinas-style circuit
+  that injects features through rotation angles, escaping the `rho(x) = rho(-x)`
+  symmetry rather than patching it.
+- **Classical NN**: parameter-matched `input → h → 1` tanh network, held identical
+  across all remedy arms as the fairness anchor.
+- **Preprocessing remedies** (`--preprocessing-variant`): `bias_pad` (append a
+  constant feature), `positive_orthant` (min-max into a strictly positive orthant
+  instead of z-scoring).
 
 ## Setup
 
-```powershell
+```bash
 pip install -r requirements.txt
 ```
 
-## Running experiments
+## Running
 
-Quick smoke run (2 seeds, 5 epochs, 2 fractions):
+Smoke test (2 seeds, 5 epochs):
 
-```powershell
-python .\run_experiment.py --quick
+```bash
+python run_experiment.py --quick
 ```
 
-Paper-grade single dataset:
+Baseline amplitude QNN vs classical, one dataset (any of the 15):
 
-```powershell
-python .\run_experiment.py --seeds 10 --epochs 80 --fractions 1.0 0.5 0.25 0.10 0.05
+```bash
+python run_experiment.py --dataset heart --seeds 10 --epochs 80 --fractions 1.0 0.5 0.25 0.10 0.05
 ```
 
-Full dataset suite (one subdirectory per dataset + `combined_summary.csv`):
+Apply a remedy (paired against the baseline):
 
-```powershell
-python .\run_experiment.py --all-datasets --seeds 10 --epochs 80 --fractions 1.0 0.5 0.25 0.10 0.05
+```bash
+python run_experiment.py --dataset heart --model-variant reuploading
+python run_experiment.py --dataset heart --preprocessing-variant bias_pad
 ```
 
-Each run directory under `outputs/` contains:
+Pre-training diagnostic table (T, cosine, linear/even-quadratic probes):
 
-| File | Contents |
-|---|---|
-| `config.json` | exact settings + full software/hardware environment |
-| `data_diagnostics.json` | class balance, dimensions, normalization checks |
-| `results.csv` | one row per model/fraction/seed: accuracy, loss, timing, memory, gradient diagnostics |
-| `histories.csv` | per-epoch train loss and test accuracy for every run |
-| `predictions.csv` | final test-set logits and labels for every run |
-| `checkpoints/*.pt` | trained model state_dicts |
-| `summary.csv` | grouped mean/std/95%-CI accuracy table |
-| `accuracy_vs_training_fraction.png` | headline plot |
-| `report.md` | written summary with fairness notes |
-| `run.log` | timestamped training log |
-
-## Statistical analysis and figures
-
-After a run finishes:
-
-```powershell
-python .\run_analysis.py outputs\<run_dir>
+```bash
+python scripts/regenerate_mechanism_analysis.py --datasets all
 ```
 
-This writes `statistical_analysis.csv` (paired t-test, Wilcoxon signed-rank,
-bootstrap 95% CIs, Cohen's d_z, Holm-Bonferroni correction), `auc_per_seed.csv`,
-`statistical_report.md`, and publication figures under `figures/` (training
-curves, box plots, confusion matrices, ROC/PR curves, gradient diagnostics,
-runtime comparison; suites also get a cross-dataset significance heatmap).
+**Extended n=15 validation** — diagnostics + baselines for the ten new datasets,
+combined with the original five, then the dataset-level permutation correlation:
 
-## Useful variants
-
-```powershell
-python .\run_experiment.py --classes 4 9 --seeds 10 --epochs 80   # other digit pair
-python .\run_experiment.py --dataset breast_cancer --quick        # one dataset
-python .\run_experiment.py --seed-list 0,3,8,11,19 --epochs 80    # explicit seeds
-python .\run_experiment.py --device cuda --quick                  # CUDA (CPU usually faster here)
+```bash
+python scripts/run_expanded_suite.py --seeds 10 --epochs 80 --fractions 1.0
+python scripts/balanced_accuracy_validation.py   # balanced-accuracy headline
+python scripts/plot_extended_validation.py       # cosine-vs-gap scatter
 ```
+
+To run the extended suite on free cloud compute (e.g. Kaggle), see
+[`notebooks/kaggle_expanded_suite.ipynb`](notebooks/kaggle_expanded_suite.ipynb).
+
+Remedy A/B statistics and figures for the A1 suite are produced by the
+`qnn_vs_classical.analysis_diagnostics` CLI (paired t / Wilcoxon, Holm correction,
+bootstrap CIs, Cohen's d_z, dataset-level permutation test). Companion-study
+analysis: `python run_analysis.py outputs/<run_dir>`.
+
+Each run directory under `outputs/` contains `config.json`, `data_diagnostics.json`,
+`results.csv`, `histories.csv`, `predictions.csv`, `summary.csv`, a headline plot,
+`report.md`, and `run.log`.
 
 ## Tests
 
-```powershell
+```bash
 python -m pytest
 ```
 
-46 tests, including verification of the quantum simulator against an independent
-NumPy dense-unitary reference, autograd-vs-finite-difference gradient checks,
-unitarity, determinism, and end-to-end artifact consistency.
+123 tests, including verification of the quantum simulator against an independent
+NumPy dense-unitary reference, autograd-vs-finite-difference gradient checks, the
+non-even re-uploading logit, the dataset-level permutation statistics, and
+end-to-end artifact consistency.
 
 Static analysis:
 
-```powershell
-python -m ruff check src tests run_experiment.py run_analysis.py
+```bash
+python -m ruff check src tests
 python -m mypy src run_experiment.py run_analysis.py
 ```
 
 ## Interpreting outcomes honestly
 
-The pipeline is designed to accept any outcome. If the QNN underperforms, that is
-still valid evidence as long as the gradient diagnostics show the model was
-trainable and the comparison was controlled. Inspect `initial_grad_*` columns in
-`results.csv` before tuning: near-zero gradients across all QNN conditions point
-to a trainability issue; healthy gradients with weak accuracy suggest the chosen
-circuit/encoding does not exploit the task better than the classical baseline.
-Significance claims must come from `run_analysis.py` (paired tests with Holm
-correction), never from raw mean differences.
+The pipeline is designed to accept any outcome, and this project reports several
+that cut against a naive "quantum wins" narrative: the small QNN never
+significantly beats a matched classical network in the companion study; the
+diagnostic's binary thresholds do **not** transfer out-of-sample even though the
+continuous risk score does; and one remedy-ranking forecast was refuted (surfacing
+a post-hoc, not-yet-validated hypothesis, flagged as such). Significance claims
+come only from the paired tests with Holm correction, never from raw mean
+differences.
