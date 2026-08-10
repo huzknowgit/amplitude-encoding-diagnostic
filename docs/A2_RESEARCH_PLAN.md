@@ -481,6 +481,13 @@ digits/fashion/ionosphere move by <0.02.
 genuine, novel, encoding-specific result that no prior paper reports. This is the
 strongest single piece of evidence in the A2 program.
 
+**Write-up + figure (2026-08-10):** manuscript section drafted in
+`docs/A2_PHASE2_CROSSENCODING.md` (question/confound, design, three-test table,
+interpretation, honesty points). Headline two-panel figure
+`outputs/a1_expanded/crossencoding_dissociation_scatter.png` via
+`scripts/plot_crossencoding_dissociation.py` — amplitude (steep, significant) beside
+re-uploading (flat, null).
+
 ### 10.5 Revised recommendation
 
 **Move A2's centre of gravity from theory to the dataset × encoding interaction.**
