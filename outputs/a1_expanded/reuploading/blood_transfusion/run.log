@@ -1,0 +1,21 @@
+2026-07-25 00:00:28,742 dataset=blood_transfusion input_dimension=4 n_qubits=2 classical_hidden_units=4
+2026-07-25 00:00:31,654 [001/020] dataset=blood_transfusion fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.807 time=2.90s
+2026-07-25 00:00:39,591 [002/020] dataset=blood_transfusion fraction=1.00 seed=0 model=ReuploadingQNN acc=0.791 time=7.93s
+2026-07-25 00:00:42,411 [003/020] dataset=blood_transfusion fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.813 time=2.81s
+2026-07-25 00:00:50,228 [004/020] dataset=blood_transfusion fraction=1.00 seed=1 model=ReuploadingQNN acc=0.802 time=7.81s
+2026-07-25 00:00:53,105 [005/020] dataset=blood_transfusion fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.807 time=2.87s
+2026-07-25 00:01:00,771 [006/020] dataset=blood_transfusion fraction=1.00 seed=2 model=ReuploadingQNN acc=0.786 time=7.66s
+2026-07-25 00:01:03,607 [007/020] dataset=blood_transfusion fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.802 time=2.83s
+2026-07-25 00:01:11,967 [008/020] dataset=blood_transfusion fraction=1.00 seed=3 model=ReuploadingQNN acc=0.791 time=8.35s
+2026-07-25 00:01:14,758 [009/020] dataset=blood_transfusion fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.813 time=2.78s
+2026-07-25 00:01:22,532 [010/020] dataset=blood_transfusion fraction=1.00 seed=4 model=ReuploadingQNN acc=0.791 time=7.77s
+2026-07-25 00:01:25,384 [011/020] dataset=blood_transfusion fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.807 time=2.84s
+2026-07-25 00:01:33,141 [012/020] dataset=blood_transfusion fraction=1.00 seed=5 model=ReuploadingQNN acc=0.775 time=7.75s
+2026-07-25 00:01:35,933 [013/020] dataset=blood_transfusion fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.807 time=2.78s
+2026-07-25 00:01:43,718 [014/020] dataset=blood_transfusion fraction=1.00 seed=6 model=ReuploadingQNN acc=0.786 time=7.78s
+2026-07-25 00:01:46,515 [015/020] dataset=blood_transfusion fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.807 time=2.79s
+2026-07-25 00:01:54,180 [016/020] dataset=blood_transfusion fraction=1.00 seed=7 model=ReuploadingQNN acc=0.807 time=7.66s
+2026-07-25 00:01:56,980 [017/020] dataset=blood_transfusion fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.807 time=2.79s
+2026-07-25 00:02:04,754 [018/020] dataset=blood_transfusion fraction=1.00 seed=8 model=ReuploadingQNN acc=0.765 time=7.77s
+2026-07-25 00:02:07,530 [019/020] dataset=blood_transfusion fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.807 time=2.77s
+2026-07-25 00:02:15,456 [020/020] dataset=blood_transfusion fraction=1.00 seed=9 model=ReuploadingQNN acc=0.797 time=7.92s

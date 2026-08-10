@@ -1,0 +1,40 @@
+{
+  "dataset": "sklearn.datasets.fetch_openml(data_id=31)",
+  "dataset_name": "credit_g",
+  "display_name": "German Credit (Statlog)",
+  "classes": [
+    "bad",
+    "good"
+  ],
+  "image_shape": null,
+  "feature_count": 64,
+  "original_feature_count": 61,
+  "encoded_feature_count": 64,
+  "qubits_for_amplitude_encoding": 6,
+  "train_size": 750,
+  "test_size": 250,
+  "train_class_counts": {
+    "bad": 225,
+    "good": 525
+  },
+  "test_class_counts": {
+    "bad": 75,
+    "good": 175
+  },
+  "preprocessing": [
+    "standardize_train_split_only",
+    "zero_pad_to_64"
+  ],
+  "pre_amplitude_feature_range_train": [
+    -5.077963829040527,
+    9.630680084228516
+  ],
+  "amplitude_norm_range_train": [
+    0.9999998807907104,
+    1.0000001192092896
+  ],
+  "amplitude_norm_range_test": [
+    0.9999998807907104,
+    1.0000001192092896
+  ]
+}

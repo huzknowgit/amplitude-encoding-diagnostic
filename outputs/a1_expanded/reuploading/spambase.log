@@ -1,0 +1,33 @@
+dataset=spambase input_dimension=64 n_qubits=6 classical_hidden_units=1
+[001/020] dataset=spambase fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.932 time=16.28s
+[002/020] dataset=spambase fraction=1.00 seed=0 model=ReuploadingQNN acc=0.891 time=268.71s
+[003/020] dataset=spambase fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.933 time=16.83s
+[004/020] dataset=spambase fraction=1.00 seed=1 model=ReuploadingQNN acc=0.890 time=266.87s
+[005/020] dataset=spambase fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.929 time=16.39s
+[006/020] dataset=spambase fraction=1.00 seed=2 model=ReuploadingQNN acc=0.898 time=267.32s
+[007/020] dataset=spambase fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.930 time=16.83s
+[008/020] dataset=spambase fraction=1.00 seed=3 model=ReuploadingQNN acc=0.912 time=266.50s
+[009/020] dataset=spambase fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.930 time=16.34s
+[010/020] dataset=spambase fraction=1.00 seed=4 model=ReuploadingQNN acc=0.880 time=267.08s
+[011/020] dataset=spambase fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.930 time=16.49s
+[012/020] dataset=spambase fraction=1.00 seed=5 model=ReuploadingQNN acc=0.864 time=268.64s
+[013/020] dataset=spambase fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.924 time=16.50s
+[014/020] dataset=spambase fraction=1.00 seed=6 model=ReuploadingQNN acc=0.885 time=268.37s
+[015/020] dataset=spambase fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.927 time=16.67s
+[016/020] dataset=spambase fraction=1.00 seed=7 model=ReuploadingQNN acc=0.888 time=267.61s
+[017/020] dataset=spambase fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.924 time=16.55s
+[018/020] dataset=spambase fraction=1.00 seed=8 model=ReuploadingQNN acc=0.902 time=267.84s
+[019/020] dataset=spambase fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.924 time=16.45s
+[020/020] dataset=spambase fraction=1.00 seed=9 model=ReuploadingQNN acc=0.897 time=269.24s
+
+Finished experiment.
+output_dir: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\spambase
+config: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\spambase\config.json
+diagnostics: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\spambase\data_diagnostics.json
+results: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\spambase\results.csv
+histories: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\spambase\histories.csv
+predictions: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\spambase\predictions.csv
+summary: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\spambase\summary.csv
+plot: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\spambase\accuracy_vs_training_fraction.png
+report: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\spambase\report.md
+log: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\spambase\run.log

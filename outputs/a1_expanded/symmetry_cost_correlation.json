@@ -1,0 +1,63 @@
+{
+  "outcome": "classical-minus-QNN balanced-accuracy gap at fraction 1.0",
+  "predictors": [
+    {
+      "predictor": "delta_t",
+      "n_datasets": 15,
+      "spearman_rho": 0.5428571428571428,
+      "permutation_p": 0.03959960400395996,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "ratio_t",
+      "n_datasets": 15,
+      "spearman_rho": 0.6392857142857141,
+      "permutation_p": 0.012539874601253987,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "delta_cos",
+      "n_datasets": 15,
+      "spearman_rho": 0.6392857142857141,
+      "permutation_p": 0.012579874201257987,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "trace_distance",
+      "n_datasets": 15,
+      "spearman_rho": -0.5392857142857141,
+      "permutation_p": 0.04093959060409396,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "cos_class_means",
+      "n_datasets": 15,
+      "spearman_rho": -0.7214285714285712,
+      "permutation_p": 0.0034099659003409967,
+      "method": "monte-carlo (100000 permutations)"
+    }
+  ],
+  "held_out_only": [
+    {
+      "predictor": "delta_t",
+      "n_datasets": 10,
+      "spearman_rho": 0.2727272727272727,
+      "permutation_p": 0.44587554124458756,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "ratio_t",
+      "n_datasets": 10,
+      "spearman_rho": 0.406060606060606,
+      "permutation_p": 0.24761752382476176,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "cos_class_means",
+      "n_datasets": 10,
+      "spearman_rho": -0.6363636363636362,
+      "permutation_p": 0.055499445005549944,
+      "method": "monte-carlo (100000 permutations)"
+    }
+  ]
+}

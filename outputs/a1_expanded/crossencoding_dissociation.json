@@ -1,0 +1,48 @@
+{
+  "n_datasets": 14,
+  "missing_reuploading_arms": [
+    "musk"
+  ],
+  "tests": [
+    {
+      "predictor": "cos_class_means",
+      "outcome": "gap_amplitude",
+      "n_datasets": 14,
+      "spearman_rho": -0.7098901098901099,
+      "permutation_p": 0.006069939300606994,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "cos_class_means",
+      "outcome": "gap_reuploading",
+      "n_datasets": 14,
+      "spearman_rho": -0.3538461538461538,
+      "permutation_p": 0.21753782462175378,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "cos_class_means",
+      "outcome": "recovery",
+      "n_datasets": 14,
+      "spearman_rho": -0.665934065934066,
+      "permutation_p": 0.011799882001179988,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "trace_distance",
+      "outcome": "gap_amplitude",
+      "n_datasets": 14,
+      "spearman_rho": -0.5120879120879122,
+      "permutation_p": 0.06383936160638394,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "trace_distance",
+      "outcome": "gap_reuploading",
+      "n_datasets": 14,
+      "spearman_rho": -0.3010989010989011,
+      "permutation_p": 0.2947570524294757,
+      "method": "monte-carlo (100000 permutations)"
+    }
+  ]
+}

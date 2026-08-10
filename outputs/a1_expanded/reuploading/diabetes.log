@@ -1,0 +1,33 @@
+dataset=diabetes input_dimension=8 n_qubits=3 classical_hidden_units=3
+[001/020] dataset=diabetes fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.771 time=2.76s
+[002/020] dataset=diabetes fraction=1.00 seed=0 model=ReuploadingQNN acc=0.766 time=9.28s
+[003/020] dataset=diabetes fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.781 time=2.83s
+[004/020] dataset=diabetes fraction=1.00 seed=1 model=ReuploadingQNN acc=0.734 time=9.29s
+[005/020] dataset=diabetes fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.776 time=2.79s
+[006/020] dataset=diabetes fraction=1.00 seed=2 model=ReuploadingQNN acc=0.781 time=9.23s
+[007/020] dataset=diabetes fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.776 time=2.77s
+[008/020] dataset=diabetes fraction=1.00 seed=3 model=ReuploadingQNN acc=0.766 time=9.23s
+[009/020] dataset=diabetes fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.771 time=2.73s
+[010/020] dataset=diabetes fraction=1.00 seed=4 model=ReuploadingQNN acc=0.781 time=9.53s
+[011/020] dataset=diabetes fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.792 time=2.80s
+[012/020] dataset=diabetes fraction=1.00 seed=5 model=ReuploadingQNN acc=0.703 time=9.22s
+[013/020] dataset=diabetes fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.807 time=2.82s
+[014/020] dataset=diabetes fraction=1.00 seed=6 model=ReuploadingQNN acc=0.766 time=9.64s
+[015/020] dataset=diabetes fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.781 time=2.78s
+[016/020] dataset=diabetes fraction=1.00 seed=7 model=ReuploadingQNN acc=0.703 time=9.16s
+[017/020] dataset=diabetes fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.792 time=2.79s
+[018/020] dataset=diabetes fraction=1.00 seed=8 model=ReuploadingQNN acc=0.812 time=9.22s
+[019/020] dataset=diabetes fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.781 time=2.74s
+[020/020] dataset=diabetes fraction=1.00 seed=9 model=ReuploadingQNN acc=0.719 time=9.58s
+
+Finished experiment.
+output_dir: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\diabetes
+config: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\diabetes\config.json
+diagnostics: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\diabetes\data_diagnostics.json
+results: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\diabetes\results.csv
+histories: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\diabetes\histories.csv
+predictions: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\diabetes\predictions.csv
+summary: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\diabetes\summary.csv
+plot: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\diabetes\accuracy_vs_training_fraction.png
+report: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\diabetes\report.md
+log: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\diabetes\run.log

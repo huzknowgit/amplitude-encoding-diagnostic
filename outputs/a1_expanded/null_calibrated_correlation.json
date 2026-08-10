@@ -1,0 +1,34 @@
+{
+  "outcome": "classical-minus-QNN balanced-accuracy gap at fraction 1.0",
+  "n_null_permutations": 1000,
+  "predictors": [
+    {
+      "predictor": "trace_distance_z",
+      "n_datasets": 15,
+      "spearman_rho": -0.4464285714285714,
+      "permutation_p": 0.0982690173098269,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "null_left_tail",
+      "n_datasets": 15,
+      "spearman_rho": -0.3923930468382398,
+      "permutation_p": 0.17434825651743482,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "trace_distance",
+      "n_datasets": 15,
+      "spearman_rho": -0.5392857142857141,
+      "permutation_p": 0.04093959060409396,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "cos_class_means",
+      "n_datasets": 15,
+      "spearman_rho": -0.7214285714285712,
+      "permutation_p": 0.0034099659003409967,
+      "method": "monte-carlo (100000 permutations)"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "failure_definition": "balanced-accuracy gap > 0.05 at fraction 1.0",
+  "delta_t_cutoff": 0.0582152023797079,
+  "cutoff_source": "max \u0394T among cleared original-five datasets; frozen before held-out evaluation",
+  "calibration_five": {
+    "rule": "flag_delta_t",
+    "true_positive": 2,
+    "false_positive": 0,
+    "false_negative": 0,
+    "true_negative": 3,
+    "precision": 1.0,
+    "recall": 1.0,
+    "correct": 5,
+    "total": 5,
+    "missed": [],
+    "false_alarms": []
+  },
+  "held_out_ten": {
+    "rule": "flag_delta_t",
+    "true_positive": 3,
+    "false_positive": 1,
+    "false_negative": 5,
+    "true_negative": 1,
+    "precision": 0.75,
+    "recall": 0.375,
+    "correct": 4,
+    "total": 10,
+    "missed": [
+      "climate_crashes",
+      "credit_g",
+      "musk",
+      "qsar_biodeg",
+      "spambase"
+    ],
+    "false_alarms": [
+      "parkinsons"
+    ]
+  },
+  "all_fifteen": {
+    "rule": "flag_delta_t",
+    "true_positive": 5,
+    "false_positive": 1,
+    "false_negative": 5,
+    "true_negative": 4,
+    "precision": 0.8333333333333334,
+    "recall": 0.5,
+    "correct": 9,
+    "total": 15,
+    "missed": [
+      "climate_crashes",
+      "credit_g",
+      "musk",
+      "qsar_biodeg",
+      "spambase"
+    ],
+    "false_alarms": [
+      "parkinsons"
+    ]
+  }
+}

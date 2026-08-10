@@ -1,0 +1,33 @@
+dataset=credit_g input_dimension=64 n_qubits=6 classical_hidden_units=1
+[001/020] dataset=credit_g fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.728 time=3.61s
+[002/020] dataset=credit_g fraction=1.00 seed=0 model=ReuploadingQNN acc=0.676 time=70.52s
+[003/020] dataset=credit_g fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.724 time=3.56s
+[004/020] dataset=credit_g fraction=1.00 seed=1 model=ReuploadingQNN acc=0.692 time=69.69s
+[005/020] dataset=credit_g fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.728 time=3.67s
+[006/020] dataset=credit_g fraction=1.00 seed=2 model=ReuploadingQNN acc=0.684 time=69.73s
+[007/020] dataset=credit_g fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.724 time=3.71s
+[008/020] dataset=credit_g fraction=1.00 seed=3 model=ReuploadingQNN acc=0.688 time=71.43s
+[009/020] dataset=credit_g fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.736 time=3.84s
+[010/020] dataset=credit_g fraction=1.00 seed=4 model=ReuploadingQNN acc=0.696 time=70.64s
+[011/020] dataset=credit_g fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.728 time=3.58s
+[012/020] dataset=credit_g fraction=1.00 seed=5 model=ReuploadingQNN acc=0.752 time=70.42s
+[013/020] dataset=credit_g fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.720 time=3.71s
+[014/020] dataset=credit_g fraction=1.00 seed=6 model=ReuploadingQNN acc=0.696 time=70.76s
+[015/020] dataset=credit_g fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.712 time=3.67s
+[016/020] dataset=credit_g fraction=1.00 seed=7 model=ReuploadingQNN acc=0.684 time=71.29s
+[017/020] dataset=credit_g fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.720 time=3.65s
+[018/020] dataset=credit_g fraction=1.00 seed=8 model=ReuploadingQNN acc=0.656 time=71.77s
+[019/020] dataset=credit_g fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.712 time=3.82s
+[020/020] dataset=credit_g fraction=1.00 seed=9 model=ReuploadingQNN acc=0.680 time=75.47s
+
+Finished experiment.
+output_dir: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\credit_g
+config: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\credit_g\config.json
+diagnostics: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\credit_g\data_diagnostics.json
+results: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\credit_g\results.csv
+histories: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\credit_g\histories.csv
+predictions: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\credit_g\predictions.csv
+summary: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\credit_g\summary.csv
+plot: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\credit_g\accuracy_vs_training_fraction.png
+report: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\credit_g\report.md
+log: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\credit_g\run.log

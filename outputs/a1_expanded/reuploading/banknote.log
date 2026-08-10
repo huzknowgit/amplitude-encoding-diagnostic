@@ -1,0 +1,33 @@
+dataset=banknote input_dimension=4 n_qubits=2 classical_hidden_units=4
+[001/020] dataset=banknote fraction=1.00 seed=0 model=ClassicalTinyNN acc=1.000 time=5.14s
+[002/020] dataset=banknote fraction=1.00 seed=0 model=ReuploadingQNN acc=1.000 time=13.79s
+[003/020] dataset=banknote fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.994 time=5.03s
+[004/020] dataset=banknote fraction=1.00 seed=1 model=ReuploadingQNN acc=1.000 time=13.68s
+[005/020] dataset=banknote fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.994 time=5.26s
+[006/020] dataset=banknote fraction=1.00 seed=2 model=ReuploadingQNN acc=1.000 time=13.87s
+[007/020] dataset=banknote fraction=1.00 seed=3 model=ClassicalTinyNN acc=1.000 time=5.13s
+[008/020] dataset=banknote fraction=1.00 seed=3 model=ReuploadingQNN acc=0.994 time=13.90s
+[009/020] dataset=banknote fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.994 time=5.05s
+[010/020] dataset=banknote fraction=1.00 seed=4 model=ReuploadingQNN acc=0.994 time=13.63s
+[011/020] dataset=banknote fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.994 time=5.51s
+[012/020] dataset=banknote fraction=1.00 seed=5 model=ReuploadingQNN acc=0.994 time=13.76s
+[013/020] dataset=banknote fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.991 time=4.96s
+[014/020] dataset=banknote fraction=1.00 seed=6 model=ReuploadingQNN acc=1.000 time=13.85s
+[015/020] dataset=banknote fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.994 time=4.98s
+[016/020] dataset=banknote fraction=1.00 seed=7 model=ReuploadingQNN acc=1.000 time=13.72s
+[017/020] dataset=banknote fraction=1.00 seed=8 model=ClassicalTinyNN acc=1.000 time=5.19s
+[018/020] dataset=banknote fraction=1.00 seed=8 model=ReuploadingQNN acc=0.988 time=13.60s
+[019/020] dataset=banknote fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.994 time=4.92s
+[020/020] dataset=banknote fraction=1.00 seed=9 model=ReuploadingQNN acc=1.000 time=13.96s
+
+Finished experiment.
+output_dir: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\banknote
+config: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\banknote\config.json
+diagnostics: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\banknote\data_diagnostics.json
+results: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\banknote\results.csv
+histories: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\banknote\histories.csv
+predictions: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\banknote\predictions.csv
+summary: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\banknote\summary.csv
+plot: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\banknote\accuracy_vs_training_fraction.png
+report: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\banknote\report.md
+log: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\banknote\run.log

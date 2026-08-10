@@ -1,0 +1,40 @@
+{
+  "dataset": "sklearn.datasets.fetch_openml(data_id=1494)",
+  "dataset_name": "qsar_biodeg",
+  "display_name": "QSAR Biodegradation",
+  "classes": [
+    "1",
+    "2"
+  ],
+  "image_shape": null,
+  "feature_count": 64,
+  "original_feature_count": 41,
+  "encoded_feature_count": 64,
+  "qubits_for_amplitude_encoding": 6,
+  "train_size": 791,
+  "test_size": 264,
+  "train_class_counts": {
+    "1": 524,
+    "2": 267
+  },
+  "test_class_counts": {
+    "1": 175,
+    "2": 89
+  },
+  "preprocessing": [
+    "standardize_train_split_only",
+    "zero_pad_to_64"
+  ],
+  "pre_amplitude_feature_range_train": [
+    -6.8700432777404785,
+    21.241106033325195
+  ],
+  "amplitude_norm_range_train": [
+    0.9999998807907104,
+    1.0000001192092896
+  ],
+  "amplitude_norm_range_test": [
+    0.9999998807907104,
+    1.0000001192092896
+  ]
+}

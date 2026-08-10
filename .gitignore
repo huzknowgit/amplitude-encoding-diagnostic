@@ -20,3 +20,7 @@ outputs/*
 # Word temp/lock files and generated Office exports (Markdown is the source of truth)
 ~$*
 *.docx
+
+# Understand-anything tooling output (not paper artifacts)
+.ua/
+.understand-anything/

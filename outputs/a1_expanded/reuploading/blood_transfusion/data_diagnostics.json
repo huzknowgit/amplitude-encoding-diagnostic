@@ -1,0 +1,39 @@
+{
+  "dataset": "sklearn.datasets.fetch_openml(data_id=1464)",
+  "dataset_name": "blood_transfusion",
+  "display_name": "Blood Transfusion Service Center",
+  "classes": [
+    "1",
+    "2"
+  ],
+  "image_shape": null,
+  "feature_count": 4,
+  "original_feature_count": 4,
+  "encoded_feature_count": 4,
+  "qubits_for_amplitude_encoding": 2,
+  "train_size": 561,
+  "test_size": 187,
+  "train_class_counts": {
+    "1": 428,
+    "2": 133
+  },
+  "test_class_counts": {
+    "1": 142,
+    "2": 45
+  },
+  "preprocessing": [
+    "standardize_train_split_only"
+  ],
+  "pre_amplitude_feature_range_train": [
+    -1.3287712335586548,
+    8.205700874328613
+  ],
+  "amplitude_norm_range_train": [
+    0.9999998807907104,
+    1.0000001192092896
+  ],
+  "amplitude_norm_range_test": [
+    0.9999998807907104,
+    1.0000001192092896
+  ]
+}

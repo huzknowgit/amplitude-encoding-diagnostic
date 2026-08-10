@@ -1,0 +1,33 @@
+dataset=blood_transfusion input_dimension=4 n_qubits=2 classical_hidden_units=4
+[001/020] dataset=blood_transfusion fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.807 time=2.90s
+[002/020] dataset=blood_transfusion fraction=1.00 seed=0 model=ReuploadingQNN acc=0.791 time=7.93s
+[003/020] dataset=blood_transfusion fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.813 time=2.81s
+[004/020] dataset=blood_transfusion fraction=1.00 seed=1 model=ReuploadingQNN acc=0.802 time=7.81s
+[005/020] dataset=blood_transfusion fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.807 time=2.87s
+[006/020] dataset=blood_transfusion fraction=1.00 seed=2 model=ReuploadingQNN acc=0.786 time=7.66s
+[007/020] dataset=blood_transfusion fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.802 time=2.83s
+[008/020] dataset=blood_transfusion fraction=1.00 seed=3 model=ReuploadingQNN acc=0.791 time=8.35s
+[009/020] dataset=blood_transfusion fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.813 time=2.78s
+[010/020] dataset=blood_transfusion fraction=1.00 seed=4 model=ReuploadingQNN acc=0.791 time=7.77s
+[011/020] dataset=blood_transfusion fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.807 time=2.84s
+[012/020] dataset=blood_transfusion fraction=1.00 seed=5 model=ReuploadingQNN acc=0.775 time=7.75s
+[013/020] dataset=blood_transfusion fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.807 time=2.78s
+[014/020] dataset=blood_transfusion fraction=1.00 seed=6 model=ReuploadingQNN acc=0.786 time=7.78s
+[015/020] dataset=blood_transfusion fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.807 time=2.79s
+[016/020] dataset=blood_transfusion fraction=1.00 seed=7 model=ReuploadingQNN acc=0.807 time=7.66s
+[017/020] dataset=blood_transfusion fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.807 time=2.79s
+[018/020] dataset=blood_transfusion fraction=1.00 seed=8 model=ReuploadingQNN acc=0.765 time=7.77s
+[019/020] dataset=blood_transfusion fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.807 time=2.77s
+[020/020] dataset=blood_transfusion fraction=1.00 seed=9 model=ReuploadingQNN acc=0.797 time=7.92s
+
+Finished experiment.
+output_dir: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\blood_transfusion
+config: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\blood_transfusion\config.json
+diagnostics: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\blood_transfusion\data_diagnostics.json
+results: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\blood_transfusion\results.csv
+histories: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\blood_transfusion\histories.csv
+predictions: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\blood_transfusion\predictions.csv
+summary: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\blood_transfusion\summary.csv
+plot: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\blood_transfusion\accuracy_vs_training_fraction.png
+report: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\blood_transfusion\report.md
+log: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\blood_transfusion\run.log

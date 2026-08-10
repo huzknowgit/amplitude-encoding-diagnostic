@@ -1,0 +1,33 @@
+dataset=climate_crashes input_dimension=32 n_qubits=5 classical_hidden_units=2
+[001/020] dataset=climate_crashes fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.970 time=2.16s
+[002/020] dataset=climate_crashes fraction=1.00 seed=0 model=ReuploadingQNN acc=0.941 time=14.95s
+[003/020] dataset=climate_crashes fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.970 time=2.23s
+[004/020] dataset=climate_crashes fraction=1.00 seed=1 model=ReuploadingQNN acc=0.941 time=13.84s
+[005/020] dataset=climate_crashes fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.963 time=2.06s
+[006/020] dataset=climate_crashes fraction=1.00 seed=2 model=ReuploadingQNN acc=0.874 time=13.36s
+[007/020] dataset=climate_crashes fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.970 time=2.05s
+[008/020] dataset=climate_crashes fraction=1.00 seed=3 model=ReuploadingQNN acc=0.911 time=13.62s
+[009/020] dataset=climate_crashes fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.963 time=2.07s
+[010/020] dataset=climate_crashes fraction=1.00 seed=4 model=ReuploadingQNN acc=0.911 time=13.41s
+[011/020] dataset=climate_crashes fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.970 time=2.06s
+[012/020] dataset=climate_crashes fraction=1.00 seed=5 model=ReuploadingQNN acc=0.941 time=13.54s
+[013/020] dataset=climate_crashes fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.948 time=2.01s
+[014/020] dataset=climate_crashes fraction=1.00 seed=6 model=ReuploadingQNN acc=0.926 time=13.37s
+[015/020] dataset=climate_crashes fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.970 time=2.23s
+[016/020] dataset=climate_crashes fraction=1.00 seed=7 model=ReuploadingQNN acc=0.933 time=13.50s
+[017/020] dataset=climate_crashes fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.941 time=2.05s
+[018/020] dataset=climate_crashes fraction=1.00 seed=8 model=ReuploadingQNN acc=0.919 time=13.50s
+[019/020] dataset=climate_crashes fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.956 time=2.22s
+[020/020] dataset=climate_crashes fraction=1.00 seed=9 model=ReuploadingQNN acc=0.941 time=13.55s
+
+Finished experiment.
+output_dir: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\climate_crashes
+config: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\climate_crashes\config.json
+diagnostics: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\climate_crashes\data_diagnostics.json
+results: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\climate_crashes\results.csv
+histories: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\climate_crashes\histories.csv
+predictions: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\climate_crashes\predictions.csv
+summary: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\climate_crashes\summary.csv
+plot: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\climate_crashes\accuracy_vs_training_fraction.png
+report: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\climate_crashes\report.md
+log: C:\Users\Huzaifa\Documents\Quantum2\outputs\a1_expanded\reuploading\climate_crashes\run.log

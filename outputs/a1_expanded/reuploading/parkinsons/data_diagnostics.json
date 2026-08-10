@@ -1,0 +1,40 @@
+{
+  "dataset": "sklearn.datasets.fetch_openml(data_id=1488)",
+  "dataset_name": "parkinsons",
+  "display_name": "Parkinsons",
+  "classes": [
+    "1",
+    "2"
+  ],
+  "image_shape": null,
+  "feature_count": 32,
+  "original_feature_count": 22,
+  "encoded_feature_count": 32,
+  "qubits_for_amplitude_encoding": 5,
+  "train_size": 146,
+  "test_size": 49,
+  "train_class_counts": {
+    "1": 36,
+    "2": 110
+  },
+  "test_class_counts": {
+    "1": 12,
+    "2": 37
+  },
+  "preprocessing": [
+    "standardize_train_split_only",
+    "zero_pad_to_32"
+  ],
+  "pre_amplitude_feature_range_train": [
+    -2.8886537551879883,
+    6.6471638679504395
+  ],
+  "amplitude_norm_range_train": [
+    0.9999998807907104,
+    1.0000001192092896
+  ],
+  "amplitude_norm_range_test": [
+    0.9999999403953552,
+    1.0000001192092896
+  ]
+}

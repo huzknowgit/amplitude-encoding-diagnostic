@@ -1,0 +1,94 @@
+{
+  "failure_definition": "balanced-accuracy gap > 0.05 at fraction 1.0",
+  "absolute_rule": {
+    "T_cutoff": 0.3,
+    "probe_cutoff": 0.85,
+    "held_out": {
+      "rule": "flag_absolute",
+      "true_positive": 1,
+      "false_positive": 0,
+      "false_negative": 7,
+      "true_negative": 2,
+      "precision": 1.0,
+      "recall": 0.125,
+      "correct": 3,
+      "total": 10,
+      "missed": [
+        "blood_transfusion",
+        "climate_crashes",
+        "credit_g",
+        "diabetes",
+        "musk",
+        "qsar_biodeg",
+        "spambase"
+      ],
+      "false_alarms": []
+    },
+    "all15": {
+      "rule": "flag_absolute",
+      "true_positive": 3,
+      "false_positive": 0,
+      "false_negative": 7,
+      "true_negative": 5,
+      "precision": 1.0,
+      "recall": 0.3,
+      "correct": 8,
+      "total": 15,
+      "missed": [
+        "blood_transfusion",
+        "climate_crashes",
+        "credit_g",
+        "diabetes",
+        "musk",
+        "qsar_biodeg",
+        "spambase"
+      ],
+      "false_alarms": []
+    }
+  },
+  "null_calibrated_rule": {
+    "z_cutoff": 24.025038661837495,
+    "z_cutoff_source": "min z among cleared original-five datasets; frozen before held-out evaluation",
+    "probe_cutoff": 0.85,
+    "held_out": {
+      "rule": "flag_null_calibrated",
+      "true_positive": 2,
+      "false_positive": 0,
+      "false_negative": 6,
+      "true_negative": 2,
+      "precision": 1.0,
+      "recall": 0.25,
+      "correct": 4,
+      "total": 10,
+      "missed": [
+        "blood_transfusion",
+        "credit_g",
+        "diabetes",
+        "musk",
+        "qsar_biodeg",
+        "spambase"
+      ],
+      "false_alarms": []
+    },
+    "all15": {
+      "rule": "flag_null_calibrated",
+      "true_positive": 4,
+      "false_positive": 0,
+      "false_negative": 6,
+      "true_negative": 5,
+      "precision": 1.0,
+      "recall": 0.4,
+      "correct": 9,
+      "total": 15,
+      "missed": [
+        "blood_transfusion",
+        "credit_g",
+        "diabetes",
+        "musk",
+        "qsar_biodeg",
+        "spambase"
+      ],
+      "false_alarms": []
+    }
+  }
+}

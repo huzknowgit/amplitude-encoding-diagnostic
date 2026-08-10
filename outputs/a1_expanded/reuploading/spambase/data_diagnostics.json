@@ -1,0 +1,40 @@
+{
+  "dataset": "sklearn.datasets.fetch_openml(data_id=44)",
+  "dataset_name": "spambase",
+  "display_name": "Spambase",
+  "classes": [
+    "0",
+    "1"
+  ],
+  "image_shape": null,
+  "feature_count": 64,
+  "original_feature_count": 57,
+  "encoded_feature_count": 64,
+  "qubits_for_amplitude_encoding": 6,
+  "train_size": 3450,
+  "test_size": 1151,
+  "train_class_counts": {
+    "0": 2091,
+    "1": 1359
+  },
+  "test_class_counts": {
+    "0": 697,
+    "1": 454
+  },
+  "preprocessing": [
+    "standardize_train_split_only",
+    "zero_pad_to_64"
+  ],
+  "pre_amplitude_feature_range_train": [
+    -0.9350262880325317,
+    46.98575210571289
+  ],
+  "amplitude_norm_range_train": [
+    0.9999998211860657,
+    1.0000001192092896
+  ],
+  "amplitude_norm_range_test": [
+    0.9999998211860657,
+    1.0000001192092896
+  ]
+}

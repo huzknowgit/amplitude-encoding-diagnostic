@@ -1,0 +1,21 @@
+2026-07-25 00:17:07,280 dataset=qsar_biodeg input_dimension=64 n_qubits=6 classical_hidden_units=1
+2026-07-25 00:17:11,334 [001/020] dataset=qsar_biodeg fraction=1.00 seed=0 model=ClassicalTinyNN acc=0.867 time=4.04s
+2026-07-25 00:18:04,894 [002/020] dataset=qsar_biodeg fraction=1.00 seed=0 model=ReuploadingQNN acc=0.837 time=53.54s
+2026-07-25 00:18:08,841 [003/020] dataset=qsar_biodeg fraction=1.00 seed=1 model=ClassicalTinyNN acc=0.864 time=3.93s
+2026-07-25 00:19:03,339 [004/020] dataset=qsar_biodeg fraction=1.00 seed=1 model=ReuploadingQNN acc=0.856 time=54.48s
+2026-07-25 00:19:07,302 [005/020] dataset=qsar_biodeg fraction=1.00 seed=2 model=ClassicalTinyNN acc=0.890 time=3.95s
+2026-07-25 00:20:04,528 [006/020] dataset=qsar_biodeg fraction=1.00 seed=2 model=ReuploadingQNN acc=0.830 time=57.21s
+2026-07-25 00:20:08,685 [007/020] dataset=qsar_biodeg fraction=1.00 seed=3 model=ClassicalTinyNN acc=0.902 time=4.15s
+2026-07-25 00:21:04,804 [008/020] dataset=qsar_biodeg fraction=1.00 seed=3 model=ReuploadingQNN acc=0.818 time=56.10s
+2026-07-25 00:21:09,100 [009/020] dataset=qsar_biodeg fraction=1.00 seed=4 model=ClassicalTinyNN acc=0.864 time=4.28s
+2026-07-25 00:22:08,250 [010/020] dataset=qsar_biodeg fraction=1.00 seed=4 model=ReuploadingQNN acc=0.852 time=59.13s
+2026-07-25 00:22:12,427 [011/020] dataset=qsar_biodeg fraction=1.00 seed=5 model=ClassicalTinyNN acc=0.879 time=4.16s
+2026-07-25 00:23:06,637 [012/020] dataset=qsar_biodeg fraction=1.00 seed=5 model=ReuploadingQNN acc=0.799 time=54.19s
+2026-07-25 00:23:10,604 [013/020] dataset=qsar_biodeg fraction=1.00 seed=6 model=ClassicalTinyNN acc=0.879 time=3.95s
+2026-07-25 00:24:04,999 [014/020] dataset=qsar_biodeg fraction=1.00 seed=6 model=ReuploadingQNN acc=0.848 time=54.38s
+2026-07-25 00:24:08,959 [015/020] dataset=qsar_biodeg fraction=1.00 seed=7 model=ClassicalTinyNN acc=0.883 time=3.94s
+2026-07-25 00:25:02,956 [016/020] dataset=qsar_biodeg fraction=1.00 seed=7 model=ReuploadingQNN acc=0.837 time=53.98s
+2026-07-25 00:25:06,868 [017/020] dataset=qsar_biodeg fraction=1.00 seed=8 model=ClassicalTinyNN acc=0.864 time=3.90s
+2026-07-25 00:26:00,281 [018/020] dataset=qsar_biodeg fraction=1.00 seed=8 model=ReuploadingQNN acc=0.837 time=53.39s
+2026-07-25 00:26:04,363 [019/020] dataset=qsar_biodeg fraction=1.00 seed=9 model=ClassicalTinyNN acc=0.902 time=4.07s
+2026-07-25 00:26:58,320 [020/020] dataset=qsar_biodeg fraction=1.00 seed=9 model=ReuploadingQNN acc=0.867 time=53.94s
