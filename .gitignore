@@ -15,6 +15,7 @@ outputs/*
 # Version the A1 diagnostic suite and the n=15 extended suite (referenced by the paper)
 !outputs/a1_suite/
 !outputs/a1_expanded/
+!outputs/a2_angle/
 .claude/worktrees/
 
 # Word temp/lock files and generated Office exports (Markdown is the source of truth)

@@ -1,0 +1,55 @@
+{
+  "n_datasets": 12,
+  "reduction": "uncentered TruncatedSVD, k=8",
+  "note": "AngleQNN and AmplitudeQNN share the ansatz exactly; only data loading differs.",
+  "tests": [
+    {
+      "predictor": "cos_class_means",
+      "outcome": "gap_amplitude",
+      "n_datasets": 12,
+      "spearman_rho": -0.3636363636363637,
+      "permutation_p": 0.24467755322446774,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "cos_class_means",
+      "outcome": "gap_angle",
+      "n_datasets": 12,
+      "spearman_rho": 0.5104895104895105,
+      "permutation_p": 0.0939390606093939,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "cos_class_means",
+      "outcome": "recovery",
+      "n_datasets": 12,
+      "spearman_rho": -0.7132867132867133,
+      "permutation_p": 0.011499885001149988,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "trace_distance",
+      "outcome": "gap_amplitude",
+      "n_datasets": 12,
+      "spearman_rho": -0.3636363636363637,
+      "permutation_p": 0.24723752762472376,
+      "method": "monte-carlo (100000 permutations)"
+    },
+    {
+      "predictor": "trace_distance",
+      "outcome": "gap_angle",
+      "n_datasets": 12,
+      "spearman_rho": 0.21678321678321683,
+      "permutation_p": 0.5001749982500175,
+      "method": "monte-carlo (100000 permutations)"
+    }
+  ],
+  "paired": {
+    "mean_gap_amplitude": 0.11701982534467907,
+    "mean_gap_angle": 0.03102923443180353,
+    "mean_recovery_pp": 8.599059091287554,
+    "wilcoxon_statistic": 9.0,
+    "wilcoxon_p": 0.01611328125,
+    "n_datasets_recovered": 9
+  }
+}

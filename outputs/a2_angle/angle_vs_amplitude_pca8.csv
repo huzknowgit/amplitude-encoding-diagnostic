@@ -1,0 +1,3 @@
+dataset,set,n_features,cos_class_means,trace_distance,n_qubits_amplitude,qnn_params_amplitude,classical_hidden_amplitude,balacc_qnn_amplitude,balacc_classical_amplitude,gap_amplitude,n_qubits_angle,qnn_params_angle,classical_hidden_angle,balacc_qnn_angle,balacc_classical_angle,gap_angle
+heart,original,8,-0.9991344361127481,0.18298208994483475,3,34,3,0.6228947368421052,0.7281578947368421,0.10526315789473695,8,89,9,0.7621052631578947,0.7169298245614035,-0.0451754385964912
+digits,original,8,-0.9942891406657798,0.31066682448847516,3,34,3,0.8129940711462451,0.9804347826086957,0.16744071146245054,8,89,9,0.9695652173913045,0.9782608695652174,0.008695652173912882

@@ -488,6 +488,65 @@ interpretation, honesty points). Headline two-panel figure
 `scripts/plot_crossencoding_dissociation.py` — amplitude (steep, significant) beside
 re-uploading (flat, null).
 
+### 10.4e Phase 2b RESULT (2026-08-10) — angle-encoding arm: PARTIAL, and it reframes the claim
+
+`scripts/run_angle_encoding_arm.py` + `scripts/angle_dissociation_analysis.py`;
+artifacts `outputs/a2_angle/`. `AngleQNN` shares `AmplitudeQNN`'s ansatz exactly, so
+only data loading differs — the near-pure encoding contrast the Phase 2 write-up said
+was missing.
+
+**Design correction found mid-run (worth keeping).** The first attempt reduced
+dimensionality with PCA. PCA centers, and after centering n₀μ₀ + n₁μ₁ = 0, so class
+means are antipodal *by construction*: measured cosine sd collapsed 0.625 → **0.067**
+(range [−0.999, −0.753]), and digits flipped +0.90 → −0.99 with its gap going ~0 →
++16.7 pp. That is A1's own mechanism appearing as an experimental artifact, and it
+would have produced a meaningless correlation. Switched to **uncentered TruncatedSVD**,
+which preserves the cosine almost exactly (sd 0.672; digits +0.899 → +0.900,
+Fashion-MNIST +0.982 → +0.982, diabetes −0.940 → −0.940).
+
+**Native control arm (n = 3, no reduction at all).** diabetes +20.2 → −1.2 pp,
+banknote +26.8 → +1.1 pp, blood_transfusion +14.5 → +4.9 pp. All three antipodal
+datasets fail under amplitude and are repaired under angle encoding on untouched data.
+Three paired case studies; no significance claim.
+
+**Headline arm (uncentered SVD k = 8, n = 12):**
+
+| Test | ρ | p | expected | verdict |
+|---|---|---|---|---|
+| cosine vs amplitude gap | −0.364 | 0.245 | significant | ✗ **fails** |
+| cosine vs angle gap | +0.510 | 0.094 | not significant | ✓ (n.s., but sign flips) |
+| cosine vs recovery | **−0.713** | **0.012** | significant | ✓ |
+| paired arms (Wilcoxon) | — | **0.016** | — | ✓ |
+
+Mean gap 11.7 pp (amplitude) vs 3.1 pp (angle); mean recovery 8.6 pp; 9/12 recover.
+
+**What holds and what does not.** The *paired* claim is solid and significant: switching
+the encoding while holding the ansatz fixed removes most of the deficit (Wilcoxon
+p = 0.016), and the cosine predicts **how much** it removes (ρ = −0.71, p = 0.012).
+What does **not** hold here is Test A — on 8-component truncated data the cosine no
+longer significantly predicts the amplitude gap (ρ = −0.36, p = 0.25), so the clean
+three-part dissociation template of §10.4d is **not** reproduced.
+
+**Why, honestly.** Truncation to 8 components changes the outcomes materially
+(climate_crashes +32 → +6.4 pp; parkinsons +0.7 → +17.2 pp; spambase +8.1 → +17.4 pp),
+so this is a different empirical setting, not a replication of the n = 14 suite. Two
+datasets fail under *both* encodings — parkinsons (+17.2 amplitude, +20.9 angle) and
+sonar (+10.9, +10.0) — i.e. truncation made them intrinsically hard, which is precisely
+the "low T with low probe" GO-with-caution case A1's two-sided rule describes. Those two
+break Test A's rank ordering. The predictor range is also compressed: only 2 of 12
+datasets have positive cosine.
+
+**The reframe this licenses (and it is arguably stronger).** In the re-uploading arm the
+recovery correlation could be dismissed as mechanically inherited from a strong Test A.
+Here Test A is *weak* and recovery is nonetheless strong — so the cosine is tracking the
+**encoding-attributable component** of the gap specifically, not overall difficulty.
+That is a sharper statement of what the diagnostic measures than the original framing.
+
+**Disposition.** The re-uploading arm (§10.4d, full data, n = 14) remains the cleaner
+headline dissociation. Phase 2b is the ansatz-controlled corroboration: it establishes
+the paired causal claim and the recovery prediction, and it must report the Test A
+failure plainly rather than lead with the recovery number alone.
+
 ### 10.5 Revised recommendation
 
 **Move A2's centre of gravity from theory to the dataset × encoding interaction.**
