@@ -24,6 +24,7 @@ import pandas as pd
 from sklearn.datasets import fetch_openml
 
 from .common import DatasetBundle, make_dataset_bundle
+from .offline_raw import load_raw, save_raw
 
 
 @dataclass(frozen=True)
@@ -157,14 +158,23 @@ def load_openml_dataset(
     """Load one registered OpenML binary-tabular dataset by registry ``key``."""
 
     spec = OPENML_SPECS[key]
-    data_home = (
-        Path(data_dir) / "openml" if data_dir is not None else Path("data") / "openml"
-    )
-    data = fetch_openml(
-        data_id=spec.data_id, as_frame=True, parser="auto", data_home=str(data_home)
-    )
-    raw_X = _encode_features(data.data, spec.drop_columns)
-    labels = np.asarray(data.target)
+    # The offline cache stores the post-encode but PRE-subsample arrays, so it
+    # is independent of split_seed; subsampling is re-applied below either way.
+    cached = load_raw(spec.key, data_dir)
+    if cached is not None:
+        raw_X, labels = cached
+    else:
+        data_home = (
+            Path(data_dir) / "openml" if data_dir is not None else Path("data") / "openml"
+        )
+        data = fetch_openml(
+            data_id=spec.data_id, as_frame=True, parser="auto", data_home=str(data_home)
+        )
+        raw_X = _encode_features(data.data, spec.drop_columns)
+        labels = np.asarray(data.target)
+        save_raw(spec.key, raw_X, labels, data_dir)
+        raw_X, labels = load_raw(spec.key, data_dir)  # parity with the hit path
+
     if spec.max_per_class is not None:
         raw_X, labels = _subsample_per_class(
             raw_X, labels, spec.max_per_class, seed=split_seed

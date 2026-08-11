@@ -9,11 +9,21 @@ pay for Pro, and even then it is not a batch runner. A Kaggle commit is genuinel
 
 ## One-time setup
 
-1. Build the upload bundle:
+1. Build the offline data cache, then the upload bundle:
 
 ```bash
+python scripts/build_offline_cache.py
 python kaggle/make_kaggle_bundle.py
 ```
+
+   `build_offline_cache.py` materializes each OpenML dataset into a
+   version-independent NumPy cache (`data/offline_raw/*.npz`) that the loaders
+   prefer over `fetch_openml`. This matters because the sklearn OpenML HTTP cache
+   is keyed by a URL scheme that changed across scikit-learn versions, so a cache
+   built locally is a *miss* on Kaggle's sklearn and triggers a download — which
+   fails with Internet off (`Temporary failure in name resolution`). The `.npz`
+   cache depends only on NumPy, so it loads under any sklearn version. Run the
+   build step once (and again only if you add datasets).
 
    This writes `dist/quantum2_kaggle_bundle.zip` (~81 MB): `src/`, `scripts/`, the result CSVs
    completed so far, and the OpenML and Fashion-MNIST **data caches** packed into

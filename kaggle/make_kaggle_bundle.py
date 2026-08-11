@@ -45,7 +45,14 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 # the notebook opens it with ``zipfile`` (which reads by content, not name) at
 # runtime.
 INCLUDE_TREES = ("src", "scripts")
-DATA_TREE = "data"
+# Only these data subtrees are shipped. The OpenML HTTP cache (``data/openml``)
+# is deliberately NOT included: it is keyed by a URL scheme that changes across
+# scikit-learn versions, so a cache built here is a miss on Kaggle's sklearn and
+# triggers a download (which fails with Internet off). ``data/offline_raw`` is a
+# version-independent NumPy cache the loaders prefer; ``data/FashionMNIST`` is a
+# torchvision cache that sklearn version has no bearing on. Build offline_raw
+# first with ``python scripts/build_offline_cache.py``.
+DATA_SUBTREES = ("data/offline_raw", "data/FashionMNIST")
 DATA_INNER_ZIP = "data_cache.bin"
 INCLUDE_GLOBS = (
     "outputs/a2_angle/*.csv",
@@ -88,20 +95,23 @@ def main() -> int:
             seen.add(path)
             unique.append(path)
 
-    # Pack the data cache into an inner zip first, so Kaggle never sees the raw
-    # .gz files (see the DATA_TREE note above). It is stored uncompressed inside
+    # Pack the data caches into an inner blob so Kaggle never sees the raw .gz
+    # files (see the DATA_SUBTREES note above). It is stored uncompressed inside
     # the outer archive because its contents are already compressed.
-    data_root = _REPO_ROOT / DATA_TREE
     inner_zip = dist / DATA_INNER_ZIP
     data_files = 0
-    if data_root.is_dir():
-        with zipfile.ZipFile(inner_zip, "w", zipfile.ZIP_DEFLATED) as inner:
-            for path in data_root.rglob("*"):
+    with zipfile.ZipFile(inner_zip, "w", zipfile.ZIP_DEFLATED) as inner:
+        for subtree in DATA_SUBTREES:
+            root = _REPO_ROOT / subtree
+            if not root.is_dir():
+                print(f"  [warn] missing {subtree}/ -- skipping")
+                continue
+            for path in root.rglob("*"):
                 if path.is_file() and _keep(path):
                     inner.write(path, path.relative_to(_REPO_ROOT).as_posix())
                     data_files += 1
-    else:
-        print(f"  [warn] missing {DATA_TREE}/ -- skipping data cache")
+    if data_files == 0:
+        print("  [warn] no data cache packed -- did you run build_offline_cache.py?")
 
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in unique:
