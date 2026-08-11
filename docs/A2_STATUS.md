@@ -29,10 +29,21 @@ Phase 4 depends on it.
 
 **A1 banking (Phase 0).** Author metadata and the Zenodo DOI cannot be invented.
 
-## Resuming the in-flight runs
+## Running the arms on Kaggle (preferred — survives the laptop being off)
 
-All three scripts write incrementally and skip completed work, so they can be re-run
-verbatim after any interruption:
+See `kaggle/README.md`. Build the bundle, upload it once as a private dataset, import
+`kaggle/a2_phase4_runner.ipynb`, and use **Save & Run All (Commit)**. Each subsequent commit
+must attach the previous version under **+ Add Input → Notebook Output**, or the run restarts
+from zero instead of resuming.
+
+```bash
+python kaggle/make_kaggle_bundle.py
+```
+
+## Resuming locally
+
+All three scripts write incrementally, skip completed work, and accept `--max-seconds` to
+stop cleanly under a session cap, so they can be re-run verbatim after any interruption:
 
 ```bash
 python scripts/run_angle_encoding_arm.py --mode svd --components 8
