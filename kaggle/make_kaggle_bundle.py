@@ -33,7 +33,17 @@ from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 
-INCLUDE_TREES = ("src", "scripts", "data")
+# NOTE: ``data`` is deliberately NOT a plain tree here. Kaggle auto-decompresses
+# ``.gz`` files when it creates a dataset from an uploaded zip, and the data
+# cache is full of same-named ``.gz`` files (the OpenML tree alone has 1046.gz
+# in three folders; Fashion-MNIST ships both ``t10k-images-idx3-ubyte`` and its
+# ``.gz``). Decompression collides them and the upload fails with
+# "File already exists: t10k-images-idx3-ubyte". So the whole cache is packed
+# into a single inner zip (``data_cache.zip``), which Kaggle stores verbatim
+# without recursing; the notebook unpacks it at runtime.
+INCLUDE_TREES = ("src", "scripts")
+DATA_TREE = "data"
+DATA_INNER_ZIP = "data_cache.zip"
 INCLUDE_GLOBS = (
     "outputs/a2_angle/*.csv",
     "outputs/a2_phase4/*.csv",
@@ -75,12 +85,35 @@ def main() -> int:
             seen.add(path)
             unique.append(path)
 
+    # Pack the data cache into an inner zip first, so Kaggle never sees the raw
+    # .gz files (see the DATA_TREE note above). It is stored uncompressed inside
+    # the outer archive because its contents are already compressed.
+    data_root = _REPO_ROOT / DATA_TREE
+    inner_zip = dist / DATA_INNER_ZIP
+    data_files = 0
+    if data_root.is_dir():
+        with zipfile.ZipFile(inner_zip, "w", zipfile.ZIP_DEFLATED) as inner:
+            for path in data_root.rglob("*"):
+                if path.is_file() and _keep(path):
+                    inner.write(path, path.relative_to(_REPO_ROOT).as_posix())
+                    data_files += 1
+    else:
+        print(f"  [warn] missing {DATA_TREE}/ -- skipping data cache")
+
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in unique:
             archive.write(path, path.relative_to(_REPO_ROOT).as_posix())
+        if data_files:
+            archive.write(inner_zip, DATA_INNER_ZIP, compress_type=zipfile.ZIP_STORED)
+
+    if inner_zip.exists():
+        inner_zip.unlink()
 
     size_mb = target.stat().st_size / 1e6
-    print(f"wrote {target} ({len(unique)} files, {size_mb:.1f} MB)")
+    print(
+        f"wrote {target} ({len(unique)} files + {data_files} in {DATA_INNER_ZIP}, "
+        f"{size_mb:.1f} MB)"
+    )
     print("\nNext: upload it as a PRIVATE Kaggle Dataset named 'quantum2-a2',")
     print("then create a notebook from kaggle/a2_phase4_runner.ipynb.")
     return 0

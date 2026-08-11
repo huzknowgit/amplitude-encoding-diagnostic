@@ -15,8 +15,13 @@ pay for Pro, and even then it is not a batch runner. A Kaggle commit is genuinel
 python kaggle/make_kaggle_bundle.py
 ```
 
-   This writes `dist/quantum2_kaggle_bundle.zip` (~81 MB): `src/`, `scripts/`, the OpenML and
-   Fashion-MNIST **data caches**, and the result CSVs completed so far.
+   This writes `dist/quantum2_kaggle_bundle.zip` (~81 MB): `src/`, `scripts/`, the result CSVs
+   completed so far, and the OpenML and Fashion-MNIST **data caches** packed into an inner
+   `data_cache.zip`. The inner zip is deliberate: Kaggle auto-decompresses `.gz` files during
+   dataset creation, and the caches contain many same-named `.gz` files that collide when
+   decompressed (this is the `File already exists: t10k-images-idx3-ubyte` error). Packing
+   them so Kaggle stores them verbatim avoids that; the notebook unpacks the inner zip at
+   runtime.
 
 2. Upload it at <https://www.kaggle.com/datasets/new> as a **private** dataset named
    `quantum2-a2`.
