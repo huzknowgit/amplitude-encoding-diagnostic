@@ -1,0 +1,50 @@
+{
+  "antipodal": {
+    "collision_z2": 0.9984458457586276,
+    "T_amplitude": 0.06098449961770227,
+    "probe_cv_amplitude": 0.4909523809523809,
+    "probe_amplitude": 0.5044444444444445,
+    "balacc_qnn_amplitude": 0.5144444444444444,
+    "balacc_classical_amplitude": 1.0,
+    "gap_amplitude": 0.48555555555555563,
+    "T_angle": 0.9683070914487498,
+    "probe_cv_angle": 1.0,
+    "probe_angle": 1.0,
+    "balacc_qnn_angle": 0.9988888888888887,
+    "balacc_classical_angle": 1.0,
+    "gap_angle": 0.0011111111111111072,
+    "n_seeds": 10
+  },
+  "generic": {
+    "collision_z2": 0.0,
+    "T_amplitude": 0.8128940747979737,
+    "probe_cv_amplitude": 0.9990476190476191,
+    "probe_amplitude": 0.9994444444444444,
+    "balacc_qnn_amplitude": 0.9977777777777778,
+    "balacc_classical_amplitude": 0.9988888888888889,
+    "gap_amplitude": 0.0011111111111111072,
+    "T_angle": 0.959862606739329,
+    "probe_cv_angle": 0.9995238095238094,
+    "probe_angle": 1.0,
+    "balacc_qnn_angle": 0.9988888888888889,
+    "balacc_classical_angle": 0.9994444444444444,
+    "gap_angle": 0.0005555555555555536,
+    "n_seeds": 10
+  },
+  "shifted_2pi": {
+    "collision_z2": 0.0,
+    "T_amplitude": 0.24266014959216178,
+    "probe_cv_amplitude": 0.9447619047619046,
+    "probe_amplitude": 0.9933333333333334,
+    "balacc_qnn_amplitude": 0.9366666666666665,
+    "balacc_classical_amplitude": 0.9777777777777779,
+    "gap_amplitude": 0.04111111111111113,
+    "T_angle": 0.15970668356491052,
+    "probe_cv_angle": 0.4961904761904762,
+    "probe_angle": 0.5044444444444445,
+    "balacc_qnn_angle": 0.4916666666666667,
+    "balacc_classical_angle": 1.0,
+    "gap_angle": 0.5083333333333333,
+    "n_seeds": 10
+  }
+}
