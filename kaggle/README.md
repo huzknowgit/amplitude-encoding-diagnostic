@@ -16,12 +16,13 @@ python kaggle/make_kaggle_bundle.py
 ```
 
    This writes `dist/quantum2_kaggle_bundle.zip` (~81 MB): `src/`, `scripts/`, the result CSVs
-   completed so far, and the OpenML and Fashion-MNIST **data caches** packed into an inner
-   `data_cache.zip`. The inner zip is deliberate: Kaggle auto-decompresses `.gz` files during
-   dataset creation, and the caches contain many same-named `.gz` files that collide when
-   decompressed (this is the `File already exists: t10k-images-idx3-ubyte` error). Packing
-   them so Kaggle stores them verbatim avoids that; the notebook unpacks the inner zip at
-   runtime.
+   completed so far, and the OpenML and Fashion-MNIST **data caches** packed into
+   `data_cache.bin`. That blob is really a zip, but with a non-archive extension on purpose:
+   when Kaggle creates a dataset it recursively extracts nested archives *and* auto-decompresses
+   `.gz` files, and the caches contain many same-named `.gz` files that collide when expanded
+   (the `File already exists: train-images-idx3-ubyte` error). A nested `.zip` does not help —
+   Kaggle recurses into it. Naming the blob `.bin` makes Kaggle store it verbatim; the notebook
+   opens it with `zipfile` (which reads by content, not name) and unpacks it at runtime.
 
 2. Upload it at <https://www.kaggle.com/datasets/new> as a **private** dataset named
    `quantum2-a2`.

@@ -33,17 +33,20 @@ from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 
-# NOTE: ``data`` is deliberately NOT a plain tree here. Kaggle auto-decompresses
-# ``.gz`` files when it creates a dataset from an uploaded zip, and the data
-# cache is full of same-named ``.gz`` files (the OpenML tree alone has 1046.gz
-# in three folders; Fashion-MNIST ships both ``t10k-images-idx3-ubyte`` and its
-# ``.gz``). Decompression collides them and the upload fails with
-# "File already exists: t10k-images-idx3-ubyte". So the whole cache is packed
-# into a single inner zip (``data_cache.zip``), which Kaggle stores verbatim
-# without recursing; the notebook unpacks it at runtime.
+# NOTE: ``data`` is deliberately NOT a plain tree here. When Kaggle creates a
+# dataset from an uploaded zip it recursively extracts nested archives AND
+# auto-decompresses ``.gz`` files. The data cache is full of same-named ``.gz``
+# files (the OpenML tree alone has 1046.gz in three folders; Fashion-MNIST ships
+# both ``train-images-idx3-ubyte`` and its ``.gz``), which collide on
+# decompression and fail the upload with "File already exists: ...". A nested
+# ``.zip`` does NOT help -- Kaggle recurses into it. So the cache is packed into
+# a single blob with a NON-archive extension (``data_cache.bin``); Kaggle does
+# not recognize it as an archive and stores it verbatim. It is really a zip, and
+# the notebook opens it with ``zipfile`` (which reads by content, not name) at
+# runtime.
 INCLUDE_TREES = ("src", "scripts")
 DATA_TREE = "data"
-DATA_INNER_ZIP = "data_cache.zip"
+DATA_INNER_ZIP = "data_cache.bin"
 INCLUDE_GLOBS = (
     "outputs/a2_angle/*.csv",
     "outputs/a2_phase4/*.csv",
