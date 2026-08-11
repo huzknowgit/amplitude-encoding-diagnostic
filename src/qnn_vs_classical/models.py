@@ -257,5 +257,23 @@ class AmplitudeQNN(nn.Module):
             state = state @ unitaries[layer].T
 
         probabilities = state.abs().square().float()
+        return self._readout(probabilities)
+
+    def _apply_measurement_model(self, probabilities: torch.Tensor) -> torch.Tensor:
+        """Measurement model applied to the exact outcome distribution.
+
+        The base model reads out exact expectation values, so this is the
+        identity and the numerics are unchanged. Subclasses (see
+        :mod:`qnn_vs_classical.models_noisy`) override it to inject finite-shot
+        sampling or depolarizing noise without touching the verified circuit
+        simulation above.
+        """
+
+        return probabilities
+
+    def _readout(self, probabilities: torch.Tensor) -> torch.Tensor:
+        """Per-qubit Z expectations through the trainable linear readout."""
+
+        probabilities = self._apply_measurement_model(probabilities)
         expectations = probabilities @ self.z_diagonals.to(probabilities.device).T
         return expectations @ self.readout_weights + self.readout_bias

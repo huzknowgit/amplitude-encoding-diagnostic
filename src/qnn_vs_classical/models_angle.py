@@ -96,8 +96,7 @@ class AngleQNN(AmplitudeQNN):
             state = state @ unitaries[layer].T
 
         probabilities = state.abs().square().float()
-        expectations = probabilities @ self.z_diagonals.to(probabilities.device).T
-        return expectations @ self.readout_weights + self.readout_bias
+        return self._readout(probabilities)
 
 
 def angle_parameter_count(n_features: int, n_layers: int) -> int:
