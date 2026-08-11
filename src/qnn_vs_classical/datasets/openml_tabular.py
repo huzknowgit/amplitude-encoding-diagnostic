@@ -34,6 +34,16 @@ class OpenMLSpec:
     data_id: int
     display_name: str
     drop_columns: tuple[str, ...] = ()
+    max_per_class: int | None = None
+    """Cap on samples per class, applied before splitting.
+
+    Several of the Phase 4 additions run to tens of thousands of rows, where the
+    QNN arm's runtime becomes the binding constraint rather than anything
+    scientific. Capping follows the precedent already set for Fashion-MNIST
+    (1,600 per class, documented in the diagnostics) and is applied *before* the
+    train/test split with a fixed seed, so the cap cannot interact with the
+    split. It is recorded per dataset rather than applied globally.
+    """
 
 
 # Verified 2026-07-22: all ten fetch cleanly as binary tasks with no missing
@@ -54,6 +64,66 @@ OPENML_SPECS: dict[str, OpenMLSpec] = {
     "musk": OpenMLSpec("musk", 1116, "Musk (Version 1)", drop_columns=("molecule_name",)),  # 166f -> 8q
     "parkinsons": OpenMLSpec("parkinsons", 1488, "Parkinsons"),  # 22f -> 5q
 }
+
+# Phase 4 expansion. Every entry below was validated mechanically by
+# ``scripts/probe_openml_candidates.py`` (2026-08-11): fetched by data_id and
+# checked for a binary target, no missing values after one-hot encoding, at
+# least 8 features (required by the SVD-8 arm), at most 512, at least 200
+# samples, and a minority class of at least 5%. Six further candidates were
+# probed and rejected -- breast_w, credit_approval and jm1 for missing values;
+# phoneme, mozilla4 and wilt for having fewer than 8 features -- and are
+# recorded in ``outputs/a2_phase4/openml_candidate_probe.json`` rather than
+# silently dropped. Sizes below are as fetched, before any cap.
+_LARGE_CAP = 1500
+
+OPENML_SPECS.update(
+    {
+        "bank_marketing": OpenMLSpec(
+            "bank_marketing", 1461, "Bank Marketing", max_per_class=_LARGE_CAP
+        ),  # 45211x51
+        "kr_vs_kp": OpenMLSpec("kr_vs_kp", 3, "Chess (King-Rook vs King-Pawn)"),  # 3196x73
+        "ilpd": OpenMLSpec("ilpd", 1480, "Indian Liver Patient"),  # 583x11
+        "wdbc": OpenMLSpec("wdbc", 1510, "Breast Cancer Wisconsin (Diagnostic)"),  # 569x30
+        "phishing_websites": OpenMLSpec(
+            "phishing_websites", 4534, "Phishing Websites", max_per_class=_LARGE_CAP
+        ),  # 11055x68
+        "eeg_eye_state": OpenMLSpec(
+            "eeg_eye_state", 1471, "EEG Eye State", max_per_class=_LARGE_CAP
+        ),  # 14980x14
+        "churn": OpenMLSpec("churn", 40701, "Churn", max_per_class=_LARGE_CAP),  # 5000x33
+        "steel_plates_fault": OpenMLSpec(
+            "steel_plates_fault", 1504, "Steel Plates Fault"
+        ),  # 1941x33
+        "ozone_level": OpenMLSpec("ozone_level", 1487, "Ozone Level 8hr"),  # 2534x72
+        "hill_valley": OpenMLSpec("hill_valley", 1479, "Hill-Valley"),  # 1212x100
+        "kc1": OpenMLSpec("kc1", 1067, "KC1 Software Defect"),  # 2109x21
+        "kc2": OpenMLSpec("kc2", 1063, "KC2 Software Defect"),  # 522x21
+        "pc1": OpenMLSpec("pc1", 1068, "PC1 Software Defect"),  # 1109x21
+        "pc3": OpenMLSpec("pc3", 1050, "PC3 Software Defect"),  # 1563x37
+        "pc4": OpenMLSpec("pc4", 1049, "PC4 Software Defect"),  # 1458x37
+        "madelon": OpenMLSpec("madelon", 1485, "Madelon"),  # 2600x500
+        "scene": OpenMLSpec("scene", 312, "Scene"),  # 2407x304
+        "electricity": OpenMLSpec(
+            "electricity", 151, "Electricity", max_per_class=_LARGE_CAP
+        ),  # 45312x14
+    }
+)
+
+
+def _subsample_per_class(
+    raw_X: np.ndarray, labels: np.ndarray, max_per_class: int, seed: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Cap each class at ``max_per_class`` rows, deterministically."""
+
+    rng = np.random.default_rng(seed)
+    keep = []
+    for value in pd.unique(labels):
+        idx = np.flatnonzero(labels == value)
+        if len(idx) > max_per_class:
+            idx = rng.choice(idx, size=max_per_class, replace=False)
+        keep.append(idx)
+    selected = np.sort(np.concatenate(keep))
+    return raw_X[selected], labels[selected]
 
 
 def _encode_features(frame: pd.DataFrame, drop_columns: tuple[str, ...]) -> np.ndarray:
@@ -95,6 +165,10 @@ def load_openml_dataset(
     )
     raw_X = _encode_features(data.data, spec.drop_columns)
     labels = np.asarray(data.target)
+    if spec.max_per_class is not None:
+        raw_X, labels = _subsample_per_class(
+            raw_X, labels, spec.max_per_class, seed=split_seed
+        )
     return make_dataset_bundle(
         raw_X=raw_X,
         labels=labels,

@@ -1,0 +1,228 @@
+{
+  "accepted": [
+    {
+      "key": "bank_marketing",
+      "data_id": 1461,
+      "openml_name": "bank-marketing",
+      "n_samples": 45211,
+      "n_features": 51,
+      "n_classes": 2,
+      "minority_fraction": 0.117
+    },
+    {
+      "key": "kr_vs_kp",
+      "data_id": 3,
+      "openml_name": "kr-vs-kp",
+      "n_samples": 3196,
+      "n_features": 73,
+      "n_classes": 2,
+      "minority_fraction": 0.4778
+    },
+    {
+      "key": "ilpd",
+      "data_id": 1480,
+      "openml_name": "ilpd",
+      "n_samples": 583,
+      "n_features": 11,
+      "n_classes": 2,
+      "minority_fraction": 0.2864
+    },
+    {
+      "key": "wdbc",
+      "data_id": 1510,
+      "openml_name": "wdbc",
+      "n_samples": 569,
+      "n_features": 30,
+      "n_classes": 2,
+      "minority_fraction": 0.3726
+    },
+    {
+      "key": "phishing_websites",
+      "data_id": 4534,
+      "openml_name": "PhishingWebsites",
+      "n_samples": 11055,
+      "n_features": 68,
+      "n_classes": 2,
+      "minority_fraction": 0.4431
+    },
+    {
+      "key": "eeg_eye_state",
+      "data_id": 1471,
+      "openml_name": "eeg-eye-state",
+      "n_samples": 14980,
+      "n_features": 14,
+      "n_classes": 2,
+      "minority_fraction": 0.4488
+    },
+    {
+      "key": "churn",
+      "data_id": 40701,
+      "openml_name": "churn",
+      "n_samples": 5000,
+      "n_features": 33,
+      "n_classes": 2,
+      "minority_fraction": 0.1414
+    },
+    {
+      "key": "steel_plates_fault",
+      "data_id": 1504,
+      "openml_name": "steel-plates-fault",
+      "n_samples": 1941,
+      "n_features": 33,
+      "n_classes": 2,
+      "minority_fraction": 0.3467
+    },
+    {
+      "key": "ozone_level",
+      "data_id": 1487,
+      "openml_name": "ozone-level-8hr",
+      "n_samples": 2534,
+      "n_features": 72,
+      "n_classes": 2,
+      "minority_fraction": 0.0631
+    },
+    {
+      "key": "hill_valley",
+      "data_id": 1479,
+      "openml_name": "hill-valley",
+      "n_samples": 1212,
+      "n_features": 100,
+      "n_classes": 2,
+      "minority_fraction": 0.5
+    },
+    {
+      "key": "kc1",
+      "data_id": 1067,
+      "openml_name": "kc1",
+      "n_samples": 2109,
+      "n_features": 21,
+      "n_classes": 2,
+      "minority_fraction": 0.1546
+    },
+    {
+      "key": "kc2",
+      "data_id": 1063,
+      "openml_name": "kc2",
+      "n_samples": 522,
+      "n_features": 21,
+      "n_classes": 2,
+      "minority_fraction": 0.205
+    },
+    {
+      "key": "pc1",
+      "data_id": 1068,
+      "openml_name": "pc1",
+      "n_samples": 1109,
+      "n_features": 21,
+      "n_classes": 2,
+      "minority_fraction": 0.0694
+    },
+    {
+      "key": "pc3",
+      "data_id": 1050,
+      "openml_name": "pc3",
+      "n_samples": 1563,
+      "n_features": 37,
+      "n_classes": 2,
+      "minority_fraction": 0.1024
+    },
+    {
+      "key": "pc4",
+      "data_id": 1049,
+      "openml_name": "pc4",
+      "n_samples": 1458,
+      "n_features": 37,
+      "n_classes": 2,
+      "minority_fraction": 0.1221
+    },
+    {
+      "key": "madelon",
+      "data_id": 1485,
+      "openml_name": "madelon",
+      "n_samples": 2600,
+      "n_features": 500,
+      "n_classes": 2,
+      "minority_fraction": 0.5
+    },
+    {
+      "key": "scene",
+      "data_id": 312,
+      "openml_name": "scene",
+      "n_samples": 2407,
+      "n_features": 304,
+      "n_classes": 2,
+      "minority_fraction": 0.1791
+    },
+    {
+      "key": "electricity",
+      "data_id": 151,
+      "openml_name": "electricity",
+      "n_samples": 45312,
+      "n_features": 14,
+      "n_classes": 2,
+      "minority_fraction": 0.4245
+    }
+  ],
+  "rejected": [
+    {
+      "key": "breast_w",
+      "data_id": 15,
+      "openml_name": "breast-w",
+      "n_samples": 699,
+      "n_features": 9,
+      "n_classes": 2,
+      "minority_fraction": 0.3448,
+      "reason": "missing/non-finite values"
+    },
+    {
+      "key": "credit_approval",
+      "data_id": 29,
+      "openml_name": "credit-approval",
+      "n_samples": 690,
+      "n_features": 46,
+      "n_classes": 2,
+      "minority_fraction": 0.4449,
+      "reason": "missing/non-finite values"
+    },
+    {
+      "key": "phoneme",
+      "data_id": 1489,
+      "openml_name": "phoneme",
+      "n_samples": 5404,
+      "n_features": 5,
+      "n_classes": 2,
+      "minority_fraction": 0.2935,
+      "reason": "5 features < 8"
+    },
+    {
+      "key": "mozilla4",
+      "data_id": 1046,
+      "openml_name": "mozilla4",
+      "n_samples": 15545,
+      "n_features": 5,
+      "n_classes": 2,
+      "minority_fraction": 0.3286,
+      "reason": "5 features < 8"
+    },
+    {
+      "key": "wilt",
+      "data_id": 40983,
+      "openml_name": "wilt",
+      "n_samples": 4839,
+      "n_features": 5,
+      "n_classes": 2,
+      "minority_fraction": 0.0539,
+      "reason": "5 features < 8"
+    },
+    {
+      "key": "jm1",
+      "data_id": 1053,
+      "openml_name": "jm1",
+      "n_samples": 10885,
+      "n_features": 21,
+      "n_classes": 2,
+      "minority_fraction": 0.1935,
+      "reason": "missing/non-finite values"
+    }
+  ]
+}
