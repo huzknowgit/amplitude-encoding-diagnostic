@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -119,6 +120,15 @@ def _score(model, f_test, y_test) -> float:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--components", type=int, default=8)
+    parser.add_argument(
+        "--max-seconds",
+        type=float,
+        default=None,
+        help=(
+            "Stop cleanly between (dataset, encoding) cells once this much "
+            "wall clock has elapsed; re-running resumes from the CSV."
+        ),
+    )
     args = parser.parse_args()
 
     out_dir = _REPO_ROOT / "outputs" / "a2_phase4"
@@ -134,7 +144,11 @@ def main() -> int:
         print(f"resuming: {len(done)} (dataset, encoding) cell(s) done", flush=True)
 
     names = [n for n in ALL_DATASETS if n not in EXCLUDED]
+    started = time.monotonic()
+    out_of_budget = False
     for name in names:
+        if out_of_budget:
+            break
         prep = _prepare(name, args.components)
         if prep is None:
             print(f"  [skip] {name}: fewer than {args.components} features", flush=True)
@@ -145,6 +159,14 @@ def main() -> int:
             if (name, encoding) in done:
                 print(f"  [skip] {name}/{encoding}", flush=True)
                 continue
+            if args.max_seconds is not None and time.monotonic() - started > args.max_seconds:
+                print(
+                    f"\n[budget] {args.max_seconds:.0f}s elapsed; stopping cleanly "
+                    f"before {name}/{encoding}",
+                    flush=True,
+                )
+                out_of_budget = True
+                break
             f_train, f_test, n_qubits, params = _features(prep, encoding)
             make = (
                 (lambda **kw: NoisyAngleQNN(n_features=n_qubits, n_layers=N_LAYERS, **kw))

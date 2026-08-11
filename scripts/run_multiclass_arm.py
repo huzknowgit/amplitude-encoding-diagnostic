@@ -18,8 +18,10 @@ to 8 components (centering would force class means antipodal by construction).
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -134,8 +136,21 @@ def _train(model, f_train, y_train, f_test, y_test, seed) -> float:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--max-seconds",
+        type=float,
+        default=None,
+        help=(
+            "Stop cleanly between (task, encoding) cells once this much wall "
+            "clock has elapsed; re-running resumes from the CSV."
+        ),
+    )
+    args = parser.parse_args()
+
     out_dir = _REPO_ROOT / "outputs" / "a2_phase4"
     out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "multiclass_arm.csv"
 
     tasks: list[tuple[str, int, tuple[np.ndarray, np.ndarray]]] = []
     for n_classes in (3, 10):
@@ -146,9 +161,33 @@ def main() -> int:
         else:
             print(f"  [skip] fashion{n_classes}: no raw multiclass loader available", flush=True)
 
-    rows = []
+    # Resume: these runs outlive a hosted session, so completed cells are
+    # reloaded and skipped rather than recomputed.
+    rows: list[dict] = []
+    done: set[tuple[str, str]] = set()
+    if path.exists():
+        existing = pd.read_csv(path)
+        rows = existing.to_dict("records")
+        done = set(zip(existing["task"], existing["encoding"]))
+        print(f"resuming: {len(done)} cell(s) already done", flush=True)
+
+    started = time.monotonic()
+    out_of_budget = False
     for name, n_classes, (X, y) in tasks:
+        if out_of_budget:
+            break
         for encoding in ("amplitude", "angle"):
+            if (name, encoding) in done:
+                print(f"  [skip] {name}/{encoding}", flush=True)
+                continue
+            if args.max_seconds is not None and time.monotonic() - started > args.max_seconds:
+                print(
+                    f"\n[budget] {args.max_seconds:.0f}s elapsed; stopping cleanly "
+                    f"before {name}/{encoding}",
+                    flush=True,
+                )
+                out_of_budget = True
+                break
             qnn_scores, classical_scores, probe_scores = [], [], []
             for seed in SEEDS:
                 prep = _prepare(X, y, seed)
@@ -197,7 +236,7 @@ def main() -> int:
                 f"probe={row['probe']:.3f} classical={row['balacc_classical']:.3f}",
                 flush=True,
             )
-            pd.DataFrame(rows).to_csv(out_dir / "multiclass_arm.csv", index=False)
+            pd.DataFrame(rows).to_csv(path, index=False)
 
     table = pd.DataFrame(rows)
     with (out_dir / "multiclass_arm.json").open("w") as fh:

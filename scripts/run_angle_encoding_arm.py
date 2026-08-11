@@ -50,6 +50,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -203,6 +204,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["svd", "native"], default="svd")
     parser.add_argument("--components", type=int, default=8)
+    parser.add_argument(
+        "--max-seconds",
+        type=float,
+        default=None,
+        help=(
+            "Stop cleanly between datasets once this much wall clock has "
+            "elapsed. For hosted runners with a session cap (Kaggle commits "
+            "are 12h): the partial CSV is complete through the last finished "
+            "dataset, and re-running resumes from there."
+        ),
+    )
     args = parser.parse_args()
 
     if args.mode == "svd":
@@ -232,7 +244,16 @@ def main() -> int:
         print(f"resuming: {len(done)} dataset(s) already done", flush=True)
 
     print(f"mode={args.mode} tag={tag} datasets={len(names)}", flush=True)
+    started = time.monotonic()
     for name in names:
+        if args.max_seconds is not None and time.monotonic() - started > args.max_seconds:
+            remaining = [n for n in names if n not in done]
+            print(
+                f"\n[budget] {args.max_seconds:.0f}s elapsed; stopping cleanly with "
+                f"{len(remaining)} dataset(s) left: {', '.join(remaining)}",
+                flush=True,
+            )
+            break
         if name in done:
             print(f"  [skip] {name}", flush=True)
             continue
