@@ -64,10 +64,21 @@ three.
 
 ## Analysis still owed once the runs land
 
-1. Re-run `scripts/group_indexed_diagnostic.py --components 8 --probe` over all 33 datasets
-   and recompute the three-part dissociation at n = 33. **The n = 12 result
-   (+0.816 / −0.203 / +0.641) is the one to beat; if it does not replicate at n = 33, that is
-   the result and it must be reported as such**, not quietly restricted back to 12.
+1. Recompute the three-part dissociation at n = 33 — now a two-command flow:
+
+   ```bash
+   python scripts/group_indexed_diagnostic.py --components 8 --probe
+   python scripts/analyze_phase4_dissociation.py
+   ```
+
+   `analyze_phase4_dissociation.py` merges the arm gaps with the group-indexed ceiling,
+   prints a PASS/FAIL verdict against the n = 12 pattern (+0.816 / −0.203 / +0.641), and
+   writes `outputs/a2_phase4/dissociation_{merged.csv,summary.json}`. It uses the train-only
+   `probe_cv_*` columns as primary (the split-scored variant shares the test split with the
+   gap) and prints the split-scored as a labeled sensitivity check. **If the verdict is DOES
+   NOT REPLICATE, that is the finding — report it, do not restrict back to 12** (the script
+   says so in its own output). Verified to reproduce +0.816 / −0.203 / +0.641 on the current
+   n = 12 data.
 2. Shot-noise arm: confirm the gap pattern survives 8192 and 1024 shots + 2% depolarizing,
    and that `probe_advantage` (calibrated on exact numbers) still predicts noisy gaps.
 3. Multiclass arm: confirm the trained models stay under their encoding's ceiling at K = 3

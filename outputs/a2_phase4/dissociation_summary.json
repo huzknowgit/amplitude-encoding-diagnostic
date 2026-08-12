@@ -1,0 +1,56 @@
+{
+  "n_datasets": 12,
+  "datasets": [
+    "breast_cancer",
+    "climate_crashes",
+    "credit_g",
+    "diabetes",
+    "digits",
+    "fashion_mnist",
+    "heart",
+    "ionosphere",
+    "parkinsons",
+    "qsar_biodeg",
+    "sonar",
+    "spambase"
+  ],
+  "spearman": {
+    "probe_advantage_vs_amplitude_gap": {
+      "rho": 0.8161133356141735,
+      "p": 0.001205154365632128
+    },
+    "probe_advantage_vs_angle_gap": {
+      "rho": -0.2031526758181204,
+      "p": 0.5265630529109769
+    },
+    "probe_advantage_vs_recovery": {
+      "rho": 0.6409817185295869,
+      "p": 0.024700038261321406
+    }
+  },
+  "wilcoxon_probe_cv_angle_gt_amplitude": {
+    "statistic": 6.0,
+    "p": 0.02734375
+  },
+  "split_scored_sensitivity": {
+    "probe_advantage_vs_amplitude_gap": {
+      "rho": 0.8531468531468532,
+      "p": 0.0004181179404149972
+    },
+    "probe_advantage_vs_recovery": {
+      "rho": 0.7132867132867133,
+      "p": 0.009201779777634754
+    }
+  },
+  "dissociation_checks": {
+    "amplitude_sig_positive": true,
+    "angle_not_sig": true,
+    "recovery_sig_positive": true
+  },
+  "verdict": "REPLICATES",
+  "reference_n12": {
+    "amplitude": 0.816,
+    "angle": -0.203,
+    "recovery": 0.641
+  }
+}
