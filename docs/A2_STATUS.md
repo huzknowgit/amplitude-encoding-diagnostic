@@ -14,6 +14,8 @@ Updated 2026-08-11. One line per phase; the detail lives in the linked docs.
 | 3B — per-encoding ceiling | **done** | ceiling holds; `probe_advantage` repairs 2b's Test A failure |
 | 3C — prospective pre-registered test | **done, 4/5 pass** | registered `9096da8`; `docs/A2_PHASE3C_RESULTS.md` |
 | 3D — related work | done | `docs/A2_RELATED_WORK.md` |
+| refs — A2 references | done | `docs/A2_REFERENCES.md` (4 geometric-QML keys verified live 2026-08-12) |
+| manuscript — draft | §§1–4, 5.1–5.4, 6–7 written; 5.5 placeholder | `docs/A2_MANUSCRIPT.md` |
 | 4 — 33 datasets | apparatus done, **run in flight** | 18 new datasets validated; `outputs/a2_angle/` resuming |
 | 4 — shot noise | apparatus done, **run in flight** | `outputs/a2_phase4/shot_noise_svd8.csv` |
 | 4 — multiclass | apparatus done, **run in flight** | `outputs/a2_phase4/multiclass_arm.csv` |
@@ -83,8 +85,8 @@ three.
    and that `probe_advantage` (calibrated on exact numbers) still predicts noisy gaps.
 3. Multiclass arm: confirm the trained models stay under their encoding's ceiling at K = 3
    and K = 10.
-4. Assemble the manuscript from `A2_PHASE2_CROSSENCODING`, `A2_PHASE3_FRAMEWORK`,
-   `A2_PHASE3C_RESULTS`, `A2_RELATED_WORK`, plus the Phase 4 sections.
+4. Fill manuscript §5.5 (`docs/A2_MANUSCRIPT.md`) from the Phase 4 outputs; the rest of the
+   draft is written. Add the A1 self-citation once A1's venue is assigned (Phase 0).
 
 ## Standing honesty commitments
 
