@@ -1,53 +1,71 @@
 {
-  "n_datasets": 12,
+  "n_datasets": 30,
   "datasets": [
+    "bank_marketing",
     "breast_cancer",
+    "churn",
     "climate_crashes",
     "credit_g",
     "diabetes",
     "digits",
+    "eeg_eye_state",
+    "electricity",
     "fashion_mnist",
     "heart",
+    "hill_valley",
+    "ilpd",
     "ionosphere",
+    "kc1",
+    "kc2",
+    "kr_vs_kp",
+    "madelon",
+    "ozone_level",
     "parkinsons",
+    "pc1",
+    "pc3",
+    "pc4",
+    "phishing_websites",
     "qsar_biodeg",
+    "scene",
     "sonar",
-    "spambase"
+    "spambase",
+    "steel_plates_fault",
+    "wdbc"
   ],
   "spearman": {
     "probe_advantage_vs_amplitude_gap": {
-      "rho": 0.8161133356141735,
-      "p": 0.001205154365632128
+      "rho": 0.7855727825857509,
+      "p": 2.713415646265718e-07
     },
     "probe_advantage_vs_angle_gap": {
-      "rho": -0.2031526758181204,
-      "p": 0.5265630529109769
+      "rho": -0.362917557649678,
+      "p": 0.04871181738518703
     },
     "probe_advantage_vs_recovery": {
-      "rho": 0.6409817185295869,
-      "p": 0.024700038261321406
+      "rho": 0.6804704205931461,
+      "p": 3.5105155421570914e-05
     }
   },
   "wilcoxon_probe_cv_angle_gt_amplitude": {
-    "statistic": 6.0,
-    "p": 0.02734375
+    "statistic": 36.0,
+    "p": 0.003301864483880959
   },
   "split_scored_sensitivity": {
     "probe_advantage_vs_amplitude_gap": {
-      "rho": 0.8531468531468532,
-      "p": 0.0004181179404149972
+      "rho": 0.6832035595105673,
+      "p": 3.1731731066780536e-05
     },
     "probe_advantage_vs_recovery": {
-      "rho": 0.7132867132867133,
-      "p": 0.009201779777634754
+      "rho": 0.5043381535038932,
+      "p": 0.004484558915529407
     }
   },
   "dissociation_checks": {
     "amplitude_sig_positive": true,
-    "angle_not_sig": true,
+    "angle_not_sig": false,
     "recovery_sig_positive": true
   },
-  "verdict": "REPLICATES",
+  "verdict": "DOES NOT REPLICATE",
   "reference_n12": {
     "amplitude": 0.816,
     "angle": -0.203,

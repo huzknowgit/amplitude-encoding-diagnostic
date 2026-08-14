@@ -1,5 +1,5 @@
 {
-  "n_datasets": 12,
+  "n_datasets": 30,
   "components": 8,
   "reduction_max_abs_error": 0.0,
   "invariance": {
@@ -9,9 +9,9 @@
       "median_delta_sign_flip": 0.0
     },
     "angle": {
-      "max_delta_own_group": 1.6653345369377348e-16,
-      "max_delta_sign_flip": 0.39715609112734307,
-      "median_delta_sign_flip": 0.1792001476971809
+      "max_delta_own_group": 3.885780586188048e-16,
+      "max_delta_sign_flip": 0.41881417793469566,
+      "median_delta_sign_flip": 0.16638415386710614
     }
   }
 }

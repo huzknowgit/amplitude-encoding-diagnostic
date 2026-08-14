@@ -1,0 +1,23 @@
+{
+  "n_datasets": 30,
+  "spearman": {
+    "probe_advantage_vs_amplitude_gap": 0.7855727825857509,
+    "probe_advantage_vs_angle_gap": -0.362917557649678,
+    "amplitude_gap_vs_angle_gap": -0.20622914349276972
+  },
+  "observed_difference": 1.148490340235429,
+  "bootstrap": {
+    "n_resamples": 10000,
+    "ci95": [
+      0.6614709465736045,
+      1.5009180882210478
+    ],
+    "p_two_sided": 0.0,
+    "excludes_zero": true
+  },
+  "williams": {
+    "t": 6.242517038310822,
+    "df": 27,
+    "p_two_sided": 1.1194713093706684e-06
+  }
+}
