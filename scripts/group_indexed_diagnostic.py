@@ -81,14 +81,35 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--components", type=int, default=8)
     parser.add_argument("--probe", action="store_true", help="fit the ceiling probes")
+    parser.add_argument(
+        "--rebuild",
+        action="store_true",
+        help="ignore existing rows and recompute every dataset from scratch",
+    )
     args = parser.parse_args()
 
     out_dir = _REPO_ROOT / "outputs" / "a2_phase3"
     out_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = out_dir / f"group_indexed_diagnostic_svd{args.components}.csv"
 
-    rows = []
+    # Resume support. The ceiling probe fits a quadratic-kernel SVM with a CV
+    # sweep over C, which on the larger Phase 4 datasets (2250 training rows)
+    # costs minutes per dataset -- long enough that recomputing finished work,
+    # or losing everything to one interruption, is a real cost. Rows are keyed
+    # by dataset and written after each one.
+    rows: list[dict] = []
+    done: set[str] = set()
+    if csv_path.exists() and not args.rebuild:
+        existing = pd.read_csv(csv_path)
+        rows = existing.to_dict("records")
+        done = set(existing["dataset"])
+        print(f"resuming: {len(done)} dataset(s) already done", flush=True)
+
     for name in ALL_DATASETS:
         if name in EXCLUDED:
+            continue
+        if name in done:
+            print(f"  [skip] {name}", flush=True)
             continue
         prep = _prepare(name, args.components)
         if prep is None:
@@ -120,6 +141,8 @@ def main() -> int:
             f"reduction_err={row['reduction_abs_error']:.2e}",
             flush=True,
         )
+        # Write after every dataset so an interruption costs one dataset.
+        pd.DataFrame(rows).to_csv(csv_path, index=False)
 
     table = pd.DataFrame(rows)
     table.to_csv(out_dir / f"group_indexed_diagnostic_svd{args.components}.csv", index=False)
