@@ -16,10 +16,38 @@ Updated 2026-08-11. One line per phase; the detail lives in the linked docs.
 | 3D — related work | done | `docs/A2_RELATED_WORK.md` |
 | refs — A2 references | done | `docs/A2_REFERENCES.md` (4 geometric-QML keys verified live 2026-08-12) |
 | manuscript — draft | §§1–4, 5.1–5.4, 6–7 written; 5.5 placeholder | `docs/A2_MANUSCRIPT.md` |
-| 4 — 33 datasets | apparatus done, **run in flight** | 18 new datasets validated; `outputs/a2_angle/` resuming |
+| 4 — 33 datasets | **DONE, 30/30** | arm complete; probe complete; see the n=30 outcome below |
 | 4 — shot noise | apparatus done, **run in flight** | `outputs/a2_phase4/shot_noise_svd8.csv` |
 | 4 — multiclass | apparatus done, **run in flight** | `outputs/a2_phase4/multiclass_arm.csv` |
 | 4 — hardware | **blocked on user** | circuits built and verified; needs an IBM Quantum account |
+
+## The n = 30 outcome (2026-08-14) — recorded per the pre-commitment
+
+The scale test ran. Reporting it as promised, including the leg that failed.
+
+| leg | n = 12 | n = 30 | pre-registered |
+|---|---|---|---|
+| vs amplitude gap | +0.816 (p = .0012) | **+0.786 (p < .0001)** | sig + positive — **held** |
+| vs angle gap | −0.203 (p = .53) | **−0.363 (p = .0487)** | NOT sig — **failed** |
+| vs recovery | +0.641 (p = .025) | **+0.680 (p < .0001)** | sig + positive — **held** |
+
+Structural claims held exactly at n = 30: `reduction_abs_error` max **0.0**, own-group
+invariance ~1e-16, sign flip moves `T_angle` (median 0.166) and `T_amplitude` by exactly 0.
+
+**The properly specified test is decisive.** Comparing the two dependent correlations rather
+than eyeballing two p-values (`scripts/correlation_difference_test.py`): difference **+1.148**,
+bootstrap 95% CI **[+0.661, +1.501]** excluding zero, p < 1e-4 over 10,000 dataset resamples;
+Williams t(27) = 6.243, p = 1e-6. The instrument predicts the amplitude gap **significantly
+more strongly** than the angle gap.
+
+**How this must be written up.** The pre-registered null failed — say so plainly. The
+difference test does not rescue that prediction; it establishes a different, better-specified
+claim, and it is the analysis the referee prescribed. Both belong in the paper. One further
+caveat to state in the text and label as **post-hoc**: `probe_advantage` is *defined* as
+`probe_angle − probe_amplitude`, so it contains a term measuring the angle ceiling; expecting
+a clean null against the angle gap was a poorly-specified prediction, and the negative sign
+(higher angle ceiling → smaller angle gap) is directionally consistent with the thesis. That
+reasoning was derived after seeing the result and must never be presented as prospective.
 
 ## What is blocked on the user, and why
 
