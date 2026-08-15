@@ -1,0 +1,86 @@
+{
+  "seeds": 5,
+  "max_ceiling_violation": -0.0239452495974233,
+  "rows": [
+    {
+      "task": "digits3",
+      "n_classes": 3,
+      "encoding": "amplitude",
+      "balacc_qnn": 0.95389108476065,
+      "balacc_classical": 0.9733889620846142,
+      "probe": 0.9778363343580734,
+      "gap": 0.0194978773239642,
+      "ceiling_violation": -0.0239452495974233
+    },
+    {
+      "task": "digits3",
+      "n_classes": 3,
+      "encoding": "angle",
+      "balacc_qnn": 0.764416630068804,
+      "balacc_classical": 0.9985507246376812,
+      "probe": 0.9325559947299078,
+      "gap": 0.2341340945688772,
+      "ceiling_violation": -0.1681393646611038
+    },
+    {
+      "task": "fashion3",
+      "n_classes": 3,
+      "encoding": "amplitude",
+      "balacc_qnn": 0.912,
+      "balacc_classical": 0.9484444444444444,
+      "probe": 0.9457777777777778,
+      "gap": 0.0364444444444443,
+      "ceiling_violation": -0.0337777777777776
+    },
+    {
+      "task": "fashion3",
+      "n_classes": 3,
+      "encoding": "angle",
+      "balacc_qnn": 0.6248888888888888,
+      "balacc_classical": 0.9395555555555557,
+      "probe": 0.728,
+      "gap": 0.31466666666666687,
+      "ceiling_violation": -0.10311111111111115
+    },
+    {
+      "task": "digits10",
+      "n_classes": 10,
+      "encoding": "amplitude",
+      "balacc_qnn": 0.6741868635801902,
+      "balacc_classical": 0.7262305869616285,
+      "probe": 0.8800271675296953,
+      "gap": 0.052043723381438256,
+      "ceiling_violation": -0.20584030394950514
+    },
+    {
+      "task": "digits10",
+      "n_classes": 10,
+      "encoding": "angle",
+      "balacc_qnn": 0.5013307697807192,
+      "balacc_classical": 0.880928577994301,
+      "probe": 0.8728275066131486,
+      "gap": 0.3795978082135818,
+      "ceiling_violation": -0.37149673683242934
+    },
+    {
+      "task": "fashion10",
+      "n_classes": 10,
+      "encoding": "amplitude",
+      "balacc_qnn": 0.6096,
+      "balacc_classical": 0.6648,
+      "probe": 0.7466666666666667,
+      "gap": 0.055199999999999916,
+      "ceiling_violation": -0.13706666666666667
+    },
+    {
+      "task": "fashion10",
+      "n_classes": 10,
+      "encoding": "angle",
+      "balacc_qnn": 0.17893333333333333,
+      "balacc_classical": 0.6984000000000001,
+      "probe": 0.2808,
+      "gap": 0.5194666666666667,
+      "ceiling_violation": -0.10186666666666666
+    }
+  ]
+}
