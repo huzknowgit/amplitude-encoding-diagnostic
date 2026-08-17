@@ -1,6 +1,6 @@
 # A2 — status board
 
-Updated 2026-08-11. One line per phase; the detail lives in the linked docs.
+Updated 2026-08-17. One line per phase; the detail lives in the linked docs.
 
 | phase | state | evidence |
 |---|---|---|
@@ -15,11 +15,13 @@ Updated 2026-08-11. One line per phase; the detail lives in the linked docs.
 | 3C — prospective pre-registered test | **done, 4/5 pass** | registered `9096da8`; `docs/A2_PHASE3C_RESULTS.md` |
 | 3D — related work | done | `docs/A2_RELATED_WORK.md` |
 | refs — A2 references | done | `docs/A2_REFERENCES.md` (4 geometric-QML keys verified live 2026-08-12) |
-| manuscript — draft | §§1–4, 5.1–5.4, 6–7 written; 5.5 placeholder | `docs/A2_MANUSCRIPT.md` |
+| manuscript — draft | **complete**, all sections written against measured results | `docs/A2_MANUSCRIPT.md` |
+| manuscript — figures | **done, 4 figures + Table 1** | `scripts/make_figures.py` → `docs/figures/`, `docs/tables/` |
 | 4 — 33 datasets | **DONE, 30/30** | arm complete; probe complete; see the n=30 outcome below |
-| 4 — shot noise | apparatus done, **run in flight** | `outputs/a2_phase4/shot_noise_svd8.csv` |
-| 4 — multiclass | apparatus done, **run in flight** | `outputs/a2_phase4/multiclass_arm.csv` |
+| 4 — shot noise | **DONE, 60/60 cells** | `outputs/a2_phase4/shot_noise_svd8.csv` |
+| 4 — multiclass | **DONE, 8/8 cells** | `outputs/a2_phase4/multiclass_arm.csv` |
 | 4 — hardware | **blocked on user** | circuits built and verified; needs an IBM Quantum account |
+| claim verification | **31 claims, 0 mismatches** | `scripts/verify_manuscript_claims.py` |
 
 ## The n = 30 outcome (2026-08-14) — recorded per the pre-commitment
 
@@ -70,10 +72,11 @@ from zero instead of resuming.
 python kaggle/make_kaggle_bundle.py
 ```
 
-## Resuming locally
+## Re-running the arms (all three are complete; kept for reproduction)
 
 All three scripts write incrementally, skip completed work, and accept `--max-seconds` to
-stop cleanly under a session cap, so they can be re-run verbatim after any interruption:
+stop cleanly under a session cap. Because they skip what is already done, re-running them
+against the committed outputs is a no-op — delete the relevant CSV first to force a rebuild:
 
 ```bash
 python scripts/run_angle_encoding_arm.py --mode svd --components 8
@@ -88,33 +91,48 @@ python scripts/run_multiclass_arm.py
 ```
 
 The 33-dataset arm is the long pole: 18 new datasets x 2 encodings x 10 seeds, several of
-them an order of magnitude larger than the original suite. Expect many hours. The
-multiclass arm has no resume support and restarts from the top; it is the shortest of the
-three.
+them an order of magnitude larger than the original suite. Expect many hours. It was run on
+Kaggle across several sessions; the multiclass arm is the shortest of the three.
 
-## Analysis still owed once the runs land
+## Analysis: complete
 
-1. Recompute the three-part dissociation at n = 33 — now a two-command flow:
+All four items previously listed here are done. For the record of what they returned:
 
-   ```bash
-   python scripts/group_indexed_diagnostic.py --components 8 --probe
-   python scripts/analyze_phase4_dissociation.py
-   ```
+1. The dissociation was recomputed at n = 30 and **does not replicate** as the three-part
+   pattern; the verdict was reported rather than restricted back to n = 12, and the
+   correlation-difference test replaced it. See the n = 30 section above.
+2. The shot-noise arm survives both conditions (max per-cell deviation 0.066; Wilcoxon vs
+   exact p = 0.85 and p = 0.36), and the exact-calibrated diagnostic still predicts the noisy
+   gaps (amplitude ρ = +0.758 / +0.749 / +0.758).
+3. No multiclass model exceeds its encoding's ceiling at K = 3 or K = 10 (largest QNN minus
+   probe = −0.024, across all eight cells).
+4. §5.5 is written from measured results, and §5.1–5.3 were rewritten against n = 30. The A1
+   self-citation remains pending A1's venue (Phase 0).
 
-   `analyze_phase4_dissociation.py` merges the arm gaps with the group-indexed ceiling,
-   prints a PASS/FAIL verdict against the n = 12 pattern (+0.816 / −0.203 / +0.641), and
-   writes `outputs/a2_phase4/dissociation_{merged.csv,summary.json}`. It uses the train-only
-   `probe_cv_*` columns as primary (the split-scored variant shares the test split with the
-   gap) and prints the split-scored as a labeled sensitivity check. **If the verdict is DOES
-   NOT REPLICATE, that is the finding — report it, do not restrict back to 12** (the script
-   says so in its own output). Verified to reproduce +0.816 / −0.203 / +0.641 on the current
-   n = 12 data.
-2. Shot-noise arm: confirm the gap pattern survives 8192 and 1024 shots + 2% depolarizing,
-   and that `probe_advantage` (calibrated on exact numbers) still predicts noisy gaps.
-3. Multiclass arm: confirm the trained models stay under their encoding's ceiling at K = 3
-   and K = 10.
-4. Fill manuscript §5.5 (`docs/A2_MANUSCRIPT.md`) from the Phase 4 outputs; the rest of the
-   draft is written. Add the A1 self-citation once A1's venue is assigned (Phase 0).
+To regenerate everything from the committed artifacts:
+
+```bash
+python scripts/make_figures.py
+```
+
+```bash
+python scripts/verify_manuscript_claims.py
+```
+
+## What is actually left
+
+Nothing here is blocked on compute; the arms are finished.
+
+1. **`docs/A2_REFERENCES.md` completeness pass.** The four geometric-QML keys were verified
+   live, but the remaining entries are inherited from `A1_REFERENCES.md` and have not been
+   checked one by one against the citations now in the manuscript.
+2. **The A1 blocking edit.** A1 still needs the §2 paragraph distinguishing its
+   dataset × encoding score from Zając's encoding-intrinsic scores. A1 should not be
+   submitted without it, and A2's self-citation waits on A1's venue.
+3. **Phase 0 banking** — blocked on the user (below).
+4. **Hardware run** — blocked on the user (below). §5.5 currently reports it as *not
+   performed*, which is honest and complete as written; supplying it is a venue decision for
+   npj, not a correctness one.
 
 ## Standing honesty commitments
 
@@ -125,3 +143,14 @@ three.
 - Phase 3B is retrospective on arms that already existed; only 3C is prospective.
 - The shot-noise models use a straight-through gradient estimator, which is optimistic
   relative to hardware parameter-shift. Disclosed in `models_noisy.py`.
+- The n = 30 rewrite **withdrew** the claim that the cosine fails at SVD-8. It was an n = 12
+  power artifact; at n = 30 the cosine gives ρ = −0.481 (p = 0.007). The ceiling probe is
+  preferred because it is stronger, not because the cosine broke. Do not let the old framing
+  creep back in.
+- The paired recovery claim **weakened badly** at scale — Wilcoxon p = 0.164, 15/30 datasets,
+  versus p = 0.016 and 9/12 at n = 12. Swapping the encoding is not a general remedy. This is
+  reported as the paper's most useful negative result (§5.2, Figure 2), not minimised.
+- Raw `T_E` is dead as a predictor at n = 30 (ρ = −0.018, p = 0.93). The ceiling probe leads
+  because of this, and it corroborates the P5 failure.
+- The manuscript figures are generated from the committed CSVs by `scripts/make_figures.py`;
+  no figure number is hand-entered. Regenerate rather than editing a figure by hand.
