@@ -315,6 +315,16 @@ instrument rather than `T`.
 | `shifted_2pi` | class 1 = class 0 + 2π | **0.937** | 0.492 | *amplitude* wins ✓ |
 | `generic` | orthogonal shift | 0.998 | 0.999 | no difference ✓ |
 
+![Figure 4](figures/fig4_prereg.png)
+
+**Figure 4.** Every seed drawn individually and paired, rather than pooled into the family
+means of the table above. The `antipodal` and `shifted_2π` panels reverse each other — the
+same two encodings trade places because the collision was moved from one group to the other —
+and the separation exceeds the seed spread in both. The `generic` panel shows the control's
+weakness plainly: both encodings sit at ceiling, so it discriminates little. `probe_advantage`
+is the mean over seeds and has the registered sign in all three families (P4). P5, which
+failed as registered, concerns thresholds on `T_E` and is not depicted here.
+
 **P1, P2, P3 pass** (paired Wilcoxon p = 0.002 for both reversals). P2 is load-bearing: the
 framework predicted in advance that amplitude encoding — which loses on most of the real-data
 suite — would *win* on a family built so the collision sits in the angle encoding's group.

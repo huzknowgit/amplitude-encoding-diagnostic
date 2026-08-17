@@ -210,6 +210,61 @@ def figure_3_shot_noise(shots: pd.DataFrame) -> None:
     _save(fig, "fig3_shot_noise")
 
 
+def figure_4_prereg(runs: pd.DataFrame) -> None:
+    """Section 5.4: the pre-registered reversal, shown per seed rather than pooled."""
+    families = [
+        ("antipodal", "antipodal\n(class 1 = $-$class 0)", "angle wins"),
+        ("shifted_2pi", "shifted_2$\\pi$\n(class 1 = class 0 + 2$\\pi$)", "amplitude wins"),
+        ("generic", "generic\n(orthogonal shift)", "no difference"),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(6.6, 3.3), sharey=True)
+
+    for ax, (family, title, predicted) in zip(axes, families):
+        sub = runs[runs["family"] == family]
+        # One line per seed: the design is paired, so the pairing is drawn.
+        for _, r in sub.iterrows():
+            ax.plot(
+                [0, 1],
+                [r["balacc_qnn_amplitude"], r["balacc_qnn_angle"]],
+                color=GRID,
+                linewidth=0.9,
+                zorder=2,
+            )
+        ax.scatter([0] * len(sub), sub["balacc_qnn_amplitude"], s=22, color=AMPLITUDE,
+                   edgecolor="white", linewidth=0.6, zorder=3)
+        ax.scatter([1] * len(sub), sub["balacc_qnn_angle"], s=22, color=ANGLE,
+                   edgecolor="white", linewidth=0.6, zorder=3)
+
+        advantage = (sub["probe_cv_angle"] - sub["probe_cv_amplitude"]).mean()
+        ax.text(
+            0.5,
+            0.02,
+            f"predicted: {predicted} ✓\nprobe_advantage {advantage:+.3f}",
+            transform=ax.transAxes,
+            ha="center",
+            va="bottom",
+            fontsize=6.8,
+            color=MUTED,
+        )
+        ax.set_title(title, fontsize=8, color=INK, pad=6)
+        ax.set_xticks([0, 1])
+        ax.set_xticklabels(["amplitude", "angle"], fontsize=7.5)
+        ax.set_xlim(-0.35, 1.35)
+        ax.grid(axis="y", zorder=0)
+
+    axes[0].set_ylabel("QNN balanced accuracy")
+    # Leave a clear band under the lowest point for the per-panel annotations.
+    floor = min(runs["balacc_qnn_amplitude"].min(), runs["balacc_qnn_angle"].min())
+    axes[0].set_ylim(floor - 0.14, 1.04)
+    fig.suptitle(
+        "Pre-registered reversal: the framework names the winning encoding in advance",
+        fontsize=9.5,
+        color=INK,
+        y=1.10,
+    )
+    _save(fig, "fig4_prereg")
+
+
 def table_1_datasets(df: pd.DataFrame) -> None:
     """The suite table: one row per dataset, generated so it cannot drift."""
     d = df.sort_values("dataset")
@@ -243,10 +298,15 @@ def main() -> None:
     _style()
     merged = pd.read_csv(PHASE4 / "dissociation_merged.csv")
     shots = pd.read_csv(PHASE4 / "shot_noise_svd8.csv")
-    print(f"loaded n = {len(merged)} datasets, {len(shots)} shot-noise cells")
+    prereg = pd.read_csv(ROOT / "outputs" / "a2_phase3c" / "phase3c_runs.csv")
+    print(
+        f"loaded n = {len(merged)} datasets, {len(shots)} shot-noise cells, "
+        f"{len(prereg)} pre-registered runs"
+    )
     figure_1_probe_advantage(merged)
     figure_2_recovery(merged)
     figure_3_shot_noise(shots)
+    figure_4_prereg(prereg)
     table_1_datasets(merged)
 
 
