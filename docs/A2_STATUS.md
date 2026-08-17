@@ -14,7 +14,7 @@ Updated 2026-08-17. One line per phase; the detail lives in the linked docs.
 | 3B — per-encoding ceiling | **done** | ceiling holds; `probe_advantage` repairs 2b's Test A failure |
 | 3C — prospective pre-registered test | **done, 4/5 pass** | registered `9096da8`; `docs/A2_PHASE3C_RESULTS.md` |
 | 3D — related work | done | `docs/A2_RELATED_WORK.md` |
-| refs — A2 references | done | `docs/A2_REFERENCES.md` (4 geometric-QML keys verified live 2026-08-12) |
+| refs — A2 references | **done, coverage pass clean** | `scripts/verify_references.py`: 10 entries, 0 dangling, 0 orphan |
 | manuscript — draft | **complete**, all sections written against measured results | `docs/A2_MANUSCRIPT.md` |
 | manuscript — figures | **done, 4 figures + Table 1** | `scripts/make_figures.py` → `docs/figures/`, `docs/tables/` |
 | 4 — 33 datasets | **DONE, 30/30** | arm complete; probe complete; see the n=30 outcome below |
@@ -123,9 +123,10 @@ python scripts/verify_manuscript_claims.py
 
 Nothing here is blocked on compute; the arms are finished.
 
-1. **`docs/A2_REFERENCES.md` completeness pass.** The four geometric-QML keys were verified
-   live, but the remaining entries are inherited from `A1_REFERENCES.md` and have not been
-   checked one by one against the citations now in the manuscript.
+1. ~~`docs/A2_REFERENCES.md` completeness pass~~ — **done 2026-08-17**, clean; see that file's
+   coverage section. Two smaller things it surfaced and did *not* resolve: confirm whether
+   Schuld (2021) now has a journal version, and revisit the two Schuld-2021 entries if the
+   target venue uses bare `Author (year)` citations.
 2. **The A1 blocking edit.** A1 still needs the §2 paragraph distinguishing its
    dataset × encoding score from Zając's encoding-intrinsic scores. A1 should not be
    submitted without it, and A2's self-citation waits on A1's venue.

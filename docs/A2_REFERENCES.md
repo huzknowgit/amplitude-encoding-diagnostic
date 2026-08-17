@@ -9,6 +9,38 @@ Every work cited in `A2_RELATED_WORK.md` appears below. New entries carry a tag
 `[verified: <source>, 2026-08-12]`; inherited entries carry
 `[inherited: A1_REFERENCES, verified 2026-07-05]`.
 
+## Coverage pass — 2026-08-17
+
+`scripts/verify_references.py` checks both directions and exits non-zero on a
+failure, so it can gate a commit:
+
+```bash
+python scripts/verify_references.py
+```
+
+Result: **10 entries, 9 distinct citations, 0 dangling, 0 orphan.** Every
+author-year citation in `A2_MANUSCRIPT.md` and `A2_RELATED_WORK.md` resolves to
+an entry here, and every entry is cited somewhere. The manuscript cites eight
+works — Schuld 2021, Havlíček 2019, Larocca 2022, Meyer 2023, Nguyen 2024,
+Zając 2026, Bowles 2024, Gil-Fuster 2024; the related-work note adds Wang 2025
+and Schuld, Sweke & Meyer 2021.
+
+**One checked collision, deliberately not "fixed".** Two 2021 entries lead with
+Schuld. Under author-year style the differing author lists already disambiguate
+them — `[Schuld, 2021]` and `[Schuld, Sweke & Meyer, 2021]` — so no `2021a` /
+`2021b` suffix is added. The decision is recorded in the checker's
+`ACCEPTED_AMBIGUITY` table so it reads as a judgement rather than an oversight.
+**If A2 is submitted to a venue using numbered references this is moot; if it
+goes somewhere using bare `Author (year)`, revisit it.**
+
+**What this pass did not do.** It is a completeness and consistency check, not a
+re-verification of bibliographic metadata. The four A2-specific entries were
+checked against the live journal record on 2026-08-12; the inherited entries
+still carry their 2026-07-05 A1 verification and A1's two standing alerts. One
+entry worth a look before submission: Schuld (2021), *Supervised quantum machine
+learning models are kernel methods*, is listed as an arXiv preprint — confirm
+whether a journal version now exists.
+
 ---
 
 ## New in A2 — geometric / equivariant QML and encoding expressivity
