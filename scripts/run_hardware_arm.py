@@ -203,19 +203,22 @@ def _dry_run_counts(circuits, n_qubits: int, shots: int, seed: int) -> list[dict
 
 
 def _reported_qpu_seconds(job):
-    """Best-effort read of billed QPU time; never fatal, since the data is in hand."""
+    """Read billed QPU time via the documented ``RuntimeJobV2.usage`` method.
+
+    ``job.usage(partial=True)`` is the API IBM documents for this (checked
+    against the installed qiskit-ibm-runtime 0.49 client -- ``metrics()``'s
+    ``usage`` dict is not it and was silently returning nothing before this
+    fix). Even with ``partial=True`` the number can read as 0 immediately
+    after ``result()`` returns if IBM's usage accounting has not caught up
+    yet, so the caller must not treat 0.0 here as proof nothing was billed --
+    check the IBM Quantum dashboard for the job id if this looks suspicious.
+    Never fatal, since the counts are already written to disk regardless.
+    """
 
     try:
-        metrics = job.metrics() or {}
-        usage = metrics.get("usage") or {}
-        for key in ("quantum_seconds", "seconds"):
-            if key in usage:
-                return float(usage[key])
-        if "quantum_seconds" in metrics:
-            return float(metrics["quantum_seconds"])
+        return float(job.usage(partial=True))
     except Exception as exc:  # pragma: no cover - depends on live service
-        return f"unavailable ({type(exc).__name__})"
-    return "unavailable"
+        return f"unavailable ({type(exc).__name__}: {exc})"
 
 
 # Resolved once and reused. Letting ``least_busy`` run per cell would be a real
@@ -349,7 +352,7 @@ def _load_ledger() -> dict:
     return {"entries": [], "total_qpu_seconds": 0.0}
 
 
-def _record_usage(kind, backend, circuits, shots, seconds) -> None:
+def _record_usage(kind, backend, circuits, shots, seconds, job_id=None) -> None:
     ledger = _load_ledger()
     ledger["entries"].append(
         {
@@ -359,17 +362,38 @@ def _record_usage(kind, backend, circuits, shots, seconds) -> None:
             "circuits": circuits,
             "shots": shots,
             "qpu_seconds": seconds,
+            "job_id": job_id,
         }
     )
     if isinstance(seconds, (int, float)):
         ledger["total_qpu_seconds"] = float(ledger["total_qpu_seconds"]) + float(seconds)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    LEDGER.write_text(json.dumps(ledger, indent=2), encoding="utf-8")
-    print(
-        f"  [ledger] cumulative reported QPU time: "
-        f"{ledger['total_qpu_seconds']:.1f}s",
-        flush=True,
-    )
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        LEDGER.write_text(json.dumps(ledger, indent=2), encoding="utf-8")
+        print(
+            f"  [ledger] this cell: {seconds:.2f}s -- cumulative reported QPU "
+            f"time: {ledger['total_qpu_seconds']:.2f}s of your budget",
+            flush=True,
+        )
+        if seconds == 0.0 and kind != "DRY RUN":
+            print(
+                "  [ledger] WARNING: this job reported 0.0s. That can mean IBM's "
+                "usage accounting has not caught up yet (job.usage(partial=True) "
+                "is allowed to read 0 right after result() returns) -- it does "
+                "NOT prove nothing was billed. Check the IBM Quantum dashboard "
+                f"for job {ledger['entries'][-1]['job_id'] or '(see above)'} "
+                "before trusting this ledger.",
+                flush=True,
+            )
+    else:
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        LEDGER.write_text(json.dumps(ledger, indent=2), encoding="utf-8")
+        print(
+            f"  [ledger] WARNING: could not read usage for this job ({seconds}). "
+            f"The ledger's cumulative total ({ledger['total_qpu_seconds']:.2f}s) "
+            f"does NOT include this cell. Check the IBM Quantum dashboard "
+            f"directly before submitting more.",
+            flush=True,
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -531,7 +555,7 @@ def main() -> int:
         )
         print(f"  raw counts -> {raw_path.relative_to(_REPO_ROOT)}", flush=True)
         _record_usage(mode, stats["backend"], len(counts_list), args.shots,
-                      stats["qpu_seconds"])
+                      stats["qpu_seconds"], job_id=stats.get("job_id"))
 
         measured = np.array(
             [
