@@ -84,6 +84,7 @@ from qnn_vs_classical.hardware_export import (  # noqa: E402
     statevector_to_project_order,
 )
 from qnn_vs_classical.hardware_run import (  # noqa: E402
+    counts_from_pub,
     expectations_from_counts,
     sample_counts,
     stratified_subsample,
@@ -201,31 +202,6 @@ def _dry_run_counts(circuits, n_qubits: int, shots: int, seed: int) -> list[dict
 # ---------------------------------------------------------------------------
 
 
-def _counts_from_pub(pub_result) -> dict:
-    """Extract counts from a SamplerV2 pub result across API shapes.
-
-    ``measure_all`` names the register ``meas``, but the accessor has moved
-    between qiskit-ibm-runtime versions, so this tries the documented name and
-    then falls back to the single classical register present.
-    """
-
-    data = pub_result.data
-    if hasattr(data, "meas"):
-        return data.meas.get_counts()
-    for name in ("c", "cr", "c0"):
-        if hasattr(data, name):
-            return getattr(data, name).get_counts()
-    try:
-        for _, value in data.items():
-            if hasattr(value, "get_counts"):
-                return value.get_counts()
-    except (AttributeError, TypeError):
-        pass
-    raise RuntimeError(
-        f"could not find a counts field on the result data bin: {dir(data)}"
-    )
-
-
 def _reported_qpu_seconds(job):
     """Best-effort read of billed QPU time; never fatal, since the data is in hand."""
 
@@ -277,9 +253,19 @@ def _resolve_backend(backend_name: str | None, min_qubits: int):
     if backend_name:
         backend = service.backend(backend_name)
     else:
-        backend = service.least_busy(
-            operational=True, simulator=False, min_num_qubits=min_qubits
-        )
+        # `operational=True` is the documented kwarg filter. A `simulator=False`
+        # filter is deliberately NOT passed: IBMBackend exposes no `simulator`
+        # field on the current platform (checked against qiskit-ibm-runtime
+        # 0.49), so that filter can match nothing and raise instead of
+        # selecting a device. Cloud simulators are retired, so it buys nothing.
+        try:
+            backend = service.least_busy(
+                operational=True, min_num_qubits=min_qubits
+            )
+        except Exception as exc:  # pragma: no cover - depends on live service
+            print(f"  least_busy(operational=True) failed ({exc}); retrying "
+                  f"without filters", flush=True)
+            backend = service.least_busy(min_num_qubits=min_qubits)
     print(f"  backend selected for the whole run: {backend.name} "
           f"({backend.num_qubits} qubits)", flush=True)
     _BACKEND_CACHE["backend"] = backend
@@ -306,7 +292,7 @@ def _run_on_backend(circuits, shots: int, backend_name: str | None, min_qubits: 
     job = sampler.run(isa_circuits, shots=shots)
     print(f"  job id: {job.job_id()} -- waiting", flush=True)
     result = job.result()
-    counts = [_counts_from_pub(pub) for pub in result]
+    counts = [counts_from_pub(pub) for pub in result]
     stats = {
         "backend": backend.name,
         "twoq_gates": two_qubit,

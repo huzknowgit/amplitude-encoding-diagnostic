@@ -81,6 +81,33 @@ def logits_from_counts(model, counts_list, n_qubits: int) -> np.ndarray:
     )
 
 
+def counts_from_pub(pub_result) -> dict[str, int]:
+    """Extract counts from a SamplerV2 pub result, across API shapes.
+
+    ``measure_all`` names the classical register ``meas``, but the accessor has
+    moved between qiskit-ibm-runtime versions, so this tries the documented name
+    and then falls back to whichever field of the data bin carries counts. Kept
+    here rather than in the runner script so it can be tested against real
+    ``DataBin``/``BitArray`` objects without an IBM account.
+    """
+
+    data = pub_result.data
+    if hasattr(data, "meas"):
+        return data.meas.get_counts()
+    for name in ("c", "cr", "c0"):
+        if hasattr(data, name):
+            return getattr(data, name).get_counts()
+    try:
+        for _, value in data.items():
+            if hasattr(value, "get_counts"):
+                return value.get_counts()
+    except (AttributeError, TypeError):
+        pass
+    raise RuntimeError(
+        f"could not find a counts field on the result data bin: {dir(data)}"
+    )
+
+
 def stratified_subsample(
     y: np.ndarray, max_samples: int, seed: int = 0
 ) -> np.ndarray:

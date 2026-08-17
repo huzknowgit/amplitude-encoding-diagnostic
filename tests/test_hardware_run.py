@@ -30,6 +30,7 @@ from qnn_vs_classical.hardware_export import (  # noqa: E402
     z_expectations,
 )
 from qnn_vs_classical.hardware_run import (  # noqa: E402
+    counts_from_pub,
     expectations_from_counts,
     logits_from_counts,
     sample_counts,
@@ -199,6 +200,59 @@ def test_logits_from_counts_batches():
     assert logits_from_counts(model, counts_list, n_qubits) == pytest.approx(
         reference, abs=1e-4
     )
+
+
+# --------------------------------------------------------------------------
+# Result parsing -- the device's return shape, without a device
+# --------------------------------------------------------------------------
+
+
+def _pub(**fields):
+    """A stand-in for a SamplerV2 pub result carrying a real DataBin."""
+
+    from qiskit.primitives.containers import DataBin
+
+    class _PubResult:
+        def __init__(self, data):
+            self.data = data
+
+    return _PubResult(DataBin(**fields))
+
+
+def _bit_array(samples, num_bits):
+    from qiskit.primitives.containers import BitArray
+
+    return BitArray.from_samples(samples, num_bits=num_bits)
+
+
+@pytest.mark.parametrize("register", ["meas", "c", "some_unexpected_name"])
+def test_counts_from_pub_finds_the_register(register):
+    """measure_all names it 'meas', but the fallback must cope with any name.
+
+    Uses genuine DataBin/BitArray objects, so this covers the real return shape
+    even though no account is available to run a job.
+    """
+
+    array = _bit_array(["001", "001", "010", "111"], 3)
+    counts = counts_from_pub(_pub(**{register: array}))
+    assert counts == {"001": 2, "010": 1, "111": 1}
+
+
+def test_counts_from_pub_round_trips_to_expectations():
+    """End to end: a device-shaped result must yield the hand-computed Z values."""
+
+    array = _bit_array(["001", "001", "010", "111"], 3)
+    counts = counts_from_pub(_pub(meas=array))
+    # Qiskit keys are highest-clbit-first, so project qubit q is char 2 - q:
+    #   q0 -> '1','1','0','1' -> (-1-1+1-1)/4 = -0.5
+    #   q1 -> '0','0','1','1' -> (+1+1-1-1)/4 =  0.0
+    #   q2 -> '0','0','0','1' -> (+1+1+1-1)/4 = +0.5
+    assert expectations_from_counts(counts, 3) == pytest.approx([-0.5, 0.0, 0.5])
+
+
+def test_counts_from_pub_raises_when_absent():
+    with pytest.raises(RuntimeError, match="could not find a counts field"):
+        counts_from_pub(_pub(nothing_useful=np.zeros(3)))
 
 
 # --------------------------------------------------------------------------
