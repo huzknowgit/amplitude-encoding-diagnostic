@@ -185,6 +185,11 @@ pseudo-replication trap A1 caught.
 **Diagnostics.** `T_E`, the class-mean cosine (`G = Z_2` surrogate), and the ceiling
 probe, all computed on the training split before any training.
 
+**The suite.** Table 1 (`docs/tables/table1_datasets.md`, generated from
+`outputs/a2_phase4/dissociation_merged.csv` by `scripts/make_figures.py`) lists all 30
+datasets with their size, class-mean cosine, `probe_advantage`, and the gap under each
+encoding. Every per-dataset number quoted in §5 can be read off it.
+
 ---
 
 ## 5. Results
@@ -233,6 +238,14 @@ Changing the encoding is therefore *not* a general-purpose fix: on half the suit
 the other half it does not, and on some datasets — `madelon`, maximally antipodal at
 cos = −0.991, is the sharpest case — the angle arm is markedly *worse*.
 
+![Figure 2](figures/fig2_recovery.png)
+
+**Figure 2.** Paired gaps under the two encodings, one row per dataset, sorted by the
+amplitude gap. Each row's segment runs from the amplitude result (blue) to the angle result
+(orange); a leftward move is a recovery. Fifteen of thirty rows recover, and `madelon`,
+`steel_plates_fault`, and `hill_valley` move substantially the wrong way. Per-dataset values
+are in Table 1.
+
 We regard this as the most useful negative result in the paper. A blanket prescription
 ("prefer angle encoding") is not supported by 30 datasets. What is supported is a *conditional*
 one, which is exactly what an instrument predicting the encoding-attributable gap provides.
@@ -251,6 +264,14 @@ n = 30:
 | vs **amplitude** gap | **+0.786** | < 0.0001 |
 | vs **angle** gap | −0.363 | 0.0487 |
 | vs **recovery** | **+0.680** | < 0.0001 |
+
+![Figure 1](figures/fig1_probe_advantage.png)
+
+**Figure 1.** `probe_advantage`, computed on the training split with no QNN training, against
+the trained balanced-accuracy gap under each encoding. The two panels share both axes, so the
+comparison between them is the figure's point: the amplitude relation is strong and positive,
+the angle relation weak and negative. No fit line is drawn — the reported statistic is a rank
+correlation. Three datasets are labelled for orientation; the rest are in Table 1.
 
 **A pre-registered prediction failed, and we report it as such.** At n = 12 the three legs read
 +0.816 / −0.203 (n.s.) / +0.641, and we registered the expectation that the angle leg would
@@ -324,6 +345,12 @@ at 1024 shots with 2% global depolarizing noise, leaves the picture intact:
 | exact | +0.096 | +0.055 | — | — |
 | 8192 shots | +0.097 | +0.053 | +0.0008 | p = 0.85 |
 | 1024 shots + 2% depol | +0.096 | +0.060 | −0.0026 | p = 0.36 |
+
+![Figure 3](figures/fig3_shot_noise.png)
+
+**Figure 3.** Each of the 60 cells plotted against its own exact-expectation value, with the
+identity line drawn. Points sit on the line under both noise models; the 1024-shot panel
+scatters more widely, as expected, without displacing the pattern.
 
 The largest per-cell deviation is 0.066 balanced-accuracy points. Critically, the diagnostic
 calibrated on *exact* numbers predicts the *noisy* gaps essentially as well: amplitude
