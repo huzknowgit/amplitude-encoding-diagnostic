@@ -265,6 +265,83 @@ def figure_4_prereg(runs: pd.DataFrame) -> None:
     _save(fig, "fig4_prereg")
 
 
+def figure_5_hardware(hw: pd.DataFrame) -> None:
+    """Section 5.5's hardware run: what degraded, and what survived.
+
+    Two claims, drawn separately because they are separate claims. The gap
+    panels show the encoding *ranking* holding from simulator to device; the
+    right-hand panel shows that per-cell degradation does not track routed
+    circuit depth, which is the honest complication rather than the headline.
+    """
+
+    fig, axes = plt.subplots(1, 3, figsize=(7.8, 3.0),
+                             gridspec_kw={"width_ratios": [1, 1, 1.2], "wspace": 0.35})
+    axes[1].sharey(axes[0])
+
+    for ax, dataset in zip(axes[:2], ("breast_cancer", "churn")):
+        sub = hw[hw["dataset"] == dataset].set_index("encoding")
+        for row, encoding in enumerate(("amplitude", "angle")):
+            colour = AMPLITUDE if encoding == "amplitude" else ANGLE
+            sim = sub.loc[encoding, "gap_sim_subsample"]
+            dev = sub.loc[encoding, "gap_hardware"]
+            ax.plot([sim, dev], [row, row], color=GRID, linewidth=1.6, zorder=2)
+            # Open marker = simulator, filled = hardware; colour still encodes
+            # the encoding, as everywhere else in the paper.
+            ax.scatter([sim], [row], s=34, facecolor="white", edgecolor=colour,
+                       linewidth=1.4, zorder=3)
+            ax.scatter([dev], [row], s=34, color=colour, edgecolor="white",
+                       linewidth=0.7, zorder=4)
+        ax.axvline(0.0, color=GRID, linewidth=0.8, zorder=1)
+        ax.set_yticks([0, 1])
+        ax.set_ylim(-0.6, 1.6)
+        ax.set_xlabel("Gap (classical $-$ QNN)")
+        ax.set_title(dataset, fontsize=8.5, color=INK, pad=6)
+        ax.grid(axis="x", zorder=0)
+    # Only the leftmost panel carries the encoding labels; repeating them puts
+    # the second panel's tick text on top of the first panel's data.
+    axes[0].set_yticklabels(["amplitude", "angle"], fontsize=7.5)
+    axes[1].tick_params(labelleft=False)
+
+    # The open/filled distinction carries the simulator/hardware contrast, so it
+    # needs a key on the figure itself rather than only in the caption.
+    from matplotlib.lines import Line2D
+
+    axes[0].legend(
+        handles=[
+            Line2D([], [], marker="o", linestyle="", markerfacecolor="white",
+                   markeredgecolor=MUTED, markeredgewidth=1.4, markersize=6,
+                   label="simulator"),
+            Line2D([], [], marker="o", linestyle="", color=MUTED, markersize=6,
+                   label="hardware"),
+        ],
+        loc="center right", fontsize=7,
+    )
+
+    ax = axes[2]
+    for encoding, colour in (("amplitude", AMPLITUDE), ("angle", ANGLE)):
+        sub = hw[hw["encoding"] == encoding]
+        ax.scatter(sub["transpiled_twoq_gates"], sub["sign_agreement"],
+                   s=40, color=colour, edgecolor="white", linewidth=0.7,
+                   zorder=3, label=encoding)
+    for _, r in hw.iterrows():
+        ax.annotate(r["dataset"].split("_")[0], (r["transpiled_twoq_gates"], r["sign_agreement"]),
+                    textcoords="offset points", xytext=(6, -3), fontsize=6.2, color=MUTED)
+    ax.set_xlabel("Routed two-qubit gates")
+    ax.set_ylabel("Sign agreement with simulator")
+    ax.set_title("Degradation vs circuit depth", fontsize=8.5, color=INK, pad=6)
+    ax.set_xlim(20, 135)
+    # Headroom below the lowest point so the legend cannot sit on the data.
+    ax.set_ylim(0.775, 0.965)
+    ax.legend(loc="lower center", fontsize=7, ncol=2)
+    ax.grid(zorder=0)
+
+    fig.suptitle(
+        "Hardware (ibm_marrakesh): the encoding ranking survives; the degradation is not depth-ordered",
+        fontsize=9, color=INK, y=1.04,
+    )
+    _save(fig, "fig5_hardware")
+
+
 def table_1_datasets(df: pd.DataFrame) -> None:
     """The suite table: one row per dataset, generated so it cannot drift."""
     d = df.sort_values("dataset")
@@ -307,6 +384,11 @@ def main() -> None:
     figure_2_recovery(merged)
     figure_3_shot_noise(shots)
     figure_4_prereg(prereg)
+    hardware_path = ROOT / "outputs" / "a2_hardware" / "hardware_arm.csv"
+    if hardware_path.exists():
+        figure_5_hardware(pd.read_csv(hardware_path))
+    else:
+        print("skipping fig5: no hardware arm results yet")
     table_1_datasets(merged)
 
 

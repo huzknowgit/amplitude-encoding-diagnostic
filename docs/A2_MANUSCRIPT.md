@@ -399,6 +399,16 @@ subsample, which is the only fair comparison below.
 | `churn` | amplitude | 41 | 0.793 | 0.741 | 0.699 | 0.940 |
 | `churn` | angle | 101 | 0.829 | 0.726 | 0.563 | 0.846 |
 
+![Figure 5](figures/fig5_hardware.png)
+
+**Figure 5.** Left and centre: the classical-minus-QNN gap under each encoding, open marker for
+the simulator and filled for the device, on the same stratified subsample. The encoding with the
+smaller gap is the same one before and after the move to hardware in both datasets — angle for
+`breast_cancer`, amplitude for `churn` — which is the claim this run supports. Right: per-cell
+sign agreement against routed two-qubit gate count. If depth alone drove degradation the points
+would fall on a downward trend; they do not. At ~41 gates agreement is both 0.940 and 0.818, and
+at ~101 gates both 0.937 and 0.846.
+
 Every cell degrades from simulation to hardware, as expected. **The degradation does not track
 circuit depth cleanly and is reported as measured rather than fitted to that story:** the 41-gate
 `breast_cancer`/amplitude circuit loses more sign agreement (0.818) than the 102-gate

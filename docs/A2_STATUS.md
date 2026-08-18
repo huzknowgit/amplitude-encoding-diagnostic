@@ -16,7 +16,7 @@ Updated 2026-08-17 (hardware run landed). One line per phase; the detail lives i
 | 3D — related work | done | `docs/A2_RELATED_WORK.md` |
 | refs — A2 references | **done, coverage pass clean** | `scripts/verify_references.py`: 10 entries, 0 dangling, 0 orphan |
 | manuscript — draft | **complete**, all sections written against measured results | `docs/A2_MANUSCRIPT.md` |
-| manuscript — figures | **done, 4 figures + Table 1** | `scripts/make_figures.py` → `docs/figures/`, `docs/tables/` |
+| manuscript — figures | **done, 5 figures + Table 1** | `scripts/make_figures.py` → `docs/figures/`, `docs/tables/` |
 | 4 — 33 datasets | **DONE, 30/30** | arm complete; probe complete; see the n=30 outcome below |
 | 4 — shot noise | **DONE, 60/60 cells** | `outputs/a2_phase4/shot_noise_svd8.csv` |
 | 4 — multiclass | **DONE, 8/8 cells** | `outputs/a2_phase4/multiclass_arm.csv` |
@@ -147,16 +147,33 @@ python scripts/verify_manuscript_claims.py
 Nothing here is blocked on compute; the arms are finished.
 
 1. ~~`docs/A2_REFERENCES.md` completeness pass~~ — **done 2026-08-17**, clean; see that file's
-   coverage section. Two smaller things it surfaced and did *not* resolve: confirm whether
-   Schuld (2021) now has a journal version, and revisit the two Schuld-2021 entries if the
-   target venue uses bare `Author (year)` citations.
-2. **The A1 blocking edit.** A1 still needs the §2 paragraph distinguishing its
-   dataset × encoding score from Zając's encoding-intrinsic scores. A1 should not be
-   submitted without it, and A2's self-citation waits on A1's venue.
-3. **Phase 0 banking** — blocked on the user (below).
-4. ~~Hardware run~~ — **done 2026-08-17**, 4/4 cells; see the section above. A larger,
-   multi-seed hardware arm would strengthen §5.5 further and ~420s of the 600s budget remains
-   unused, but what is there now is honest and complete as written — not a placeholder.
+   coverage section. Schuld (2021) was checked: **no journal version exists**, the arXiv
+   preprint stays (the material was adapted as a Springer book chapter, already in
+   `A1_REFERENCES.md`). The two Schuld-2021 entries need revisiting only if the target venue
+   uses bare `Author (year)` citations.
+2. ~~The A1 blocking edit~~ — **already done**, committed `33e518c` (`A1 §2: distinguish
+   diagnostic from Zając encoding-intrinsic scores; cite Thm 4.1`). This board and the project
+   memory both carried it as outstanding for weeks after it had landed; verified 2026-08-17 by
+   reading `DISSERTATION_A1.md` §2 (the "Encoding-intrinsic diagnostics versus dataset-conditional
+   risk" paragraph) rather than trusting the note. A2's self-citation still waits on A1's venue.
+3. ~~Hardware run~~ — **done 2026-08-17**, 4/4 cells; see the section above, and Figure 5. A
+   larger, multi-seed hardware arm would strengthen §5.5 further and ~420s of the 600s budget
+   remains unused, but what is there now is honest and complete as written — not a placeholder.
+4. **Phase 0 banking — the only remaining blocker, and it is entirely yours.** Nothing in
+   either paper can proceed to submission without it, and none of it can be invented:
+
+   | item | where it goes |
+   |---|---|
+   | Institution, city, country | `DISSERTATION_A1.md` line 4 |
+   | Corresponding e-mail, ORCID | `DISSERTATION_A1.md` line 5 |
+   | Funding statement (or "no specific funding") | A1 *Statements and Declarations* |
+   | Competing interests — confirm the "none" wording | A1 *Statements and Declarations* |
+   | Author contributions (single-author line is drafted) | A1 *Statements and Declarations* |
+   | AI-tool disclosure, per the venue's policy | A1 *Statements and Declarations* |
+   | Public GitHub URL + Zenodo DOI | A1 *Code availability*; then A2's self-citation |
+
+   Once A1 has a venue and an arXiv/DOI identifier, A2 §References needs the self-citation
+   filled in — that is the last dependency between the two papers.
 
 ## Standing honesty commitments
 

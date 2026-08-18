@@ -36,10 +36,17 @@ goes somewhere using bare `Author (year)`, revisit it.**
 **What this pass did not do.** It is a completeness and consistency check, not a
 re-verification of bibliographic metadata. The four A2-specific entries were
 checked against the live journal record on 2026-08-12; the inherited entries
-still carry their 2026-07-05 A1 verification and A1's two standing alerts. One
-entry worth a look before submission: Schuld (2021), *Supervised quantum machine
-learning models are kernel methods*, is listed as an arXiv preprint — confirm
-whether a journal version now exists.
+still carry their 2026-07-05 A1 verification and A1's two standing alerts.
+
+**Schuld (2021) — checked 2026-08-17, no change needed.** The open question was
+whether *Supervised quantum machine learning models are kernel methods*
+(arXiv:2101.11020) had acquired a journal version. It has not, and the arXiv
+preprint remains the correct citation: the material was adapted as a book
+chapter, "Quantum Models as Kernel Methods", in Schuld & Petruccione,
+*Machine Learning with Quantum Computers* (Springer, 2021), pp. 217–245 —
+already present in `A1_REFERENCES.md`. The preprint is the more complete and
+more citable form (it explicitly "summarises and extends" the argument), so it
+stays. Cite the chapter instead only if a venue forbids preprint citations.
 
 ---
 
