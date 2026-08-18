@@ -1,6 +1,6 @@
 # A2 — status board
 
-Updated 2026-08-17. One line per phase; the detail lives in the linked docs.
+Updated 2026-08-17 (hardware run landed). One line per phase; the detail lives in the linked docs.
 
 | phase | state | evidence |
 |---|---|---|
@@ -20,7 +20,7 @@ Updated 2026-08-17. One line per phase; the detail lives in the linked docs.
 | 4 — 33 datasets | **DONE, 30/30** | arm complete; probe complete; see the n=30 outcome below |
 | 4 — shot noise | **DONE, 60/60 cells** | `outputs/a2_phase4/shot_noise_svd8.csv` |
 | 4 — multiclass | **DONE, 8/8 cells** | `outputs/a2_phase4/multiclass_arm.csv` |
-| 4 — hardware | **blocked on user** | circuits built and verified; needs an IBM Quantum account |
+| 4 — hardware | **DONE, 4/4 cells** | `ibm_marrakesh`, 2 datasets × 2 encodings, 1 seed; see below |
 | claim verification | **31 claims, 0 mismatches** | `scripts/verify_manuscript_claims.py` |
 
 ## The n = 30 outcome (2026-08-14) — recorded per the pre-commitment
@@ -51,15 +51,38 @@ a clean null against the angle gap was a poorly-specified prediction, and the ne
 (higher angle ceiling → smaller angle gap) is directionally consistent with the thesis. That
 reasoning was derived after seeing the result and must never be presented as prospective.
 
-## What is blocked on the user, and why
+## The hardware run (2026-08-17) — landed, 4/4 cells, budget nowhere near exhausted
 
-**Hardware run.** `src/qnn_vs_classical/hardware_export.py` builds the trained model as a
-Qiskit circuit and `tests/test_hardware_export.py` verifies it reproduces the project
-simulator to ~1e-6. What is missing is only the submission: that needs an IBM Quantum
-account and API token, which is the user's credential to supply and use. Nothing else in
-Phase 4 depends on it.
+Two datasets chosen for opposite-sign `probe_advantage` (`breast_cancer` +0.230, `churn`
+−0.027) × both encodings, on `ibm_marrakesh`, 1024 shots, one seed, inference only (training
+stayed in simulation). Full numbers and the honest reading of them are in `A2_MANUSCRIPT.md`
+§5.5; the short version:
 
-**A1 banking (Phase 0).** Author metadata and the Zenodo DOI cannot be invented.
+- All four cells degrade from simulator to hardware, as expected. The degradation does **not**
+  track circuit depth cleanly — `breast_cancer`/amplitude (41 gates) loses more sign agreement
+  (0.818) than `breast_cancer`/angle (102 gates, 0.937) — and this is reported as measured, not
+  forced into a depth-only story.
+- **What does replicate: the simulator-predicted encoding ranking survives hardware noise in
+  both cells.** `breast_cancer` favors angle in sim (gap −0.015 vs +0.308) and still does on
+  hardware (+0.062 vs +0.425). `churn` favors amplitude in sim (+0.041 vs +0.117) and still does
+  on hardware (+0.094 vs +0.266). Two datasets — a single data point in the ranking's favor, not
+  a trend.
+- **Every cell's balanced accuracy was independently re-derived from the raw committed counts**
+  (`outputs/a2_hardware/counts_*.json`) with a freshly retrained model, matched to 1e-9 against
+  `hardware_arm.csv`. All four matched exactly. Shot totals and key widths were also checked
+  against every one of the 584 circuits' raw counts; none were malformed.
+- **QPU cost: ~179s of the 600s budget** (16-circuit calibration + four full cells at
+  42–44s each per the ledger). ~420s remains unused. `scripts/check_job_usage.py` reads a job's
+  real billed time directly from IBM if the ledger number is ever in doubt.
+- A real accounting bug was caught and fixed *before* it could misrepresent the budget:
+  `_reported_qpu_seconds` was reading a metrics key that does not exist on the installed
+  client and silently reporting "unavailable" (which the ledger then excluded from its total
+  rather than flagging). Fixed to use the documented `RuntimeJobV2.usage()`; pinned by
+  `tests/test_run_hardware_arm.py` against a fake job object, including the exact "reports 0.0
+  and must warn, not vanish" case that this bug produced live.
+
+**A1 banking (Phase 0)** is the one item still blocked on the user. Author metadata and the
+Zenodo DOI cannot be invented.
 
 ## Running the arms on Kaggle (preferred — survives the laptop being off)
 
@@ -131,9 +154,9 @@ Nothing here is blocked on compute; the arms are finished.
    dataset × encoding score from Zając's encoding-intrinsic scores. A1 should not be
    submitted without it, and A2's self-citation waits on A1's venue.
 3. **Phase 0 banking** — blocked on the user (below).
-4. **Hardware run** — blocked on the user (below). §5.5 currently reports it as *not
-   performed*, which is honest and complete as written; supplying it is a venue decision for
-   npj, not a correctness one.
+4. ~~Hardware run~~ — **done 2026-08-17**, 4/4 cells; see the section above. A larger,
+   multi-seed hardware arm would strengthen §5.5 further and ~420s of the 600s budget remains
+   unused, but what is there now is honest and complete as written — not a placeholder.
 
 ## Standing honesty commitments
 

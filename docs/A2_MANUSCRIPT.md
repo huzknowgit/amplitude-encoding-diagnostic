@@ -4,10 +4,10 @@
 2026-08-15 against the completed Phase 4 runs. Every quantitative claim is traceable to a
 committed artifact under `outputs/`; references resolve against `A2_REFERENCES.md`.*
 
-**Draft status.** All sections are written from measured results at n = 30. The only
-outstanding experiment is the hardware run, which is reported as not performed rather than
-promised. Two conclusions drawn at n = 12 were overturned by the scale test and are
-withdrawn in §5.2; one pre-registered prediction failed and is reported in §5.3.
+**Draft status.** All sections are written from measured results, including a four-cell hardware
+run at n = 30 for the simulated arms (§5.5). Two conclusions drawn at n = 12 were overturned by
+the scale test and are withdrawn in §5.2; one pre-registered prediction failed and is reported
+in §5.3.
 
 ---
 
@@ -379,10 +379,55 @@ probe is multiclass-native and needed no modification, whereas `T_E` is a two-st
 distance that does not generalize without an arbitrary choice — a further reason the probe is
 the reported instrument.
 
-**Hardware — not performed.** The circuits are built and verified against the project simulator
-to ~1e-6 by an independent Qiskit implementation (`src/qnn_vs_classical/hardware_export.py`),
-but no device run was made. This is recorded as a limitation in §6 rather than promised as
-forthcoming.
+**Hardware** (`outputs/a2_hardware/`, `scripts/run_hardware_arm.py`). Circuits built from the
+trained models are verified against the project simulator to ~1e-6 by an independent Qiskit
+implementation (`src/qnn_vs_classical/hardware_export.py`; see also `tests/test_hardware_run.py`,
+which pins the counts-to-logit reconstruction against the simulator per basis state before any
+submission). Four cells — two datasets chosen for opposite-sign `probe_advantage`
+(`breast_cancer` +0.230, `churn` −0.027) crossed with both encodings — were run on `ibm_marrakesh`
+(156 qubits) via Qiskit Runtime SamplerV2, 1024 shots, one seed. **Scope, stated plainly:**
+training stays in simulation and only inference runs on the device; the test split is a
+stratified subsample (143/143 for `breast_cancer`, whose test split is smaller than the 150-sample
+cap; 149/552 for `churn`); one seed carries no seed variance and is not comparable to the 5- and
+10-seed means elsewhere in this section. The classical control is re-scored on the *same*
+subsample, which is the only fair comparison below.
+
+| dataset | encoding | 2q gates (routed) | classical | sim (subsample) | hardware | sign agreement |
+|---|---|---:|---:|---:|---:|---:|
+| `breast_cancer` | amplitude | 41 | 0.989 | 0.681 | 0.564 | 0.818 |
+| `breast_cancer` | angle | 102 | 0.985 | 1.000 | 0.923 | 0.937 |
+| `churn` | amplitude | 41 | 0.793 | 0.741 | 0.699 | 0.940 |
+| `churn` | angle | 101 | 0.829 | 0.726 | 0.563 | 0.846 |
+
+Every cell degrades from simulation to hardware, as expected. **The degradation does not track
+circuit depth cleanly and is reported as measured rather than fitted to that story:** the 41-gate
+`breast_cancer`/amplitude circuit loses more sign agreement (0.818) than the 102-gate
+`breast_cancer`/angle circuit (0.937), the opposite of what a depth-only account predicts; `churn`
+shows the expected direction. **What does replicate in both cells:** the encoding *ranking*
+established in simulation survives hardware noise. On `breast_cancer`, angle beats amplitude by a
+wide margin in simulation (gap −0.015 vs +0.308) and still does on hardware (gap +0.062 vs
++0.425) despite the angle circuit being more than twice as deep. On `churn`, amplitude is the
+smaller-gap encoding in both simulation (+0.041 vs +0.117) and on hardware (+0.094 vs +0.266).
+Two datasets is not evidence this holds generally, and is reported as a single data point, not a
+trend.
+
+Logit magnitudes deserve a note before they are misread as instability: `breast_cancer`/angle's
+mean absolute logit deviation from simulation is 3.94, an order of magnitude above the other
+three cells (0.45–0.77). The model is maximally confident on this cell (simulated accuracy 1.000)
+and its trained readout weights are correspondingly large, so small per-qubit noise in the
+measured Z expectations is amplified through the linear readout into a large logit swing without
+moving the *sign* — sign agreement on this cell is in fact the highest of the four (0.937).
+Balanced accuracy and sign agreement are therefore the reported quantities; the logit deviation
+is diagnostic only.
+
+**Verification before and after submission.** Before touching a device, the counts-to-logit path
+was pinned against the simulator's own per-qubit Z convention at every basis state (`tests/
+test_hardware_run.py`), and a calibration submission (16 circuits) was run first to confirm both
+the API surface and the measured per-circuit QPU cost. After the run, every cell's reported
+balanced accuracy was independently re-derived from the raw committed counts
+(`outputs/a2_hardware/counts_*.json`) with a freshly retrained model and matched to 1e-9 against
+the CSV; all four matched exactly. Total reported QPU time across calibration and the four cells
+was under 180 seconds against a 600-second budget.
 
 ## 6. Discussion
 
@@ -426,8 +471,10 @@ claims we previously made and falsified one pre-registered prediction:
 - Raw `T_E` has no predictive value at n = 30 (ρ = −0.018) and P5's `T`-based prediction
   failed; the reported instrument is the ceiling probe, and `T`'s role is structural (the
   exact reduction to A1, and group recovery) rather than predictive.
-- **No hardware run was performed.** Circuits are built and verified against the simulator to
-  ~1e-6, but a device run remains the most valuable missing evidence.
+- **The hardware run is small: two datasets, one seed, inference only** (§5.5). It shows the
+  simulator-predicted encoding ranking surviving real noise in both cells tested, which is a
+  single data point in the ranking's favor, not evidence the pattern holds broadly. A larger,
+  multi-seed hardware arm remains the most valuable missing evidence.
 - No quantum advantage is claimed; the achievable class under amplitude encoding is
   classically simulable, and the contribution is diagnostic rather than performative.
 

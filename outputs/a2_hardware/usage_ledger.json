@@ -1,0 +1,49 @@
+{
+  "entries": [
+    {
+      "when": "2026-08-17T17:49:22",
+      "kind": "CALIBRATE",
+      "backend": "ibm_marrakesh",
+      "circuits": 16,
+      "shots": 1024,
+      "qpu_seconds": "unavailable"
+    },
+    {
+      "when": "2026-08-17T17:58:07",
+      "kind": "SUBMIT",
+      "backend": "ibm_marrakesh",
+      "circuits": 143,
+      "shots": 1024,
+      "qpu_seconds": 42.0,
+      "job_id": "da1o78iein7c73bdll60"
+    },
+    {
+      "when": "2026-08-17T18:08:59",
+      "kind": "SUBMIT",
+      "backend": "ibm_marrakesh",
+      "circuits": 143,
+      "shots": 1024,
+      "qpu_seconds": 43.0,
+      "job_id": "da1o864dedkc73er9nfg"
+    },
+    {
+      "when": "2026-08-17T18:10:46",
+      "kind": "SUBMIT",
+      "backend": "ibm_marrakesh",
+      "circuits": 149,
+      "shots": 1024,
+      "qpu_seconds": 43.0,
+      "job_id": "da1od7u3kjvs73870920"
+    },
+    {
+      "when": "2026-08-17T18:13:58",
+      "kind": "SUBMIT",
+      "backend": "ibm_marrakesh",
+      "circuits": 149,
+      "shots": 1024,
+      "qpu_seconds": 44.0,
+      "job_id": "da1oeseg52gs73clt6rg"
+    }
+  ],
+  "total_qpu_seconds": 172.0
+}

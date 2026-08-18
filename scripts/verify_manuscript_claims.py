@@ -9,6 +9,7 @@ diag = pd.read_csv("outputs/a2_phase3/group_indexed_diagnostic_svd8.csv")
 shot = pd.read_csv("outputs/a2_phase4/shot_noise_svd8.csv")
 multi = pd.read_csv("outputs/a2_phase4/multiclass_arm.csv")
 cdt = json.load(open("outputs/a2_phase4/correlation_difference_test.json"))
+hw = pd.read_csv("outputs/a2_hardware/hardware_arm.csv")
 
 m = arm.merge(diag, on="dataset")
 m["pa"] = m.probe_cv_angle - m.probe_cv_amplitude
@@ -74,6 +75,30 @@ worst = multi.ceiling_violation.max()
 chk("5.5 multiclass max violation", -0.024, worst, tol=0.001)
 rows.append(("5.5 multiclass exceedances", 0, int((multi.ceiling_violation > 0).sum()),
              "OK" if int((multi.ceiling_violation > 0).sum()) == 0 else "MISMATCH"))
+
+# 5.5 hardware
+_hw = hw.set_index(["dataset", "encoding"])
+chk("5.5 hw bc/amp classical", 0.989, _hw.loc[("breast_cancer", "amplitude"), "balacc_classical_subsample"])
+chk("5.5 hw bc/amp sim", 0.681, _hw.loc[("breast_cancer", "amplitude"), "balacc_qnn_sim_subsample"])
+chk("5.5 hw bc/amp hardware", 0.564, _hw.loc[("breast_cancer", "amplitude"), "balacc_qnn_hardware"], tol=0.001)
+chk("5.5 hw bc/amp sign agree", 0.818, _hw.loc[("breast_cancer", "amplitude"), "sign_agreement"], tol=0.001)
+chk("5.5 hw bc/ang classical", 0.985, _hw.loc[("breast_cancer", "angle"), "balacc_classical_subsample"])
+chk("5.5 hw bc/ang sim", 1.000, _hw.loc[("breast_cancer", "angle"), "balacc_qnn_sim_subsample"])
+chk("5.5 hw bc/ang hardware", 0.923, _hw.loc[("breast_cancer", "angle"), "balacc_qnn_hardware"], tol=0.001)
+chk("5.5 hw bc/ang sign agree", 0.937, _hw.loc[("breast_cancer", "angle"), "sign_agreement"], tol=0.001)
+chk("5.5 hw churn/amp classical", 0.793, _hw.loc[("churn", "amplitude"), "balacc_classical_subsample"], tol=0.001)
+chk("5.5 hw churn/amp sim", 0.741, _hw.loc[("churn", "amplitude"), "balacc_qnn_sim_subsample"])
+chk("5.5 hw churn/amp hardware", 0.699, _hw.loc[("churn", "amplitude"), "balacc_qnn_hardware"], tol=0.001)
+chk("5.5 hw churn/amp sign agree", 0.940, _hw.loc[("churn", "amplitude"), "sign_agreement"], tol=0.001)
+chk("5.5 hw churn/ang classical", 0.829, _hw.loc[("churn", "angle"), "balacc_classical_subsample"], tol=0.001)
+chk("5.5 hw churn/ang sim", 0.726, _hw.loc[("churn", "angle"), "balacc_qnn_sim_subsample"])
+chk("5.5 hw churn/ang hardware", 0.563, _hw.loc[("churn", "angle"), "balacc_qnn_hardware"], tol=0.001)
+chk("5.5 hw churn/ang sign agree", 0.846, _hw.loc[("churn", "angle"), "sign_agreement"], tol=0.001)
+chk("5.5 hw bc/amp 2q gates", 41, _hw.loc[("breast_cancer", "amplitude"), "transpiled_twoq_gates"])
+chk("5.5 hw bc/ang 2q gates", 102, _hw.loc[("breast_cancer", "angle"), "transpiled_twoq_gates"])
+hw_seconds = hw["qpu_seconds"].sum()
+rows.append(("5.5 hw total QPU seconds < 180", "< 180", round(float(hw_seconds), 1),
+             "OK" if hw_seconds < 180 else "MISMATCH"))
 
 print(f"{'claim':34s} {'manuscript':>12s} {'artifact':>12s}  status")
 print("-" * 76)
