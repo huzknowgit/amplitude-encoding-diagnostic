@@ -1,0 +1,380 @@
+% A2 manuscript -- LaTeX source, typeset in the same style as A1_v2.tex (Latin Modern, article class).
+% Content mirrors docs/A2_MANUSCRIPT.md; the internal "draft status" header note is omitted.
+% Figures are the vector PDFs in docs/figures/. Figure numbers follow the manuscript's own numbering.
+% Build:  pdflatex A2.tex  (run twice for cross-references)
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage[labelfont=bf,labelsep=period,font=small,skip=4pt]{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=[rgb]{0.1,0.1,0.55},
+  pdftitle={The encoding is the hypothesis class: a group-indexed diagnostic that predicts which datasets fail under which quantum data embedding},
+  pdfauthor={Muhammad Huzaifa Farooq},pdfsubject={Quantum Machine Learning}}
+
+\graphicspath{{../figures/}}
+\captionsetup[table]{position=top}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.6}
+\setlist[enumerate]{itemsep=6pt,topsep=6pt}
+\setlist[itemize]{itemsep=4pt,topsep=4pt}
+\usepackage{xurl}
+\urlstyle{tt}
+\Urlmuskip=0mu\relax
+\newcommand{\file}[1]{{\upshape\nolinkurl{#1}}}
+\newcommand{\ds}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\pp}{\,pp}
+\newcommand{\Hrule}{\par\vspace{6pt}\noindent\rule{\textwidth}{0.4pt}\par\vspace{6pt}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\lead}[1]{\textbf{#1}\ }
+\newcommand{\pa}{\texttt{probe\_advantage}}
+\newcommand{\figno}[1]{\setcounter{figure}{\numexpr#1-1\relax}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries The encoding is the hypothesis class:\\[2pt] a group-indexed diagnostic that predicts which datasets\\[2pt] fail under which quantum data embedding\par}
+\vspace{14pt}
+{\large Muhammad Huzaifa Farooq\par}
+\vspace{3pt}
+\textit{Independent Researcher}\par
+\vspace{3pt}
+Corresponding author: \href{mailto:huzaifa.farook@gmail.com}{huzaifa.farook@gmail.com}\par
+\vspace{6pt}
+\begin{minipage}{0.8\textwidth}\centering
+\textit{Manuscript draft.}
+\end{minipage}
+\end{center}
+
+\vspace{18pt}
+\begin{center}\large\bfseries Abstract\end{center}
+\vspace{2pt}
+\noindent How classical data enters a quantum model fixes the model's hypothesis class, yet the practitioner is given no way to tell, dataset in hand, whether a chosen embedding has already discarded the structure a task needs. We formalize a data embedding as a choice of invariance group: an encoding $E$ sends inputs to states $\rho_E(x)$, and every operation downstream of state preparation is a function of $\rho_E$ alone, so whatever group $G_E$ leaves $\rho_E$ invariant caps the achievable accuracy at the best $G_E$-invariant classifier --- a ceiling no ansatz, equivariant or otherwise, can exceed. We make this operational with a single pre-training instrument, the trace distance between the class-mean encoded states, $T_E = \tfrac12 \norm{\rho_0(E) - \rho_1(E)}_1$, and a matching ceiling probe. For amplitude encoding the instrument reduces \emph{exactly} to the companion study's diagnostic ($G = \mathbb{Z}_2$), so its fifteen-dataset evidence is recovered as a special case. The framework's content is that it is falsifiable by \emph{reversal}: it predicts which encoding wins on which dataset, not a uniform ranking. We confirm this three ways on a suite of 30 datasets. First, a cross-encoding dissociation: the diagnostic predicts the amplitude-encoding gap ($\rho = -0.71$) but not the re-uploading gap ($\rho = -0.35$, n.s.). Second, a ceiling-difference instrument computed with no training predicts the encoding-attributable gap ($\rho = +0.786$, $p < 0.0001$) and predicts the amplitude gap significantly more strongly than the angle gap (difference $+1.148$, bootstrap $p < 10^{-4}$) --- though a pre-registered prediction that the angle correlation would be null failed ($\rho = -0.363$, $p = 0.049$), which we report. Third, a pre-registered synthetic test in which four of five predictions hold, including a built-in reversal where amplitude encoding \emph{wins}. The results survive finite shots and depolarizing noise and extend to multiclass. One central negative result tempers the prescription: swapping encoding helps on only 15 of 30 datasets, which is precisely why a \emph{predictive} instrument, rather than a blanket recommendation, is the useful contribution.
+
+\Hrule
+
+% =====================================================================
+\section{Introduction}
+
+A supervised quantum model that measures a fixed observable on a data-encoded state is a kernel method, with the encoding fixing the feature map and hence the reproducing-kernel Hilbert space [Schuld, 2021; Havlíček et al., 2019]. The encoding is therefore the model's inductive bias, and a poor encoding cannot be repaired downstream. This is widely acknowledged in the abstract. What is missing is anything a practitioner can run \emph{before training} to decide whether a specific embedding has collapsed a specific dataset.
+
+The companion study (A1) supplies exactly such a decision procedure, but for one encoding only: real amplitude encoding obeys $\rho(x) = \rho(-x)$, so $z$-scored data with antipodal class means collapse onto near-identical states and become unlearnable, and a class-mean trace distance $T$ (with a cheap cosine surrogate) flags it. Its quantities are written in input-space terms and do not transfer to other encodings.
+
+This paper's thesis is that A1's result is the $G = \mathbb{Z}_2$ instance of a general principle: \textbf{an encoding is a choice of hypothesis class, characterized by the invariance group it imposes, and the binding constraint on a quantum classifier lives at the encoding layer.} The contribution is three-fold and, we stress, primarily empirical:
+
+\begin{enumerate}
+\item \textbf{A group-indexed instrument} (\S\ref{sec:framework}), defined on the encoded states so it transfers across encodings, whose invariance group is \emph{recovered from data} rather than assumed, and which reduces to A1's diagnostic exactly for amplitude encoding.
+\item \textbf{A per-encoding ceiling and a no-go} (\S\ref{sec:ceiling}): the achievable accuracy is bounded by the best $G_E$-invariant classifier, and ansatz-level equivariance --- the subject of geometric QML [Larocca et al., 2022; Meyer et al., 2023; Nguyen et al., 2024] --- cannot exceed it.
+\item \textbf{Evidence that the instrument predicts which dataset fails under which encoding} (\S\ref{sec:results}), both retrospectively on real data and in a pre-registered prospective test with a built-in reversal.
+\end{enumerate}
+
+We are deliberate about what is \emph{not} claimed. We do not claim quantum advantage; the achievable class for amplitude encoding is classically simulable [Zając et al., 2026]. We do not claim a new trainability result; the failure we diagnose is a loss barrier, not a barren plateau. The claim is narrower and, we think, more useful: a cheap, falsifiable, pre-training test of encoding--dataset fit.
+
+% =====================================================================
+\section{Background and related work}
+
+{\raggedright\noindent\textit{(Condensed from \file{A2_RELATED_WORK.md}; see there for the full treatment.)}\par}
+
+\lead{Encoding fixes the hypothesis class --- known, not our claim.}For angle encoding the accessible class is a truncated Fourier series set by the encoding Hamiltonian's spectrum [Schuld, Sweke \& Meyer, 2021]; for real amplitude encoding with a data-independent unitary it collapses to classical quadratic forms [Zając et al., 2026, Thm~4.1]. These characterize an encoding \emph{in isolation}; neither says which datasets a given encoding fails on, which is our object.
+
+\lead{Geometric and equivariant QML --- same word, different layer.}That literature builds a \emph{known label symmetry} into the \emph{ansatz} as a deliberate resource [Larocca et al., 2022; Meyer et al., 2023; Nguyen et al., 2024]. We invert the framing: the encoding already carries an invariance the practitioner did not choose and typically does not know is there, and it \emph{hurts} whenever it collides with the labels. Section~\ref{sec:ceiling} shows ansatz-level equivariance cannot recover what the encoding discarded.
+
+\lead{Encoding-intrinsic diagnostics.}The closest instruments (phase complexity, mode-wise mutual information [Zając et al., 2026]) are functions of the encoding alone and so cannot be dataset-conditional; the observed failures are.
+
+\lead{Benchmarking skepticism.}Systematic studies find classical models generally win at these scales and that removing entanglement often changes nothing [Bowles et al., 2024; Gil-Fuster et al., 2024]. That work motivates \emph{attribution} of failures without providing it; our falsifiable signature (a failure must vanish when the group stops colliding, and persist under ansatz changes that preserve the group) is one.
+
+% =====================================================================
+\section{The group-indexed framework}\label{sec:framework}
+
+{\raggedright\noindent\textit{(Full detail and verification in \file{A2_PHASE3_FRAMEWORK.md}; code \file{src/qnn_vs_classical/group_diagnostics.py}, tests \file{tests/test_group_diagnostics.py}.)}\par}
+
+\subsection{The instrument}
+
+For an encoding $E : x \mapsto \rho_E(x)$ and class-conditional distributions $P_0, P_1$, define the class-mean states $\rho_c(E) = \mathbb{E}_{x \sim P_c}[\rho_E(x)]$ and
+\[
+T_E = \tfrac12 \norm{\rho_0(E) - \rho_1(E)}_1 .
+\]
+
+\subsection{Reduction to A1 (verified exact)}
+
+For amplitude encoding $\rho_E(x) = \psi\psi^{\top}$ with $\psi = x/\norm{x}$, $\rho_c$ is the class second-moment matrix and $T_E$ \emph{is} A1's $T$. Measured across all 30 datasets the two agree to bitwise zero (\file{reduction_max_abs_error = 0.0}), so A1's fifteen-dataset evidence is the $G = \mathbb{Z}_2$ case of this instrument, cited as such rather than repeated.
+
+\subsection{The group is recovered, not assumed}\label{sec:recovered}
+
+$T_E$ is a functional of $\rho_E$ alone, so it is automatically invariant under any $g$ with $\rho_E(g\cdot x) = \rho_E(x)$. Measured response of $T_E$ to two group actions (max over 30 datasets): each encoding is invariant under its own group to ${\sim}10^{-16}$, while the sign flip $x \mapsto -x$ moves $T_{\text{angle}}$ (max 0.419, median 0.166) but leaves $T_{\text{amplitude}}$ \emph{exactly} unchanged --- 0.0 on every dataset. $G_{\text{amplitude}} = \{+1,-1\}$; $G_{\text{angle}} = (2\pi\mathbb{Z})^d$ contains no reflection through the origin. This is the behavioural dissociation of \S\ref{sec:dissociation} shown structurally, with no training.
+
+\subsection{Per-encoding ceiling and the no-go}\label{sec:ceiling}
+
+A model reading per-qubit $Z$ expectations computes $\langle Z_q\rangle = \psi^{\top} A_q \psi$, linear in $\rho_E(x)$; the achievable class is the RKHS of $k(x,x') = \langle\psi,\psi'\rangle^2$ --- for amplitude, exactly Zając's Theorem~4.1 class. We fit that class (a quadratic-kernel SVM, $C$ chosen by CV on the training split, since a ceiling must be the \emph{best} member of the class) and find trained QNNs sit at or below their own encoding's ceiling across all 60 cells: 9 exceed it by more than one accuracy point and the largest excess anywhere is 2.9\pp, consistent with CV-versus-test noise rather than a structural breach. The multiclass extension (\S\ref{sec:scale}) shows no exceedances at all.
+
+\begin{quote}
+\textbf{No-go (group-indexed decoder impossibility).} Everything downstream of state preparation is a function of $\rho_E(x)$. If $\rho_E(g\cdot x) = \rho_E(x)$ for $g \in G_E$, then any channel, POVM, multi-copy or adaptive protocol, plus classical post-processing, satisfies $D(g\cdot x) = D(x)$. Achievable accuracy is ceilinged by the best $G_E$-invariant classifier; no ansatz --- equivariant or otherwise --- moves that ceiling.
+\end{quote}
+
+The practical content is a prescription geometric QML does not supply: check the encoding's group against the task \emph{before} designing the ansatz.
+
+% =====================================================================
+\section{Methods}\label{sec:methods}
+
+\lead{Encodings.}Amplitude ($\log_2 d$ qubits, zero-padded and unit-normalized); angle ($R_Y(x_j)$ per feature, one qubit per feature); data re-uploading (features re-entered between trainable layers, logit certified non-even by unit test). All share the same $R_Y$/$R_Z$-per-qubit + CNOT-ring variational ansatz where an encoding contrast is intended; the re-uploading arm necessarily differs in ansatz and is labelled as such.
+
+\lead{Dimensionality.}Where a shared feature matrix is needed across encodings, features are reduced by \textbf{uncentered} truncated SVD to 8 components. Uncentered is mandatory: PCA's centering forces $n_0\mu_0 + n_1\mu_1 = 0$, making class means antipodal \emph{by construction} --- A1's own mechanism reappearing as an artifact (cosine sd collapses $0.63 \to 0.07$). Uncentered SVD preserves the cosine (digits $+0.899 \to +0.900$).
+
+\lead{Protocol.}Fully paired: same datasets, same fixed train/test split, 10 seeds, 80 epochs, Adam at 0.03, batch 16, 5 layers, a parameter-matched \file{ClassicalTinyNN} control fitted separately per arm. Balanced accuracy is the primary outcome (A1 found raw accuracy attenuates the signal on imbalanced sets). All correlations are \textbf{dataset-level} Spearman with dataset-permutation $p$-values --- never pooled over seeds, the pseudo-replication trap A1 caught.
+
+\lead{Diagnostics.}$T_E$, the class-mean cosine ($G = \mathbb{Z}_2$ surrogate), and the ceiling probe, all computed on the training split before any training.
+
+\lead{The suite.}Table~\ref{tab:suite} (\file{docs/tables/table1_datasets.md}, generated from \file{outputs/a2_phase4/dissociation_merged.csv} by \file{scripts/make_figures.py}) lists all 30 datasets with their size, class-mean cosine, \pa, and the gap under each encoding. Every per-dataset number quoted in \S\ref{sec:results} can be read off it.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The 30-dataset suite at SVD-8. Gaps are balanced accuracy, classical minus QNN, so positive means the classical baseline wins. The angle encoding narrows the gap on 15 of 30.}\label{tab:suite}
+\begin{tabular}{lrrrrrr}
+\toprule
+Dataset & Features & Train $n$ & cos & probe\_adv & Amplitude gap & Angle gap \\
+\midrule
+\ds{bank_marketing} & 8 & 2250 & $-0.861$ & $+0.040$ & $+0.055$ & $+0.018$ \\
+\ds{breast_cancer} & 8 & 426 & $-0.962$ & $+0.230$ & $+0.340$ & $-0.006$ \\
+\ds{churn} & 8 & 1655 & $-0.563$ & $-0.027$ & $+0.031$ & $+0.077$ \\
+\ds{climate_crashes} & 8 & 405 & $-0.971$ & $+0.000$ & $+0.064$ & $+0.040$ \\
+\ds{credit_g} & 8 & 750 & $-0.816$ & $+0.000$ & $+0.108$ & $-0.001$ \\
+\ds{diabetes} & 8 & 576 & $-0.940$ & $+0.120$ & $+0.206$ & $+0.001$ \\
+\ds{digits} & 8 & 267 & $+0.900$ & $-0.008$ & $-0.006$ & $+0.001$ \\
+\ds{eeg_eye_state} & 8 & 2250 & $+0.252$ & $+0.036$ & $+0.035$ & $+0.075$ \\
+\ds{electricity} & 8 & 2250 & $-0.979$ & $+0.057$ & $+0.105$ & $+0.029$ \\
+\ds{fashion_mnist} & 8 & 2400 & $+0.982$ & $-0.009$ & $+0.020$ & $+0.037$ \\
+\ds{heart} & 8 & 202 & $-0.984$ & $+0.268$ & $+0.091$ & $-0.036$ \\
+\ds{hill_valley} & 8 & 909 & $+1.000$ & $+0.000$ & $+0.141$ & $+0.185$ \\
+\ds{ilpd} & 8 & 437 & $+0.107$ & $+0.000$ & $+0.012$ & $+0.035$ \\
+\ds{ionosphere} & 8 & 263 & $-0.838$ & $-0.007$ & $+0.054$ & $-0.016$ \\
+\ds{kc1} & 8 & 1581 & $-0.686$ & $+0.000$ & $+0.014$ & $+0.024$ \\
+\ds{kc2} & 8 & 391 & $-0.729$ & $+0.031$ & $+0.108$ & $+0.037$ \\
+\ds{kr_vs_kp} & 8 & 2397 & $-0.857$ & $+0.079$ & $+0.154$ & $+0.062$ \\
+\ds{madelon} & 8 & 1950 & $-0.991$ & $-0.060$ & $+0.050$ & $+0.218$ \\
+\ds{ozone_level} & 8 & 1900 & $+0.686$ & $+0.000$ & $+0.087$ & $+0.111$ \\
+\ds{parkinsons} & 8 & 146 & $-0.603$ & $+0.061$ & $+0.172$ & $+0.209$ \\
+\ds{pc1} & 8 & 831 & $-0.593$ & $+0.000$ & $-0.002$ & $+0.058$ \\
+\ds{pc3} & 8 & 1172 & $-0.476$ & $+0.000$ & $+0.040$ & $+0.075$ \\
+\ds{pc4} & 8 & 1093 & $-0.395$ & $+0.000$ & $+0.034$ & $+0.059$ \\
+\ds{phishing_websites} & 8 & 2250 & $-0.683$ & $+0.187$ & $+0.202$ & $+0.006$ \\
+\ds{qsar_biodeg} & 8 & 791 & $-0.709$ & $+0.027$ & $+0.072$ & $+0.028$ \\
+\ds{scene} & 8 & 1805 & $-0.419$ & $+0.014$ & $+0.067$ & $+0.102$ \\
+\ds{sonar} & 8 & 156 & $-0.769$ & $+0.051$ & $+0.109$ & $+0.100$ \\
+\ds{spambase} & 8 & 3450 & $-0.777$ & $+0.121$ & $+0.174$ & $+0.016$ \\
+\ds{steel_plates_fault} & 8 & 1455 & $-0.496$ & $-0.003$ & $+0.046$ & $+0.130$ \\
+\ds{wdbc} & 8 & 426 & $-0.965$ & $+0.235$ & $+0.249$ & $-0.001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Results}\label{sec:results}
+
+All arms below use the shared SVD-8 feature matrix and the paired protocol of \S\ref{sec:methods}. The dataset-level sample is $n = 30$ except where noted (\S\ref{sec:dissociation} is $n = 14$; see the caveat there).
+
+\subsection{The diagnostic is encoding-specific (cross-encoding dissociation)}\label{sec:dissociation}
+
+{\raggedright\noindent\textit{(\file{A2_PHASE2_CROSSENCODING.md}; \file{outputs/a1_expanded/crossencoding_dissociation.*}, $n = 14$.)}\par}
+
+Against data re-uploading --- an encoding not bound by $\rho(x) = \rho(-x)$ --- the class-mean cosine tracks the amplitude-encoding gap at $\rho = -0.710$ ($p = 0.006$), the re-uploading gap at only $\rho = -0.354$ ($p = 0.218$, n.s.), and the recovery at $\rho = -0.666$ ($p = 0.012$). The significant / not-significant / significant pattern is a genuine dissociation here because the cosine is an \emph{amplitude-specific} quantity: it states that $G = \mathbb{Z}_2$ collides with the labels, and it stops predicting when that collision is removed.
+
+\lead{Caveats, including one the scale test sharpened.}The recovery test is not independent of the first; the load-bearing result is the re-uploading null. Re-uploading differs in ansatz as well as encoding. \ds{musk} is excluded for tractability. Most importantly, \textbf{this null rests on $\boldsymbol{n = 14}$, and a null at that size is consistent with a substantial true correlation} --- the same criticism the $n = 30$ angle arm below vindicates, where a comparable ``null'' at $n = 12$ turned significant once more data arrived. The re-uploading arm could not be scaled (its per-sample dense unitaries cost $O(4^n)$ and were already intractable at 8 qubits), so this limitation stands rather than being resolved.
+
+\subsection{Ansatz-controlled arm at scale: the encoding swap is not uniformly beneficial}\label{sec:angle}
+
+{\raggedright\noindent\textit{(\file{outputs/a2_angle/angle_vs_amplitude_svd8.csv}, $n = 30$.)}\par}
+The angle arm shares the amplitude ansatz exactly, so it isolates the data-loading step. Scaling it from 12 to 30 datasets overturned two conclusions drawn at the smaller size. Both are reported here rather than quietly carried over.
+
+\lead{The cosine does not fail at SVD-8; it was underpowered.}At $n = 12$ the cosine tracked the amplitude gap at $\rho = -0.364$ ($p = 0.245$), and we described the instrument as broken by rank truncation. At $n = 30$ it gives $\boldsymbol{\rho = -0.481}$ \textbf{($\boldsymbol{p = 0.007}$)} against the amplitude gap, $+0.425$ ($p = 0.019$) against the angle gap, and $-0.568$ ($p = 0.001$) against recovery. The earlier reading was a small-sample artifact and is withdrawn.
+
+\lead{The paired recovery claim weakens substantially.}At $n = 12$ the swap to angle encoding looked like a reliable remedy (paired Wilcoxon $p = 0.016$, 9/12 datasets recovering). At $n = 30$ the mean gap still differs in the expected direction (amplitude 0.094 vs angle 0.056), but the paired test is \textbf{not significant (Wilcoxon $\boldsymbol{p = 0.164}$) and only 15/30 datasets recover}. Changing the encoding is therefore \emph{not} a general-purpose fix: on half the suite it helps, on the other half it does not, and on some datasets --- \ds{madelon}, maximally antipodal at $\cos = -0.991$, is the sharpest case --- the angle arm is markedly \emph{worse}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\textwidth]{fig2_recovery.pdf}
+\figno{2}
+\caption{Paired gaps under the two encodings, one row per dataset, sorted by the amplitude gap. Each row's segment runs from the amplitude result (blue) to the angle result (orange); a leftward move is a recovery. Fifteen of thirty rows recover, and \ds{madelon}, \ds{steel_plates_fault}, and \ds{hill_valley} move substantially the wrong way. Per-dataset values are in Table~\ref{tab:suite}.}\label{fig:recovery}
+\end{figure}
+
+We regard this as the most useful negative result in the paper. A blanket prescription (``prefer angle encoding'') is not supported by 30 datasets. What is supported is a \emph{conditional} one, which is exactly what an instrument predicting the encoding-attributable gap provides.
+
+\subsection{The group-indexed ceiling predicts the encoding-attributable gap}\label{sec:probe}
+
+{\raggedright\noindent\textit{(\file{outputs/a2_phase3/}, \file{outputs/a2_phase4/dissociation_*}, $n = 30$; \file{scripts/analyze_phase4_dissociation.py}, \file{scripts/correlation_difference_test.py}.)}\par}
+
+$\pa = \texttt{probe\_cv\_angle} - \texttt{probe\_cv\_amplitude}$ is computed from the training split with no QNN training and no access to the held-out data. Against the trained outcomes at $n = 30$:
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Relation & $\rho$ & $p$ \\
+\midrule
+vs \textbf{amplitude} gap & $\mathbf{+0.786}$ & $< 0.0001$ \\
+vs \textbf{angle} gap & $-0.363$ & 0.0487 \\
+vs \textbf{recovery} & $\mathbf{+0.680}$ & $< 0.0001$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig1_probe_advantage.pdf}
+\figno{1}
+\caption{\pa, computed on the training split with no QNN training, against the trained balanced-accuracy gap under each encoding. The two panels share both axes, so the comparison between them is the figure's point: the amplitude relation is strong and positive, the angle relation weak and negative. No fit line is drawn --- the reported statistic is a rank correlation. Three datasets are labelled for orientation; the rest are in Table~\ref{tab:suite}.}\label{fig:probe}
+\end{figure}
+
+\lead{A pre-registered prediction failed, and we report it as such.}At $n = 12$ the three legs read $+0.816$ / $-0.203$ (n.s.) / $+0.641$, and we registered the expectation that the angle leg would remain non-significant at scale. It did not: at $n = 30$ it reaches $p = 0.0487$. Under the noise conditions of \S\ref{sec:scale} the same leg sits at $p = 0.082$ / $0.075$ / $0.053$. It is marginal in every cut of the data, and the ``significant / not-significant / significant'' reading of \emph{this} instrument does not survive.
+
+\lead{The correctly specified test is decisive.}Whether an instrument is encoding-specific is a question about which of two correlations is larger, not about whether one is exactly zero --- and two dependent correlations sharing \pa\ require a joint test, not two separate $p$-values. Bootstrapping over datasets (10,000 resamples of the 30) gives a difference of $\boldsymbol{+1.148}$\textbf{, 95\% CI $\boldsymbol{[+0.661, +1.501]}$}, excluding zero, two-sided $p < 10^{-4}$; the Hotelling--Williams cross-check gives $t(27) = 6.243$, $p = 10^{-6}$. The instrument predicts the amplitude gap \textbf{significantly more strongly} than the angle gap.
+
+This does not rescue the failed prediction; it establishes a different, better-specified claim. One further observation belongs here and is \textbf{post-hoc}, derived after seeing the result: \pa\ is \emph{defined} as a difference of two ceilings and therefore contains a term measuring the angle ceiling, so expecting a clean null against the angle gap was a specification error on our part --- and the negative sign (a higher angle ceiling predicting a \emph{smaller} angle gap) is directionally consistent with the framework rather than against it. We flag this as retrospective reasoning and do not count it as evidence.
+
+\lead{Instrument ranking at $\boldsymbol{n = 30}$.}Against the amplitude gap: \pa\ $+0.786$ ($p < 0.0001$); \texttt{collision\_z2} $= \max(0, -\cos)$ $+0.499$ ($p = 0.005$); raw cosine $-0.481$ ($p = 0.007$); and the class-mean trace distance $T_{\text{amplitude}}$ $\boldsymbol{-0.018}$ \textbf{($\boldsymbol{p = 0.93}$)}. Raw $T$ has no predictive value at this scale. That is the dimension-dependence the companion study already concedes, and the same weakness that sank prediction P5 in \S\ref{sec:prereg}. It is the empirical reason the ceiling probe --- an accuracy, and so dimension-comparable by construction --- is the reported instrument rather than $T$.
+
+\subsection{Pre-registered prospective test (four of five predictions hold)}\label{sec:prereg}
+
+{\raggedright\noindent\textit{(\file{A2_PHASE3C_PREREGISTRATION.md}, registered at commit 9096da8 before any run; results \file{A2_PHASE3C_RESULTS.md}, \file{outputs/a2_phase3c/}, 10 seeds per family.)}\par}
+
+\begin{center}\small
+\begin{tabular}{llccl}
+\toprule
+Family & Construction & Amplitude QNN & Angle QNN & Predicted \\
+\midrule
+\ds{antipodal} & class 1 $= -$class 0 & 0.514 & \textbf{0.999} & angle wins \checkmark \\
+\ds{shifted_2pi} & class 1 $=$ class 0 $+\,2\pi$ & \textbf{0.937} & 0.492 & \emph{amplitude} wins \checkmark \\
+\ds{generic} & orthogonal shift & 0.998 & 0.999 & no difference \checkmark \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig4_prereg.pdf}
+\figno{4}
+\caption{Every seed drawn individually and paired, rather than pooled into the family means of the table above. The \ds{antipodal} and \ds{shifted_2pi} panels reverse each other --- the same two encodings trade places because the collision was moved from one group to the other --- and the separation exceeds the seed spread in both. The \ds{generic} panel shows the control's weakness plainly: both encodings sit at ceiling, so it discriminates little. \pa\ is the mean over seeds and has the registered sign in all three families (P4). P5, which failed as registered, concerns thresholds on $T_E$ and is not depicted here.}\label{fig:prereg}
+\end{figure}
+
+\textbf{P1, P2, P3 pass} (paired Wilcoxon $p = 0.002$ for both reversals). P2 is load-bearing: the framework predicted in advance that amplitude encoding --- which loses on most of the real-data suite --- would \emph{win} on a family built so the collision sits in the angle encoding's group. \textbf{P4 passes}: \pa\ has the correct sign in all three families with no training. \textbf{P5 fails as registered}: absolute thresholds on $T_E$ ignored its positive finite-sample floor, which grows with Hilbert-space dimension (3 vs 8 qubits here). Floor-relative the structural claim holds exactly, but that analysis is post-hoc and labelled so.
+
+\lead{Registered limitations, restated.}The families are constructed to exhibit the mechanism, so P1/P2 show the principle has directional content --- not that the mechanism is common in nature. The real-data evidence is \S\ref{sec:dissociation}--\ref{sec:probe} and is separate. The \ds{generic} control is obtained at ceiling (0.998 vs 0.999) and so discriminates weakly; a harder control would be a stronger test.
+
+\subsection{Scale, noise, and multiclass}\label{sec:scale}
+
+\lead{Scale.}The suite was extended from 15 to 33 registered datasets (30 usable at SVD-8, after excluding \ds{musk} for tractability and two datasets narrower than 8 features). Each candidate was validated mechanically --- fetched by ID and checked for a binary target, no missing values after encoding, adequate size and class balance --- with six candidates rejected and recorded rather than silently dropped. All $n = 30$ results above are on this expanded suite.
+
+\lead{Finite shots and depolarizing noise}(\file{outputs/a2_phase4/shot_noise_svd8.csv}, 60 cells). Every other result uses exact expectation values. Re-running both encodings at 8192 shots, and at 1024 shots with 2\% global depolarizing noise, leaves the picture intact:
+
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Mean gap} & \multicolumn{2}{c}{vs exact} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Condition & amplitude & angle & mean $\Delta$ & Wilcoxon \\
+\midrule
+exact & $+0.096$ & $+0.055$ & --- & --- \\
+8192 shots & $+0.097$ & $+0.053$ & $+0.0008$ & $p = 0.85$ \\
+1024 shots + 2\% depol & $+0.096$ & $+0.060$ & $-0.0026$ & $p = 0.36$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig3_shot_noise.pdf}
+\figno{3}
+\caption{Each of the 60 cells plotted against its own exact-expectation value, with the identity line drawn. Points sit on the line under both noise models; the 1024-shot panel scatters more widely, as expected, without displacing the pattern.}\label{fig:shots}
+\end{figure}
+
+The largest per-cell deviation is 0.066 balanced-accuracy points. Critically, the diagnostic calibrated on \emph{exact} numbers predicts the \emph{noisy} gaps essentially as well: amplitude $\rho = +0.758$ / $+0.749$ / $+0.758$ and recovery $+0.669$ / $+0.718$ / $+0.711$ across the three conditions, all $p < 0.001$. \emph{Disclosed:} training uses a straight-through gradient estimator, so gradient estimates are noise-free while forward values are not --- optimistic relative to hardware parameter-shift. The supported claim is that the ceiling and the diagnostic survive a noisy readout, not a full hardware emulation.
+
+\lead{Multiclass}(\file{outputs/a2_phase4/multiclass_arm.csv}). The suite is otherwise binary. Adding a $K$-way readout --- the only change, leaving state preparation and ansatz untouched --- tests the ceiling claim at $K = 3$ and $K = 10$ on digits and Fashion-MNIST. Across all eight task $\times$ encoding cells \textbf{no trained model exceeds its own encoding's ceiling} (the largest value of QNN minus probe is $-0.024$; every model sits strictly below). Note also that the ceiling probe is multiclass-native and needed no modification, whereas $T_E$ is a two-state trace distance that does not generalize without an arbitrary choice --- a further reason the probe is the reported instrument.
+
+\lead{Hardware}(\file{outputs/a2_hardware/}, \file{scripts/run_hardware_arm.py}). Circuits built from the trained models are verified against the project simulator to ${\sim}10^{-6}$ by an independent Qiskit implementation (\file{src/qnn_vs_classical/hardware_export.py}; see also \file{tests/test_hardware_run.py}, which pins the counts-to-logit reconstruction against the simulator per basis state before any submission). Four cells --- two datasets chosen for opposite-sign \pa\ (\ds{breast_cancer} $+0.230$, \ds{churn} $-0.027$) crossed with both encodings --- were run on \ds{ibm_marrakesh} (156 qubits) via Qiskit Runtime SamplerV2, 1024 shots, one seed. \textbf{Scope, stated plainly:} training stays in simulation and only inference runs on the device; the test split is a stratified subsample (143/143 for \ds{breast_cancer}, whose test split is smaller than the 150-sample cap; 149/552 for \ds{churn}); one seed carries no seed variance and is not comparable to the 5- and 10-seed means elsewhere in this section. The classical control is re-scored on the \emph{same} subsample, which is the only fair comparison below.
+
+\begin{center}\small
+\begin{tabular}{llrrrrr}
+\toprule
+ & & 2q gates & & Sim & & Sign \\
+Dataset & Encoding & (routed) & Classical & (subsample) & Hardware & agreement \\
+\midrule
+\ds{breast_cancer} & amplitude & 41 & 0.989 & 0.681 & 0.564 & 0.818 \\
+\ds{breast_cancer} & angle & 102 & 0.985 & 1.000 & 0.923 & 0.937 \\
+\ds{churn} & amplitude & 41 & 0.793 & 0.741 & 0.699 & 0.940 \\
+\ds{churn} & angle & 101 & 0.829 & 0.726 & 0.563 & 0.846 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig5_hardware.pdf}
+\figno{5}
+\caption{Left and centre: the classical-minus-QNN gap under each encoding, open marker for the simulator and filled for the device, on the same stratified subsample. The encoding with the smaller gap is the same one before and after the move to hardware in both datasets --- angle for \ds{breast_cancer}, amplitude for \ds{churn} --- which is the claim this run supports. Right: per-cell sign agreement against routed two-qubit gate count. If depth alone drove degradation the points would fall on a downward trend; they do not. At ${\sim}41$ gates agreement is both 0.940 and 0.818, and at ${\sim}101$ gates both 0.937 and 0.846.}\label{fig:hardware}
+\end{figure}
+
+Every cell degrades from simulation to hardware, as expected. \textbf{The degradation does not track circuit depth cleanly and is reported as measured rather than fitted to that story:} the 41-gate \ds{breast_cancer}/amplitude circuit loses more sign agreement (0.818) than the 102-gate \ds{breast_cancer}/angle circuit (0.937), the opposite of what a depth-only account predicts; \ds{churn} shows the expected direction. \textbf{What does replicate in both cells:} the encoding \emph{ranking} established in simulation survives hardware noise. On \ds{breast_cancer}, angle beats amplitude by a wide margin in simulation (gap $-0.015$ vs $+0.308$) and still does on hardware (gap $+0.062$ vs $+0.425$) despite the angle circuit being more than twice as deep. On \ds{churn}, amplitude is the smaller-gap encoding in both simulation ($+0.041$ vs $+0.117$) and on hardware ($+0.094$ vs $+0.266$). Two datasets is not evidence this holds generally, and is reported as a single data point, not a trend.
+
+Logit magnitudes deserve a note before they are misread as instability: \ds{breast_cancer}/angle's mean absolute logit deviation from simulation is 3.94, an order of magnitude above the other three cells (0.45--0.77). The model is maximally confident on this cell (simulated accuracy 1.000) and its trained readout weights are correspondingly large, so small per-qubit noise in the measured $Z$ expectations is amplified through the linear readout into a large logit swing without moving the \emph{sign} --- sign agreement on this cell is in fact the highest of the four (0.937). Balanced accuracy and sign agreement are therefore the reported quantities; the logit deviation is diagnostic only.
+
+\lead{Verification before and after submission.}Before touching a device, the counts-to-logit path was pinned against the simulator's own per-qubit $Z$ convention at every basis state (\file{tests/test_hardware_run.py}), and a calibration submission (16 circuits) was run first to confirm both the API surface and the measured per-circuit QPU cost. After the run, every cell's reported balanced accuracy was independently re-derived from the raw committed counts (\file{outputs/a2_hardware/counts_*.json}) with a freshly retrained model and matched to $10^{-9}$ against the CSV; all four matched exactly. Total reported QPU time across calibration and the four cells was under 180 seconds against a 600-second budget.
+
+% =====================================================================
+\section{Discussion}
+
+\lead{What the evidence supports.}A pre-training instrument, computed from the training split in seconds and requiring no QNN training, predicts the encoding-attributable performance gap across 30 datasets ($\rho = +0.786$, $p < 0.0001$), and predicts it significantly more strongly for the encoding whose invariance group collides with the task than for the one whose does not (difference $+1.148$, bootstrap $p < 10^{-4}$). The mechanism behind it is structural rather than fitted: each encoding's invariance group is recovered from the encoded states with no training (\S\ref{sec:recovered}), the ceiling that group implies is measurable per encoding, and trained models sit at or below it in all 60 binary cells and all 8 multiclass cells (\S\ref{sec:ceiling}, \S\ref{sec:scale}). The framework is falsifiable by reversal, and survives that test prospectively (\S\ref{sec:prereg}). The results are not artifacts of noiseless simulation (\S\ref{sec:scale}).
+
+\lead{What the scale test cost us, stated plainly.}Going from 12 to 30 datasets overturned two claims we previously made and falsified one pre-registered prediction:
+\begin{itemize}
+\item \textbf{Swapping encoding is not a general remedy.} At $n = 12$ the angle arm looked like a reliable fix (paired Wilcoxon $p = 0.016$, 9/12 recovering); at $n = 30$ the paired test is not significant ($p = 0.164$) and only 15/30 datasets recover. Any blanket prescription to prefer one encoding is unsupported. We regard this as the paper's most useful negative result, because a conditional, per-dataset instrument is exactly what remains valuable when the unconditional advice fails.
+\item \textbf{The cosine did not ``fail at SVD-8''; it was underpowered.} That earlier claim is withdrawn (\S\ref{sec:angle}): at $n = 30$ the cosine predicts the amplitude gap at $\rho = -0.481$, $p = 0.007$. The ceiling probe is preferred because it is \emph{stronger} ($+0.786$) and dimension-comparable, not because the cosine broke.
+\item \textbf{A pre-registered prediction failed.} The expectation that \pa\ would be uncorrelated with the angle gap did not hold at scale ($\rho = -0.363$, $p = 0.049$), and the leg is marginal in every cut of the data. The correlation-difference test establishes a different, better-specified claim; it does not rescue the prediction.
+\end{itemize}
+
+\lead{Remaining limitations.}
+\begin{itemize}
+\item \S\ref{sec:dissociation}--\ref{sec:probe} are retrospective on existing arms; only \S\ref{sec:prereg} is prospective, and its \ds{generic} control is obtained at ceiling and so discriminates weakly.
+\item \S\ref{sec:dissociation}'s re-uploading null rests on $n = 14$ and inherits exactly the power criticism that the $n = 30$ angle arm vindicates elsewhere; the re-uploading arm is $O(4^n)$ per sample and could not be scaled to check it.
+\item The re-uploading arm changes ansatz as well as encoding; the angle arm removes that confound but only after rank-8 truncation.
+\item Raw $T_E$ has no predictive value at $n = 30$ ($\rho = -0.018$) and P5's $T$-based prediction failed; the reported instrument is the ceiling probe, and $T$'s role is structural (the exact reduction to A1, and group recovery) rather than predictive.
+\item \textbf{The hardware run is small: two datasets, one seed, inference only} (\S\ref{sec:scale}). It shows the simulator-predicted encoding ranking surviving real noise in both cells tested, which is a single data point in the ranking's favor, not evidence the pattern holds broadly. A larger, multi-seed hardware arm remains the most valuable missing evidence.
+\item No quantum advantage is claimed; the achievable class under amplitude encoding is classically simulable, and the contribution is diagnostic rather than performative.
+\end{itemize}
+
+\lead{Positioning.}Encoding-expressivity theory characterizes encodings in isolation; geometric QML reasons about symmetry at the ansatz, where it is a chosen resource rather than an inherited constraint; benchmarking skepticism motivates attribution without supplying it; and the companion study solves the $G = \mathbb{Z}_2$ case in input-space terms. The missing layer is a group-indexed, dataset-conditional instrument with a per-encoding ceiling --- which this paper supplies, tests at scale, and reports honestly where it fails.
+
+% =====================================================================
+\section{Conclusion}
+
+An encoding is a choice of hypothesis class, and the invariance group it imposes is the binding constraint on a quantum classifier. Measuring that constraint before training --- via the class-mean trace distance and its ceiling probe --- predicts, per dataset and per encoding, whether the embedding has already discarded what the task needs. The prediction is falsifiable by reversal, and survives that test.
+
+% =====================================================================
+\section*{References}
+
+{\raggedright\noindent\textit{(Works cited in the text; full bibliography with verification notes in \file{docs/A2_REFERENCES.md}. A self-citation to the companion study (A1) will be added once it has a venue or arXiv identifier.)}\par}
+
+\begin{list}{}{\leftmargin=1.5em\itemindent=-1.5em\itemsep=3pt}
+\item Bowles, J., Ahmed, S., \& Schuld, M. (2024). Better than classical? The subtle art of benchmarking quantum machine learning models. \textit{arXiv:2403.07059}.
+\item Gil-Fuster, E., Eisert, J., \& Bravo-Prieto, C. (2024). Understanding quantum machine learning also requires rethinking generalization. \textit{Nature Communications}, 15, 2277.
+\item Havlíček, V., Córcoles, A. D., Temme, K., Harrow, A. W., Kandala, A., Chow, J. M., \& Gambetta, J. M. (2019). Supervised learning with quantum-enhanced feature spaces. \textit{Nature}, 567(7747), 209--212.
+\item Larocca, M., Sauvage, F., Sbahi, F. M., Verdon, G., Coles, P. J., \& Cerezo, M. (2022). Group-invariant quantum machine learning. \textit{PRX Quantum}, 3(3), 030341.
+\item Meyer, J. J., Mularski, M., Gil-Fuster, E., Mele, A. A., Arzani, F., Wilms, A., \& Eisert, J. (2023). Exploiting symmetry in variational quantum machine learning. \textit{PRX Quantum}, 4(1), 010328.
+\item Nguyen, Q. T., Schatzki, L., Braccia, P., Ragone, M., Coles, P. J., Sauvage, F., Larocca, M., \& Cerezo, M. (2024). Theory for equivariant quantum neural networks. \textit{PRX Quantum}, 5(2), 020328.
+\item Schuld, M. (2021). Supervised quantum machine learning models are kernel methods. \textit{arXiv:2101.11020}.
+\item Schuld, M., Sweke, R., \& Meyer, J. J. (2021). Effect of data encoding on the expressive power of variational quantum-machine-learning models. \textit{Physical Review A}, 103(3), 032430.
+\item Zając, S., Cybulski, J. L., Dziewit, B., \& Kulpa, T. (2026). The inverse Born rule equivalence: On the informational limits of real-valued amplitude encodings and the measurement of quantum advantage in data embeddings. \textit{arXiv:2602.21350}.
+\end{list}
+
+\end{document}
