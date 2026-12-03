@@ -66,6 +66,13 @@ python -m pytest tests/ -q
 python scripts/verify_manuscript_claims.py
 ```
 
-The OpenML and Fashion-MNIST data are not in the archive (licenses and size); loaders
-download them on first use, or `scripts/build_offline_cache.py` builds the offline cache
-that the Kaggle runner uses.
+This was checked for release 2.0.0 by extracting the archive into an empty folder:
+191 tests passed and 50/50 claims matched with no access to the working checkout.
+
+**Data in the archive.** `data/offline_raw/` (30 OpenML datasets as NumPy arrays, ~34 MB)
+has been tracked since `852d649` so the Kaggle runner needs no network, and so it ships in
+the code archive. Fashion-MNIST is not included; torchvision downloads it on first use.
+Publishing the archive on Zenodo therefore *redistributes* those 30 datasets. Check that
+each one's OpenML license permits it before uploading (ROADMAP §1 step 2). If any doesn't,
+build the deposit without them; `scripts/build_offline_cache.py` regenerates the cache
+from OpenML.

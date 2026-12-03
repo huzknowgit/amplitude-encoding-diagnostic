@@ -27,7 +27,10 @@ Each step unblocks the next. Rough effort in brackets.
 2. **Choose a code license** (10 min). The repo has none, so the code deposit can't be
    reused by anyone. MIT or BSD-3-Clause is typical for research code; Apache-2.0 if patent
    language matters. The papers themselves are already CC-BY-4.0 on Zenodo. Add `LICENSE`
-   and a `license:` line in `CITATION.cff`.
+   and a `license:` line in `CITATION.cff`. In the same pass, **check the data licenses.**
+   The code archive includes `data/offline_raw/` (30 OpenML datasets as NumPy arrays), so a
+   Zenodo upload redistributes them. Confirm each one's OpenML license allows that, or drop
+   the folder from the deposit (`docs/RELEASE.md`).
 3. **Upload Zenodo v2.0.0** (20 min, permanent). Run `python scripts/package_release.py`, then
    follow `docs/RELEASE.md`: add a *new version* of the existing record with the code
    archive and the A1 v2 PDF. **This step fixes a live inaccuracy.** Both papers say the code
