@@ -244,13 +244,21 @@ The classical model is at ceiling throughout: the task is easy, and it is unaffe
 - T is 0.096, not 0, at exactly opposite averages, because within-class noise keeps the averaged states from coinciding. The score degrades smoothly rather than switching off.
 - At cos θ = −0.98 the QNN (0.694) beats the single-shot ceiling ½(1 + T) = 0.588. This is expected: a trained classifier averages over many measurements and is not bound by a one-measurement limit (Appendix A). T *ranks* difficulty; it is not a literal accuracy cap.
 
+![Figure 1](../outputs/a1_suite/analysis/sweep_headline.png)
+
+*Figure 1. Synthetic class-alignment experiment (Table 5). Left axis: mean held-out test accuracy over 10 seeds for the classical control (blue) and the amplitude QNN (red); shaded bands are ±1 standard deviation over seeds. Right axis: the class-mean trace distance T (green) and the single-shot bound ½(1 + T) (purple). The classical model is at ceiling throughout, while the QNN rises with T.*
+
 ### 4.2 Q2: Does the score predict failure on real data, including data it never saw?
 
 **Answer: the continuous cosine score does; the fixed yes/no cutoffs do not transfer.**
 
 **Calibration datasets.** On the five original datasets the decision rule's verdicts match what the companion study measured. On the two flagged datasets the QNN was significantly worse at every training size (heart −13.5 to −22.6 pp; breast cancer −20.9 to −39.0 pp; all Holm-corrected p ≤ 0.01, |d_z| ≥ 1.4). On the cleared datasets and on Fashion-MNIST, nothing significantly favoured the classical model, and on ionosphere the QNN had the higher ROC AUC (0.932 vs 0.886). The cosine ranks the five datasets' gaps in the predicted direction (Spearman ρ = −0.80), but with only five datasets the permutation test cannot reach significance (p = 0.13; the smallest possible p at n = 5 is 1/60 ≈ 0.017). We treat this as consistent with the mechanism, not as proof, which is why we added held-out data. T alone does not track the gap even directionally (ρ = −0.10), because Fashion-MNIST breaks the ranking; this is the reason the rule is two-sided.
 
-**All fifteen datasets.** Across the five calibration and ten held-out datasets, the cosine predicts the quantum-minus-classical gap at ρ = −0.64 (permutation p = 0.013) on raw accuracy, and at **ρ = −0.72 (p = 0.0034)** on balanced accuracy (`balanced_accuracy_correlation.json`). The most opposite-average datasets (climate-model crashes cos = −0.99, heart −0.98, breast cancer −0.96, diabetes −0.94) carry the largest QNN deficits; the aligned-average datasets (Fashion-MNIST +0.98, digits +0.90) show none. T alone is not predictive (ρ = −0.37, p = 0.17). The relationship is plotted in `outputs/a1_expanded/extended_validation_scatter.png`.
+**All fifteen datasets.** Across the five calibration and ten held-out datasets, the cosine predicts the quantum-minus-classical gap at ρ = −0.64 (permutation p = 0.013) on raw accuracy, and at **ρ = −0.72 (p = 0.0034)** on balanced accuracy (`balanced_accuracy_correlation.json`). The most opposite-average datasets (climate-model crashes cos = −0.99, heart −0.98, breast cancer −0.96, diabetes −0.94) carry the largest QNN deficits; the aligned-average datasets (Fashion-MNIST +0.98, digits +0.90) show none. T alone is not predictive (ρ = −0.37, p = 0.17). Figure 2 plots the relationship.
+
+![Figure 2](../outputs/a1_expanded/extended_validation_scatter.png)
+
+*Figure 2. The class-mean cosine against the classical-minus-QNN balanced-accuracy gap at full data, for the five calibration datasets (circles) and the ten held-out datasets (squares). Dataset-level Spearman ρ = −0.72, dataset-permutation p = 0.003 (n = 15). Reproduced by `scripts/plot_extended_validation.py`.*
 
 **The fixed cutoffs on held-out data.** Applying the unchanged cutoffs (NO-GO if T < 0.3 and probe > 0.85) to the ten held-out datasets gives one NO-GO (banknote), which is correct (+27 pp gap). But the rule stays silent on seven datasets that do show a deficit, for two different reasons:
 
@@ -276,7 +284,11 @@ The continuous cosine ranks all seven high. The practical recommendation is ther
 
 ### 4.3 Q3: Do the fixes recover exactly the flagged datasets, and only those?
 
-**Answer: yes, for all three fixes, with one important exception for positive_orthant.** Recovery is the paired difference (fixed QNN − baseline QNN) per (dataset, fraction, seed). Table 7 summarizes all three fixes; the full per-fix tables follow.
+**Answer: yes, for all three fixes, with one important exception for positive_orthant.** Recovery is the paired difference (fixed QNN − baseline QNN) per (dataset, fraction, seed). Table 7 summarizes all three fixes, Figure 3 shows them side by side, and the full per-fix tables follow.
+
+![Figure 3](../outputs/a1_suite/analysis/remedy_recovery.png)
+
+*Figure 3. Recovery (fixed QNN − baseline QNN, percentage points) for each fix and dataset, averaged over the five training fractions; these are the "Mean recovery" columns of Tables 8–10. Whiskers are the per-fraction bootstrap 95% intervals averaged over fractions. Hatched bars mark the datasets the score flags (breast cancer, heart). All three fixes recover both flagged datasets; positive_orthant harms ionosphere.*
 
 **Table 7. Summary of recovery at full data (fraction 1.0), percentage points.**
 
@@ -349,7 +361,7 @@ Bold = Holm-corrected p < 0.05.
 - **Cutoff sensitivity.** On the five calibration datasets, any T cutoff in (0.28, 0.45) combined with any probe cutoff in (0.80, 0.86) gives the same five verdicts. Appendix A.6 derives the recommended zone.
 - **Re-uploading checks.** Its output is confirmed non-symmetric (max |f(x) − f(−x)| > 0.01 at initialization), its circuit matches an independent NumPy reference to < 10⁻⁴, and its gradients match finite differences.
 
-Figures: `outputs/a1_suite/analysis/` (`sweep_headline.png`, `diagnostic_scatter.png`, `remedy_recovery.png`, `accuracy_vs_ceiling.png`).
+Two supplementary plots, T against the gap and QNN accuracy against the single-shot bound, are in `outputs/a1_suite/analysis/` (`diagnostic_scatter.png`, `accuracy_vs_ceiling.png`). Both plot one point per (dataset, fraction), so their annotated statistics are condition-level, not the dataset-level tests reported above.
 
 ---
 

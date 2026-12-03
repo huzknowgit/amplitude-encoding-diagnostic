@@ -122,7 +122,7 @@ def test_counts_readout_matches_exact_amplitude(n_qubits, n_layers):
     with torch.no_grad():
         reference = model(torch.as_tensor(x, dtype=torch.float32)).numpy()
 
-    for row, expected in zip(x, reference):
+    for row, expected in zip(x, reference, strict=True):
         circuit = amplitude_circuit(row, theta, n_qubits)
         probabilities = _project_probabilities(circuit, n_qubits)
 
@@ -145,7 +145,7 @@ def test_counts_readout_matches_exact_angle(n_features, n_layers):
     with torch.no_grad():
         reference = model(torch.as_tensor(x, dtype=torch.float32)).numpy()
 
-    for row, expected in zip(x, reference):
+    for row, expected in zip(x, reference, strict=True):
         circuit = angle_circuit(row, theta, n_features)
         probabilities = _project_probabilities(circuit, n_features)
         from_counts = expectations_from_counts(

@@ -1,6 +1,7 @@
 """Re-derive every headline number in the manuscript from the committed artifacts."""
 
 import json
+
 import pandas as pd
 from scipy.stats import spearmanr, wilcoxon
 
@@ -8,7 +9,8 @@ arm = pd.read_csv("outputs/a2_angle/angle_vs_amplitude_svd8.csv")
 diag = pd.read_csv("outputs/a2_phase3/group_indexed_diagnostic_svd8.csv")
 shot = pd.read_csv("outputs/a2_phase4/shot_noise_svd8.csv")
 multi = pd.read_csv("outputs/a2_phase4/multiclass_arm.csv")
-cdt = json.load(open("outputs/a2_phase4/correlation_difference_test.json"))
+with open("outputs/a2_phase4/correlation_difference_test.json", encoding="utf-8") as _fh:
+    cdt = json.load(_fh)
 hw = pd.read_csv("outputs/a2_hardware/hardware_arm.csv")
 
 m = arm.merge(diag, on="dataset")

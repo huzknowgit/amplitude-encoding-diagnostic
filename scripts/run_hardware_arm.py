@@ -77,6 +77,11 @@ for _path in (str(_SRC), str(_REPO_ROOT / "scripts")):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
+# Reuse the shot-noise arm's preprocessing verbatim rather than restating it.
+# The hardware numbers are only comparable to sections 5.2/5.5 if the SVD, the
+# padding and the split are bit-identical, and a copied helper would drift.
+from run_shot_noise_arm import _features, _prepare  # noqa: E402
+
 from qnn_vs_classical.hardware_export import (  # noqa: E402
     amplitude_circuit,
     angle_circuit,
@@ -97,11 +102,6 @@ from qnn_vs_classical.models import (  # noqa: E402
 )
 from qnn_vs_classical.models_angle import AngleQNN, angle_parameter_count  # noqa: E402
 from qnn_vs_classical.train import train_binary_classifier  # noqa: E402
-
-# Reuse the shot-noise arm's preprocessing verbatim rather than restating it.
-# The hardware numbers are only comparable to sections 5.2/5.5 if the SVD, the
-# padding and the split are bit-identical, and a copied helper would drift.
-from run_shot_noise_arm import _features, _prepare  # noqa: E402
 
 OUT_DIR = _REPO_ROOT / "outputs" / "a2_hardware"
 LEDGER = OUT_DIR / "usage_ledger.json"
@@ -278,8 +278,8 @@ def _resolve_backend(backend_name: str | None, min_qubits: int):
 def _run_on_backend(circuits, shots: int, backend_name: str | None, min_qubits: int):
     """Transpile and execute on a real device. Returns (counts, stats)."""
 
-    from qiskit_ibm_runtime import SamplerV2
     from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
+    from qiskit_ibm_runtime import SamplerV2
 
     backend = _resolve_backend(backend_name, min_qubits)
 
@@ -441,7 +441,7 @@ def main() -> int:
     if RESULTS.exists():
         existing = pd.read_csv(RESULTS)
         rows = existing.to_dict("records")
-        done = set(zip(existing["dataset"], existing["encoding"]))
+        done = set(zip(existing["dataset"], existing["encoding"], strict=True))
         print(f"resuming: {len(done)} cell(s) already recorded", flush=True)
 
     # Plan first, so the circuit budget is known before anything is submitted.

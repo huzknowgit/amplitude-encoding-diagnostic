@@ -34,7 +34,6 @@ Verified against an independent dense-NumPy reference in
 from __future__ import annotations
 
 import torch
-from torch import nn
 
 from .models import AmplitudeQNN
 

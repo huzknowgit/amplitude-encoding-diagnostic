@@ -265,7 +265,6 @@ def main() -> None:
 
     # --- Binary rule: calibrate on the original five, evaluate on the held-out ten.
     original = frame[frame["set"] == "original"]
-    held_out = frame[frame["set"] == "held_out"]
 
     # A1's frozen absolute rule, for reference.
     frame["flag_absolute"] = (frame["trace_distance"] < A1_T_CUTOFF) & (

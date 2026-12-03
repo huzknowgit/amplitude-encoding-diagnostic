@@ -140,7 +140,7 @@ def main() -> int:
     if path.exists():
         existing = pd.read_csv(path)
         rows = existing.to_dict("records")
-        done = set(zip(existing["dataset"], existing["encoding"]))
+        done = set(zip(existing["dataset"], existing["encoding"], strict=True))
         print(f"resuming: {len(done)} (dataset, encoding) cell(s) done", flush=True)
 
     names = [n for n in ALL_DATASETS if n not in EXCLUDED]

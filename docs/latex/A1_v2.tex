@@ -16,7 +16,11 @@
 \usepackage{enumitem}
 \usepackage{microtype}
 \usepackage{xcolor}
+\usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
+% figures/ is the flat folder used in the submission bundle (scripts/package_release.py);
+% the two outputs/ paths let the source build in place from docs/latex/.
+\graphicspath{{figures/}{../../outputs/a1_expanded/}{../../outputs/a1_suite/analysis/}}
 \hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=[rgb]{0.1,0.1,0.55},
   pdftitle={A Pre-Training Diagnostic for Amplitude-Encoding Failure in Quantum Classifiers, with Validated Symmetry-Breaking Remedies},
   pdfauthor={Muhammad Huzaifa Farooq},pdfsubject={Quantum Machine Learning},
@@ -345,13 +349,25 @@ The classical model is at ceiling throughout: the task is easy, and it is unaffe
 \item At $\cos\theta = -0.98$ the QNN (0.694) beats the single-shot ceiling $\tfrac12(1 + T) = 0.588$. This is expected: a trained classifier averages over many measurements and is not bound by a one-measurement limit (Appendix A). $T$ \emph{ranks} difficulty; it is not a literal accuracy cap.
 \end{itemize}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{sweep_headline.png}
+\caption{Synthetic class-alignment experiment (Table~\ref{tab:sweep}). Left axis: mean held-out test accuracy over 10 seeds for the classical control (blue) and the amplitude QNN (red); shaded bands are $\pm 1$ standard deviation over seeds. Right axis: the class-mean trace distance $T$ (green) and the single-shot bound $\tfrac12(1+T)$ (purple). The classical model is at ceiling throughout, while the QNN rises with $T$.}\label{fig:sweep}
+\end{figure}
+
 \subsection{Q2: Does the score predict failure on real data, including data it never saw?}\label{sec:q2}
 
 \textbf{Answer: the continuous cosine score does; the fixed yes/no cutoffs do not transfer.}
 
 \lead{Calibration datasets.}On the five original datasets the decision rule's verdicts match what the companion study measured. On the two flagged datasets the QNN was significantly worse at every training size (heart $-13.5$ to $-22.6$\pp; breast cancer $-20.9$ to $-39.0$\pp; all Holm-corrected $p \le 0.01$, $|\dz| \ge 1.4$). On the cleared datasets and on Fashion-MNIST, nothing significantly favoured the classical model, and on ionosphere the QNN had the higher ROC AUC (0.932 vs 0.886). The cosine ranks the five datasets' gaps in the predicted direction (Spearman $\rho = -0.80$), but with only five datasets the permutation test cannot reach significance ($p = 0.13$; the smallest possible $p$ at $n = 5$ is $1/60 \approx 0.017$). We treat this as consistent with the mechanism, not as proof, which is why we added held-out data. $T$ alone does not track the gap even directionally ($\rho = -0.10$), because Fashion-MNIST breaks the ranking; this is the reason the rule is two-sided.
 
-\lead{All fifteen datasets.}Across the five calibration and ten held-out datasets, the cosine predicts the quantum-minus-classical gap at $\rho = -0.64$ (permutation $p = 0.013$) on raw accuracy, and at $\boldsymbol{\rho = -0.72}$ \textbf{($\boldsymbol{p = 0.0034}$)} on balanced accuracy (\file{balanced_accuracy_correlation.json}). The most opposite-average datasets (climate-model crashes $\cos = -0.99$, heart $-0.98$, breast cancer $-0.96$, diabetes $-0.94$) carry the largest QNN deficits; the aligned-average datasets (Fashion-MNIST $+0.98$, digits $+0.90$) show none. $T$ alone is not predictive ($\rho = -0.37$, $p = 0.17$). The relationship is plotted in \file{outputs/a1_expanded/extended_validation_scatter.png}.
+\lead{All fifteen datasets.}Across the five calibration and ten held-out datasets, the cosine predicts the quantum-minus-classical gap at $\rho = -0.64$ (permutation $p = 0.013$) on raw accuracy, and at $\boldsymbol{\rho = -0.72}$ \textbf{($\boldsymbol{p = 0.0034}$)} on balanced accuracy (\file{balanced_accuracy_correlation.json}). The most opposite-average datasets (climate-model crashes $\cos = -0.99$, heart $-0.98$, breast cancer $-0.96$, diabetes $-0.94$) carry the largest QNN deficits; the aligned-average datasets (Fashion-MNIST $+0.98$, digits $+0.90$) show none. $T$ alone is not predictive ($\rho = -0.37$, $p = 0.17$). Figure~\ref{fig:scatter} plots the relationship.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{extended_validation_scatter.png}
+\caption{The class-mean cosine against the classical-minus-QNN balanced-accuracy gap at full data, for the five calibration datasets (circles) and the ten held-out datasets (squares). Dataset-level Spearman $\rho = -0.72$, dataset-permutation $p = 0.003$ ($n = 15$). Reproduced by \file{scripts/plot_extended_validation.py}.}\label{fig:scatter}
+\end{figure}
 
 \lead{The fixed cutoffs on held-out data.}Applying the unchanged cutoffs (NO-GO if $T < 0.3$ and probe $> 0.85$) to the ten held-out datasets gives one NO-GO (banknote), which is correct ($+27$\pp\ gap). But the rule stays silent on seven datasets that do show a deficit, for two different reasons:
 \begin{itemize}
@@ -383,7 +399,13 @@ parkinsons & $-0.60$ & 0.34 & 0.83 & $+0.7$ & GO & low \\
 
 \subsection{Q3: Do the fixes recover exactly the flagged datasets, and only those?}\label{sec:q3}
 
-\textbf{Answer: yes, for all three fixes, with one important exception for positive\_orthant.} Recovery is the paired difference (fixed QNN $-$ baseline QNN) per (dataset, fraction, seed). Table~\ref{tab:summary} summarizes all three fixes; the full per-fix tables follow.
+\textbf{Answer: yes, for all three fixes, with one important exception for positive\_orthant.} Recovery is the paired difference (fixed QNN $-$ baseline QNN) per (dataset, fraction, seed). Table~\ref{tab:summary} summarizes all three fixes, Figure~\ref{fig:recovery} shows them side by side, and the full per-fix tables follow.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{remedy_recovery.png}
+\caption{Recovery (fixed QNN $-$ baseline QNN, percentage points) for each fix and dataset, averaged over the five training fractions; these are the ``Mean recovery'' columns of Tables~\ref{tab:biaspad}--\ref{tab:reup}. Whiskers are the per-fraction bootstrap 95\% intervals averaged over fractions. Hatched bars mark the datasets the score flags (breast cancer, heart). All three fixes recover both flagged datasets; positive\_orthant harms ionosphere.}\label{fig:recovery}
+\end{figure}
 
 \begin{table}[h]
 \centering
@@ -493,7 +515,7 @@ positive\_orthant does \emph{not} recover breast cancer & $+19.5$\pp & \textbf{r
 \item \textbf{Re-uploading checks.} Its output is confirmed non-symmetric ($\max|f(x) - f(-x)| > 0.01$ at initialization), its circuit matches an independent NumPy reference to $< 10^{-4}$, and its gradients match finite differences.
 \end{itemize}
 
-\noindent Figures: \file{outputs/a1_suite/analysis/} (\file{sweep_headline.png}, \file{diagnostic_scatter.png}, \file{remedy_recovery.png}, \file{accuracy_vs_ceiling.png}).
+\noindent Two supplementary plots, $T$ against the gap and QNN accuracy against the single-shot bound, are in \file{outputs/a1_suite/analysis/} (\file{diagnostic_scatter.png}, \file{accuracy_vs_ceiling.png}). Both plot one point per (dataset, fraction), so their annotated statistics are condition-level, not the dataset-level tests reported above.
 
 % =====================================================================
 \section{Discussion: why this matters}

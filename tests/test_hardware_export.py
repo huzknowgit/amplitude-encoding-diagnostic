@@ -37,7 +37,7 @@ def test_amplitude_circuit_matches_simulator(n_qubits, n_layers):
         reference = model(torch.as_tensor(x, dtype=torch.float32)).numpy()
 
     theta = model.theta.detach().numpy()
-    for row, expected in zip(x, reference):
+    for row, expected in zip(x, reference, strict=True):
         circuit = amplitude_circuit(row, theta, n_qubits)
         logit = model_logit(model, z_expectations(circuit, n_qubits))
         assert logit == pytest.approx(float(expected), abs=2e-5)
@@ -54,7 +54,7 @@ def test_angle_circuit_matches_simulator(n_features, n_layers):
         reference = model(torch.as_tensor(x, dtype=torch.float32)).numpy()
 
     theta = model.theta.detach().numpy()
-    for row, expected in zip(x, reference):
+    for row, expected in zip(x, reference, strict=True):
         circuit = angle_circuit(row, theta, n_features)
         logit = model_logit(model, z_expectations(circuit, n_features))
         assert logit == pytest.approx(float(expected), abs=2e-5)

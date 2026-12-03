@@ -168,7 +168,7 @@ def main() -> int:
     if path.exists():
         existing = pd.read_csv(path)
         rows = existing.to_dict("records")
-        done = set(zip(existing["task"], existing["encoding"]))
+        done = set(zip(existing["task"], existing["encoding"], strict=True))
         print(f"resuming: {len(done)} cell(s) already done", flush=True)
 
     started = time.monotonic()

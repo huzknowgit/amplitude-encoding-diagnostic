@@ -23,6 +23,8 @@ to report the probe rather than ``T``.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import torch
 from torch import nn
 
@@ -32,6 +34,11 @@ from .models_angle import AngleQNN
 
 class MulticlassHeadMixin:
     """Replaces the scalar readout with a ``(n_qubits, n_classes)`` linear map."""
+
+    # Provided by the QNN base class this mixin is combined with.
+    n_qubits: int
+    z_diagonals: torch.Tensor
+    _apply_measurement_model: Callable[[torch.Tensor], torch.Tensor]
 
     def __init__(self, *args, n_classes: int, **kwargs) -> None:
         super().__init__(*args, **kwargs)

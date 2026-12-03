@@ -51,8 +51,8 @@ widely acknowledged in the abstract. What is missing is anything a practitioner 
 *before training* to decide whether a specific embedding has collapsed a specific
 dataset.
 
-The companion study (A1) supplies exactly such a decision procedure, but for one
-encoding only: real amplitude encoding obeys `rho(x) = rho(-x)`, so z-scored data with
+The companion study (A1) [Farooq, 2026] supplies exactly such a decision procedure, but
+for one encoding only: real amplitude encoding obeys `rho(x) = rho(-x)`, so z-scored data with
 antipodal class means collapse onto near-identical states and become unlearnable, and a
 class-mean trace distance `T` (with a cheap cosine surrogate) flags it. Its quantities
 are written in input-space terms and do not transfer to other encodings.
@@ -507,8 +507,29 @@ is falsifiable by reversal, and survives that test.
 
 ---
 
+## Statements and Declarations
+
+**Data availability.** All datasets are public. The 30 binary benchmarks are on OpenML or ship with scikit-learn; their OpenML ids are recorded in `src/qnn_vs_classical/datasets/openml_tabular.py`. The multiclass tasks use scikit-learn's digits and torchvision's Fashion-MNIST. The raw measurement counts from the IBM Quantum hardware run (Section 5.5) are included in the code archive. No new data were collected.
+
+**Code availability.** The simulator, the experiment arms, the diagnostic and analysis code, and scripts that re-derive every number, table and figure in this paper are archived on Zenodo under the concept DOI [10.5281/zenodo.22323357](https://doi.org/10.5281/zenodo.22323357) (release 2.0.0 onward), shared with the companion study.
+
+**Funding.** The author received no specific funding for this work.
+
+**Competing interests.** The author declares no competing interests.
+
+**Ethics approval.** Not applicable. Only public benchmark datasets are used; no human
+participants, human data or animals.
+
+**Author contributions.** M.H.F. designed and conducted the study and wrote the manuscript.
+
+**Acknowledgements.** We acknowledge the use of IBM Quantum services for this work. The views expressed are those of the author, and do not reflect the official policy or position of IBM or the IBM Quantum team.
+
+**Use of AI tools.** Drafting, editing, and coding assistance was provided by Claude Code (Anthropic). All experiments, statistics, and claims were verified against committed artifacts by the author, who takes full responsibility. AI tools are not listed as authors.
+
+---
+
 ## References
 
 See `A2_REFERENCES.md` (four geometric-QML keys verified 2026-08-12; remaining entries
-inherited from `A1_REFERENCES.md`). A self-citation to A1 is pending its venue assignment
-(Phase 0 banking).
+inherited from `A1_REFERENCES.md`), plus the companion study A1, cited as its Zenodo
+preprint (DOI 10.5281/zenodo.22323357).

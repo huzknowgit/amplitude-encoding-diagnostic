@@ -32,7 +32,7 @@ try:  # Qiskit is optional: the rest of the project must import without it.
     QISKIT_AVAILABLE = True
 except ImportError:  # pragma: no cover - exercised only where qiskit is absent
     QISKIT_AVAILABLE = False
-    QuantumCircuit = object  # type: ignore[assignment,misc]
+    QuantumCircuit = object  # type: ignore[assignment,misc,unused-ignore]
 
 
 def _require_qiskit() -> None:
@@ -48,7 +48,7 @@ def statevector_to_project_order(amplitudes: np.ndarray, n_qubits: int) -> np.nd
     return np.asarray(amplitudes).reshape([2] * n_qubits).transpose().reshape(-1)
 
 
-def _append_ansatz(circuit: "QuantumCircuit", theta: np.ndarray, n_qubits: int) -> None:
+def _append_ansatz(circuit: QuantumCircuit, theta: np.ndarray, n_qubits: int) -> None:
     """Append the shared RY/RZ + CNOT-ring ansatz.
 
     ``theta`` has shape ``(n_layers, n_qubits, 2)``, matching the model
@@ -76,7 +76,7 @@ def _append_ansatz(circuit: "QuantumCircuit", theta: np.ndarray, n_qubits: int) 
 
 def amplitude_circuit(
     amplitudes: np.ndarray, theta: np.ndarray, n_qubits: int
-) -> "QuantumCircuit":
+) -> QuantumCircuit:
     """Circuit for one amplitude-encoded sample: state preparation then ansatz."""
 
     _require_qiskit()
@@ -91,7 +91,7 @@ def amplitude_circuit(
     return circuit
 
 
-def angle_circuit(features: np.ndarray, theta: np.ndarray, n_qubits: int) -> "QuantumCircuit":
+def angle_circuit(features: np.ndarray, theta: np.ndarray, n_qubits: int) -> QuantumCircuit:
     """Circuit for one angle-encoded sample: ``RY(x_q)`` per qubit then ansatz."""
 
     _require_qiskit()
@@ -102,7 +102,7 @@ def angle_circuit(features: np.ndarray, theta: np.ndarray, n_qubits: int) -> "Qu
     return circuit
 
 
-def z_expectations(circuit: "QuantumCircuit", n_qubits: int) -> np.ndarray:
+def z_expectations(circuit: QuantumCircuit, n_qubits: int) -> np.ndarray:
     """Exact per-qubit ``<Z>`` in *project* qubit order, via statevector simulation."""
 
     _require_qiskit()

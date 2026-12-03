@@ -42,7 +42,6 @@ if str(_SRC) not in sys.path:
 
 from qnn_vs_classical.datasets import ALL_DATASETS, load_dataset  # noqa: E402
 from qnn_vs_classical.group_diagnostics import (  # noqa: E402
-    encoded_trace_distance,
     invariance_collision,
     invariance_report,
     invariant_probe_accuracy,

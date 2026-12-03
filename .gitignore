@@ -26,3 +26,10 @@ outputs/*
 .ua/
 .understand-anything/
 dist/
+
+# LaTeX build debris (sources and the built PDFs in docs/ are tracked)
+docs/latex/*.aux
+docs/latex/*.log
+docs/latex/*.out
+docs/latex/*.pdf
+docs/latex/*.synctex.gz

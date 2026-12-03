@@ -62,7 +62,9 @@ OPENML_SPECS: dict[str, OpenMLSpec] = {
     ),  # 18f -> 5q
     "spambase": OpenMLSpec("spambase", 44, "Spambase"),  # 57f -> 6q
     "credit_g": OpenMLSpec("credit_g", 31, "German Credit (Statlog)"),  # 61f (1-hot) -> 6q
-    "musk": OpenMLSpec("musk", 1116, "Musk (Version 1)", drop_columns=("molecule_name",)),  # 166f -> 8q
+    "musk": OpenMLSpec(
+        "musk", 1116, "Musk (Version 1)", drop_columns=("molecule_name",)
+    ),  # 166f -> 8q
     "parkinsons": OpenMLSpec("parkinsons", 1488, "Parkinsons"),  # 22f -> 5q
 }
 
@@ -173,7 +175,10 @@ def load_openml_dataset(
         raw_X = _encode_features(data.data, spec.drop_columns)
         labels = np.asarray(data.target)
         save_raw(spec.key, raw_X, labels, data_dir)
-        raw_X, labels = load_raw(spec.key, data_dir)  # parity with the hit path
+        reloaded = load_raw(spec.key, data_dir)  # parity with the hit path
+        if reloaded is None:
+            raise RuntimeError(f"offline cache for {spec.key!r} did not round-trip")
+        raw_X, labels = reloaded
 
     if spec.max_per_class is not None:
         raw_X, labels = _subsample_per_class(

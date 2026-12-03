@@ -29,7 +29,10 @@ def load_dataset(
         raw_X = np.asarray(data.data, dtype=np.float32)
         labels = np.asarray(data.target)
         save_raw("heart", raw_X, labels, data_dir)
-        raw_X, labels = load_raw("heart", data_dir)  # parity with the hit path
+        reloaded = load_raw("heart", data_dir)  # parity with the hit path
+        if reloaded is None:
+            raise RuntimeError("offline cache for 'heart' did not round-trip")
+        raw_X, labels = reloaded
 
     return make_dataset_bundle(
         raw_X=raw_X,

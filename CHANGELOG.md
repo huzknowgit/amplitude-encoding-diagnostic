@@ -1,7 +1,50 @@
 # Changelog
 
-All notable repairs and improvements from the pre-publication audit
+All notable changes. The 0.2.0 entry covers the pre-publication audit
 (2026-07-02). Issue numbers reference `docs/AUDIT.md`.
+
+## [2.0.0] — 2026-12-02
+
+Release packaging for both papers. No experiment was re-run and no reported number changed.
+
+### Papers
+- **A1 v2 now has figures.** Both earlier A1 PDFs had none and only pointed at PNG paths.
+  Three are embedded with captions checked against the tables: the synthetic sweep, the
+  n = 15 cosine-vs-gap scatter (the headline), and remedy recovery. `diagnostic_scatter.png`
+  is deliberately left out: its annotation is the pooled n = 25 statistic the paper rejects
+  as pseudo-replicated.
+- **A2 cites A1.** The self-citation that waited on "a venue or arXiv identifier" now cites
+  the A1 Zenodo preprint (DOI 10.5281/zenodo.22323357), which has existed since 2026-09-05.
+- **A2 gained a Statements and Declarations section** (data and code availability, funding,
+  competing interests, ethics, author contributions, IBM Quantum acknowledgement, AI-tool
+  disclosure). npj requires these; A2 had none.
+- Both PDFs rebuilt; both LaTeX sources now compile unmodified from a flat bundle
+  (`figures/` first on the `\graphicspath`).
+
+### Packaging
+- `scripts/package_release.py`: builds both submission bundles, compiles each from a clean
+  temporary copy and rejects undefined references or missing figures, writes the
+  `git archive` code deposit and a SHA-256 manifest. Refuses a dirty tree.
+- `CITATION.cff`, `requirements-lock.txt` (exact verified versions), `docs/RELEASE.md`,
+  `docs/ROADMAP.md`. `pyproject.toml` 0.2.0 → 2.0.0 with `qiskit`, `hardware` and `dev`
+  extras; `qiskit` added to `requirements.txt` (the cross-framework tests need it).
+
+### Fixed
+- `scripts/make_figures.py` wrote a creation timestamp into every PDF, so regenerating
+  unchanged figures dirtied git. PDFs are now byte-reproducible.
+- `heart`, `ionosphere` and OpenML loaders unpacked a possibly-`None` cache reload; they now
+  raise a clear error if the offline cache fails to round-trip.
+- Lint and typing are clean again (`ruff`: 66 → 0; `mypy`: 7 → 0). Equal-length `zip`s are
+  now `strict=True`, so a length mismatch fails loudly instead of silently dropping a figure
+  panel or a resume key. Research scripts get scoped ignores for long report lines.
+- Kaggle runner notebook: mojibake (`â€”`) in a markdown cell.
+
+### Docs
+- README rewritten for both papers. HANDOFF, A2 status board and the A1 cover letter
+  corrected: "Phase 0 banking" had been listed as the blocker since August although the
+  preprint and the v2 declarations already existed.
+- `DISSERTATION_A1.md` marked as the superseded v1 record; `FUTURE_WORK.md` marked
+  historical.
 
 ## [0.2.0] — 2026-07-02
 

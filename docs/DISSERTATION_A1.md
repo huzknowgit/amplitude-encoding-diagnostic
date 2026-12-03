@@ -1,5 +1,7 @@
 # A Pre-Training Diagnostic for Amplitude-Encoding Failure in Quantum Classifiers, with Validated Symmetry-Breaking Remedies
 
+> **Superseded (v1, July 2026).** The current manuscript is [`DISSERTATION_A1_v2.md`](DISSERTATION_A1_v2.md) (Nov 2026; built PDF `Farooq_2026_Amplitude-Encoding-Diagnostic_v2.pdf`). This file is kept as the record of v1, which became the 2026-09-05 Zenodo preprint; its `[TO ADD]` fields were resolved in v2. All numbers are unchanged between versions.
+
 *Author: Muhammad Huzaifa Farooq*
 *Affiliation: [TO ADD: institution, city, country]*
 *Corresponding author: [TO ADD: email] · ORCID: [TO ADD]*

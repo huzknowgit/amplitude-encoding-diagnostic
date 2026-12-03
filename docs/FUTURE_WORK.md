@@ -1,5 +1,7 @@
 # Suggested Future Research Directions
 
+> **Historical (2026-07-02).** Written after the companion study. Most of this list has since been done: #1 became A1's bias_pad remedy, #2 became A2's angle and re-uploading arms, #7 the IBM Quantum hardware run, #8 A2's multiclass arm. The live plan is [`ROADMAP.md`](ROADMAP.md).
+
 Ranked by expected scientific value given the findings of the 2026-07-02 final
 suite (see docs/DISSERTATION.md Sections 10-12 for full context).
 

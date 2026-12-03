@@ -1,10 +1,11 @@
 # A2 — status board
 
-Updated 2026-08-17 (hardware run landed). One line per phase; the detail lives in the linked docs.
+Updated 2026-12-02 (release 2.0.0: Phase 0 confirmed done, A1 self-citation and declarations added).
+One line per phase; the detail lives in the linked docs. Forward plan: `docs/ROADMAP.md`.
 
 | phase | state | evidence |
 |---|---|---|
-| 0 — bank A1 | **blocked on user** | needs affiliation / ORCID / email / funding, public repo + Zenodo DOI |
+| 0 — bank A1 | **done** | Zenodo preprint 2026-09-05, DOI 10.5281/zenodo.22323357; A1 v2 carries affiliation, e-mail, all declarations (ORCID optional, empty) |
 | 1A — theory | done (demoted) | lit check found Zając Thm 4.1 stronger; see plan §10 |
 | 1B — null-calibrated `T` | done, **negative** | `outputs/a1_expanded/null_calibrated_*` |
 | 1B' — ΔT instrument | done, **negative** | `outputs/a1_expanded/symmetry_cost_*` |
@@ -14,7 +15,7 @@ Updated 2026-08-17 (hardware run landed). One line per phase; the detail lives i
 | 3B — per-encoding ceiling | **done** | ceiling holds; `probe_advantage` repairs 2b's Test A failure |
 | 3C — prospective pre-registered test | **done, 4/5 pass** | registered `9096da8`; `docs/A2_PHASE3C_RESULTS.md` |
 | 3D — related work | done | `docs/A2_RELATED_WORK.md` |
-| refs — A2 references | **done, coverage pass clean** | `scripts/verify_references.py`: 10 entries, 0 dangling, 0 orphan |
+| refs — A2 references | **done, coverage pass clean** | `scripts/verify_references.py`: 11 entries (incl. A1 self-citation), 0 dangling, 0 orphan |
 | manuscript — draft | **complete**, all sections written against measured results | `docs/A2_MANUSCRIPT.md` |
 | manuscript — figures | **done, 5 figures + Table 1** | `scripts/make_figures.py` → `docs/figures/`, `docs/tables/` |
 | 4 — 33 datasets | **DONE, 30/30** | arm complete; probe complete; see the n=30 outcome below |
@@ -81,8 +82,8 @@ stayed in simulation). Full numbers and the honest reading of them are in `A2_MA
   `tests/test_run_hardware_arm.py` against a fake job object, including the exact "reports 0.0
   and must warn, not vanish" case that this bug produced live.
 
-**A1 banking (Phase 0)** is the one item still blocked on the user. Author metadata and the
-Zenodo DOI cannot be invented.
+**A1 banking (Phase 0)** is done: see the Phase 0 row above. (This line said "blocked on the
+user" until 2026-12-02, three months after the Zenodo preprint existed; see HANDOFF.md.)
 
 ## Running the arms on Kaggle (preferred — survives the laptop being off)
 
@@ -155,25 +156,18 @@ Nothing here is blocked on compute; the arms are finished.
    diagnostic from Zając encoding-intrinsic scores; cite Thm 4.1`). This board and the project
    memory both carried it as outstanding for weeks after it had landed; verified 2026-08-17 by
    reading `DISSERTATION_A1.md` §2 (the "Encoding-intrinsic diagnostics versus dataset-conditional
-   risk" paragraph) rather than trusting the note. A2's self-citation still waits on A1's venue.
+   risk" paragraph) rather than trusting the note. A2's self-citation was added 2026-12-02,
+   citing A1's Zenodo preprint.
 3. ~~Hardware run~~ — **done 2026-08-17**, 4/4 cells; see the section above, and Figure 5. A
    larger, multi-seed hardware arm would strengthen §5.5 further and ~420s of the 600s budget
    remains unused, but what is there now is honest and complete as written — not a placeholder.
-4. **Phase 0 banking — the only remaining blocker, and it is entirely yours.** Nothing in
-   either paper can proceed to submission without it, and none of it can be invented:
-
-   | item | where it goes |
-   |---|---|
-   | Institution, city, country | `DISSERTATION_A1.md` line 4 |
-   | Corresponding e-mail, ORCID | `DISSERTATION_A1.md` line 5 |
-   | Funding statement (or "no specific funding") | A1 *Statements and Declarations* |
-   | Competing interests — confirm the "none" wording | A1 *Statements and Declarations* |
-   | Author contributions (single-author line is drafted) | A1 *Statements and Declarations* |
-   | AI-tool disclosure, per the venue's policy | A1 *Statements and Declarations* |
-   | Public GitHub URL + Zenodo DOI | A1 *Code availability*; then A2's self-citation |
-
-   Once A1 has a venue and an arXiv/DOI identifier, A2 §References needs the self-citation
-   filled in — that is the last dependency between the two papers.
+4. ~~Phase 0 banking~~ — **done.** A1 was posted to Zenodo on 2026-09-05 (concept DOI
+   `10.5281/zenodo.22323357`), and `DISSERTATION_A1_v2.md` (2026-11-04) carries the
+   affiliation, e-mail, funding, competing-interests, contributions and AI-disclosure
+   statements. A2's self-citation and its own Statements and Declarations were added in
+   release 2.0.0. What remains is author-only and listed in `docs/ROADMAP.md` §1: choose a
+   license, upload the code archive as Zenodo v2.0.0 (the v1.0.0 record holds only the
+   paper source, though both papers say the code is archived there), and pick venues.
 
 ## Standing honesty commitments
 

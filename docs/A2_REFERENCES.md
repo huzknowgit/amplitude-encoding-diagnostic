@@ -18,12 +18,13 @@ failure, so it can gate a commit:
 python scripts/verify_references.py
 ```
 
-Result: **10 entries, 9 distinct citations, 0 dangling, 0 orphan.** Every
-author-year citation in `A2_MANUSCRIPT.md` and `A2_RELATED_WORK.md` resolves to
-an entry here, and every entry is cited somewhere. The manuscript cites eight
-works — Schuld 2021, Havlíček 2019, Larocca 2022, Meyer 2023, Nguyen 2024,
-Zając 2026, Bowles 2024, Gil-Fuster 2024; the related-work note adds Wang 2025
-and Schuld, Sweke & Meyer 2021.
+Result (re-run 2026-12-02, after adding the A1 self-citation): **11 entries,
+10 distinct citations, 0 dangling, 0 orphan.** Every author-year citation in
+`A2_MANUSCRIPT.md` and `A2_RELATED_WORK.md` resolves to an entry here, and every
+entry is cited somewhere. The manuscript cites nine works — Farooq 2026 (A1),
+Schuld 2021, Havlíček 2019, Larocca 2022, Meyer 2023, Nguyen 2024, Zając 2026,
+Bowles 2024, Gil-Fuster 2024; the related-work note adds Wang 2025 and Schuld,
+Sweke & Meyer 2021.
 
 **One checked collision, deliberately not "fixed".** Two 2021 entries lead with
 Schuld. Under author-year style the differing author lists already disambiguate
@@ -79,6 +80,19 @@ A*, 103(3), 032430. https://doi.org/10.1103/PhysRevA.103.032430
 
 ---
 
+## Companion study (self-citation)
+
+A1 has no journal venue yet; its citable form is the Zenodo preprint. Replace
+this entry with the journal reference once A1 is accepted, keeping the DOI as
+the preprint pointer.
+
+Farooq, M. H. (2026). A pre-training diagnostic for amplitude-encoding failure in
+quantum classifiers, with validated symmetry-breaking remedies [Preprint, v1.0.0].
+Zenodo. https://doi.org/10.5281/zenodo.22323357
+`[verified: zenodo.org API, record 22323358 under concept DOI 10.5281/zenodo.22323357 — title, author, preprint type and 2026-09-05 publication date confirmed 2026-12-02]`
+
+---
+
 ## Inherited from A1 (cited by A2's related work)
 
 Reproduced verbatim from `A1_REFERENCES.md`; see that file for the content
@@ -118,8 +132,6 @@ the measurement of quantum advantage in data embeddings. arXiv:2602.21350.
 Placeholders for sections still being drafted; verify before first use, do not
 treat as confirmed:
 
-- A **self-citation to A1** (this group's companion paper) — fill in once A1's
-  venue/arXiv ID is assigned (blocked on Phase 0 banking).
 - Pérez-Salinas et al. (2020), *Data re-uploading for a universal quantum
   classifier*, already verified in `A1_REFERENCES` — will be needed if the A2
   manuscript discusses the re-uploading arm in its own methods rather than by

@@ -1,92 +1,48 @@
-# Amplitude-Encoding Diagnostic for Quantum Classifiers
+# Quantum Data-Encoding Diagnostics
 
-A pre-training **diagnostic** that predicts when amplitude-encoded variational
-quantum classifiers will fail — before you spend any training compute — together
-with **validated symmetry-breaking remedies**. Simulator-only (exact PyTorch
-statevector, verified against an independent dense-NumPy reference to ~1e-7).
+Pre-training **diagnostics** that predict when a quantum classifier's data encoding
+has already thrown away what the task needs, before any training compute is spent.
+Exact PyTorch statevector simulation, verified against an independent dense-NumPy
+reference to ~1e-7 and against Qiskit, plus a small real-hardware run on IBM Quantum.
 
-This repository hosts two linked studies:
+This repository holds two linked papers and the code that reproduces every number in
+both:
 
-1. **The A1 diagnostic paper** (flagship) — *A Pre-Training Diagnostic for
-   Amplitude-Encoding Failure in Quantum Classifiers, with Validated
-   Symmetry-Breaking Remedies.* See [`docs/DISSERTATION_A1.md`](docs/DISSERTATION_A1.md).
-2. **The companion study** it builds on — a data-efficiency comparison of a small
-   QNN against a parameter-matched classical network. See
-   [`docs/DISSERTATION.md`](docs/DISSERTATION.md).
+| | Paper | Manuscript | PDF | Status |
+|---|---|---|---|---|
+| **A1** | *A Pre-Training Diagnostic for Amplitude-Encoding Failure in Quantum Classifiers, with Validated Symmetry-Breaking Remedies* | [`docs/DISSERTATION_A1_v2.md`](docs/DISSERTATION_A1_v2.md) | [v2 PDF](docs/Farooq_2026_Amplitude-Encoding-Diagnostic_v2.pdf) | v1 preprint on Zenodo ([10.5281/zenodo.22323357](https://doi.org/10.5281/zenodo.22323357)); v2 revision ready to submit |
+| **A2** | *The encoding is the hypothesis class: a group-indexed diagnostic that predicts which datasets fail under which quantum data embedding* | [`docs/A2_MANUSCRIPT.md`](docs/A2_MANUSCRIPT.md) | [PDF](docs/Farooq_2026_Encoding-Hypothesis-Class_A2.pdf) | complete draft, targeting npj Quantum Information |
 
-## The diagnostic in one paragraph
+A third, earlier study (a QNN-vs-classical data-efficiency comparison) is the
+companion that A1 grew out of: [`docs/DISSERTATION.md`](docs/DISSERTATION.md).
 
-Real amplitude encoding maps `x` to a state whose density satisfies
-`rho(x) = rho(-x)`, so any preprocessing that drives the two class means
-antipodally — most commonly z-scoring of mean-shift-separated data — collapses the
-encoded classes onto near-identical states and imposes a loss barrier. The
-mechanism is established theory; this work supplies the missing practitioner
-**workflow**: a one-pass, pre-training **risk score** (principally the class-mean
-cosine, with the class-mean trace distance `T` and a cheap classical linear probe
-forming a conservative go/no-go flag), plus three remedies (append-bias-feature,
-positive-orthant scaling, data re-uploading) A/B-tested under a fully paired,
-Holm-corrected protocol.
+**Start here:** [`HANDOFF.md`](HANDOFF.md) gives the current state and the
+two-minute verification. [`docs/ROADMAP.md`](docs/ROADMAP.md) is the plan from here.
 
-**Headline result (honest).** Across 15 public binary datasets, the class-mean
-cosine predicts the classical-minus-QNN balanced-accuracy gap at dataset-level
-Spearman `rho = -0.72` (dataset-permutation `p = 0.003`), with **10 datasets held
-out** from the rule's calibration — an out-of-sample validation. Trace distance
-`T` alone is non-predictive (`rho = -0.37`). The *continuous cosine risk score*
-transfers out-of-sample; the *absolute binary thresholds* do not (they are
-encoding-dimension-dependent), so the transferable instrument is the continuous
-score, not a universal cutoff.
+## The two results in one paragraph each
 
-## Key documents
+**A1.** Real amplitude encoding satisfies `rho(x) = rho(-x)`, so preprocessing that
+drives the two class means toward opposite directions (routine z-scoring often does)
+collapses the classes onto near-identical quantum states. A1 turns that known
+mechanism into a one-pass, pre-training **risk score**: the class-mean cosine. Across
+15 public datasets, 10 of them held out from calibration, the cosine predicts the
+classical-minus-QNN balanced-accuracy gap at Spearman `rho = -0.72` (dataset-permutation
+`p = 0.003`). Three remedies (bias padding, positive-orthant scaling, data re-uploading)
+recover exactly the flagged datasets under a paired, Holm-corrected protocol. A fixed
+binary cutoff does **not** transfer out of sample; the continuous score does.
 
-**A1 diagnostic paper**
-- [docs/DISSERTATION_A1.md](docs/DISSERTATION_A1.md) — the manuscript
-- [docs/A1_APPENDIX_THEORY.md](docs/A1_APPENDIX_THEORY.md) — loss-floor / Helstrom-ceiling theory
-- [docs/A1_RELATED_WORK.md](docs/A1_RELATED_WORK.md) · [docs/A1_REFERENCES.md](docs/A1_REFERENCES.md) — web-verified related work and bibliography
-- [docs/A1_COVER_LETTER.md](docs/A1_COVER_LETTER.md) — submission cover letter + suggested reviewers
-- [A1_paper_plan.md](A1_paper_plan.md) — outline and design rationale
+**A2.** An encoding is a choice of hypothesis class: whatever group leaves the encoded
+state invariant caps the achievable accuracy, and no ansatz can recover it. For
+amplitude encoding the group-indexed diagnostic reduces *exactly* to A1's. On 30
+datasets, a training-free ceiling-difference instrument predicts the
+encoding-attributable gap (`rho = +0.786`, `p < 1e-4`); a pre-registered synthetic
+test passes 4 of 5 predictions, including a reversal where amplitude encoding wins.
+Negative results are reported as such: a pre-registered null failed
+(`rho = -0.363`, `p = 0.049`), and swapping encodings helps on only 15 of 30 datasets.
+A four-cell IBM Quantum run (`ibm_marrakesh`) shows the simulator's encoding ranking
+surviving real noise, n = 2, one seed.
 
-**Companion study**
-- [docs/DISSERTATION.md](docs/DISSERTATION.md) — full dissertation
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/AUDIT.md](docs/AUDIT.md) · [docs/FAIRNESS.md](docs/FAIRNESS.md) · [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) · [CHANGELOG.md](CHANGELOG.md)
-
-## Datasets
-
-All processed through one pipeline: train-only standardization (or a remedy
-preprocessing), zero-padding to the next power of two, then amplitude
-normalization. Categorical features are one-hot encoded; identifier columns dropped.
-
-**Original five** (calibration + companion study)
-
-| Dataset | Source | Features → encoded | Qubits |
-|---|---|---|---|
-| Digits 3 vs 8 | sklearn | 64 → 64 | 6 |
-| Fashion-MNIST Pullover vs Coat | torchvision (capped 1,600/class, 8x8) | 64 → 64 | 6 |
-| Heart Disease (Statlog) | OpenML 53 | 13 → 16 | 4 |
-| Breast Cancer Wisconsin | sklearn | 30 → 32 | 5 |
-| Ionosphere | OpenML 59 | 34 → 64 | 6 |
-
-**Extended ten** (held out from threshold calibration; used for the n=15 validation)
-
-| Dataset | OpenML id | Qubits | | Dataset | OpenML id | Qubits |
-|---|---|---|---|---|---|---|
-| Sonar | 40 | 6 | | Spambase | 44 | 6 |
-| Pima diabetes | 37 | 3 | | German credit | 31 | 6 |
-| Banknote | 1462 | 2 | | Musk (v1) | 1116 | 8 |
-| QSAR biodegradation | 1494 | 6 | | Parkinsons | 1488 | 5 |
-| Blood transfusion | 1464 | 2 | | Climate-model crashes | 40994 | 5 |
-
-## Models and remedies
-
-- **Amplitude QNN**: n amplitude-encoded qubits, 5 RY/RZ variational layers, ring
-  CNOT entanglement, trainable linear readout over per-qubit Z expectations.
-- **Re-uploading QNN** (`--model-variant reuploading`): Pérez-Salinas-style circuit
-  that injects features through rotation angles, escaping the `rho(x) = rho(-x)`
-  symmetry rather than patching it.
-- **Classical NN**: parameter-matched `input → h → 1` tanh network, held identical
-  across all remedy arms as the fairness anchor.
-- **Preprocessing remedies** (`--preprocessing-variant`): `bias_pad` (append a
-  constant feature), `positive_orthant` (min-max into a strictly positive orthant
-  instead of z-scoring).
+No quantum advantage is claimed anywhere; the contribution is diagnostic.
 
 ## Setup
 
@@ -94,7 +50,41 @@ normalization. Categorical features are one-hot encoded; identifier columns drop
 pip install -r requirements.txt
 ```
 
-## Running
+`requirements.txt` is the loose list. `requirements-lock.txt` pins the exact versions
+that produced the v2.0.0 release. Real-device submission additionally needs
+`pip install qiskit-ibm-runtime` (or `pip install -e .[hardware]`).
+
+## Verify everything (~2 minutes)
+
+```bash
+python -m pytest tests/ -q                      # 191 passed
+python scripts/verify_manuscript_claims.py      # 50 A2 claims, 0 mismatches
+python scripts/verify_references.py             # 11 entries, 10 citations, 0 dangling/orphan
+python scripts/make_figures.py                  # A2 figures 1-5 + Table 1, byte-reproducible
+python -m ruff check src tests scripts kaggle run_experiment.py run_analysis.py
+python -m mypy src run_experiment.py run_analysis.py
+```
+
+## Build the papers and the release
+
+Both papers are LaTeX in `docs/latex/` (MiKTeX or TeX Live, `pdflatex` twice):
+
+```bash
+cd docs/latex && pdflatex A1_v2.tex && pdflatex A1_v2.tex
+```
+
+One command builds submission-ready bundles for both papers (LaTeX source plus
+figures, compiled and checked), the code archive for Zenodo, and a SHA-256 manifest:
+
+```bash
+python scripts/package_release.py
+```
+
+Output goes to `dist/release-<version>/`, which git ignores. See
+[`docs/RELEASE.md`](docs/RELEASE.md) for what each file is for and where it gets
+uploaded.
+
+## Running experiments
 
 Smoke test (2 seeds, 5 epochs):
 
@@ -102,71 +92,62 @@ Smoke test (2 seeds, 5 epochs):
 python run_experiment.py --quick
 ```
 
-Baseline amplitude QNN vs classical, one dataset (any of the 15):
+Amplitude QNN vs a parameter-matched classical network, one dataset:
 
 ```bash
 python run_experiment.py --dataset heart --seeds 10 --epochs 80 --fractions 1.0 0.5 0.25 0.10 0.05
 ```
 
-Apply a remedy (paired against the baseline):
+A1 remedies (paired against the baseline):
 
 ```bash
 python run_experiment.py --dataset heart --model-variant reuploading
 python run_experiment.py --dataset heart --preprocessing-variant bias_pad
 ```
 
-Pre-training diagnostic table (T, cosine, linear/even-quadratic probes):
+A1 diagnostics and the n = 15 validation:
 
 ```bash
 python scripts/regenerate_mechanism_analysis.py --datasets all
-```
-
-**Extended n=15 validation** — diagnostics + baselines for the ten new datasets,
-combined with the original five, then the dataset-level permutation correlation:
-
-```bash
 python scripts/run_expanded_suite.py --seeds 10 --epochs 80 --fractions 1.0
-python scripts/balanced_accuracy_validation.py   # balanced-accuracy headline
-python scripts/plot_extended_validation.py       # cosine-vs-gap scatter
+python scripts/balanced_accuracy_validation.py
+python scripts/plot_extended_validation.py
 ```
 
-To run the extended suite on free cloud compute (e.g. Kaggle), see
-[`notebooks/kaggle_expanded_suite.ipynb`](notebooks/kaggle_expanded_suite.ipynb).
+A2 arms: `scripts/run_angle_encoding_arm.py`, `scripts/group_indexed_diagnostic.py`,
+`scripts/run_phase3c_prospective.py`, `scripts/run_shot_noise_arm.py`,
+`scripts/run_multiclass_arm.py`. The long ones run headless on Kaggle; see
+[`kaggle/README.md`](kaggle/README.md). The hardware arm
+(`scripts/run_hardware_arm.py`) is a dry run unless `--submit` is passed.
 
-Remedy A/B statistics and figures for the A1 suite are produced by the
-`qnn_vs_classical.analysis_diagnostics` CLI (paired t / Wilcoxon, Holm correction,
-bootstrap CIs, Cohen's d_z, dataset-level permutation test). Companion-study
-analysis: `python run_analysis.py outputs/<run_dir>`.
+## Repository layout
 
-Each run directory under `outputs/` contains `config.json`, `data_diagnostics.json`,
-`results.csv`, `histories.csv`, `predictions.csv`, `summary.csv`, a headline plot,
-`report.md`, and `run.log`.
-
-## Tests
-
-```bash
-python -m pytest
+```
+src/qnn_vs_classical/   simulator, models (amplitude, angle, re-uploading, noisy,
+                        multiclass), diagnostics, remedies, datasets, statistics,
+                        Qiskit export and hardware counts-to-logit reconstruction
+scripts/                experiment arms, analyses, figure generation, verifiers,
+                        release packaging
+tests/                  191 tests, incl. simulator vs dense-NumPy and vs Qiskit
+docs/                   manuscripts, PDFs, LaTeX, figures, references, status boards
+outputs/                committed result artifacts the papers cite (others ignored)
+kaggle/                 headless Kaggle runner for the long A2 arms
 ```
 
-123 tests, including verification of the quantum simulator against an independent
-NumPy dense-unitary reference, autograd-vs-finite-difference gradient checks, the
-non-even re-uploading logit, the dataset-level permutation statistics, and
-end-to-end artifact consistency.
+## Citation
 
-Static analysis:
+See [`CITATION.cff`](CITATION.cff). A1 (v1 preprint):
 
-```bash
-python -m ruff check src tests
-python -m mypy src run_experiment.py run_analysis.py
-```
+> Farooq, M. H. (2026). *A Pre-Training Diagnostic for Amplitude-Encoding Failure in
+> Quantum Classifiers, with Validated Symmetry-Breaking Remedies.* Preprint, Zenodo.
+> https://doi.org/10.5281/zenodo.22323357
 
 ## Interpreting outcomes honestly
 
-The pipeline is designed to accept any outcome, and this project reports several
-that cut against a naive "quantum wins" narrative: the small QNN never
-significantly beats a matched classical network in the companion study; the
-diagnostic's binary thresholds do **not** transfer out-of-sample even though the
-continuous risk score does; and one remedy-ranking forecast was refuted (surfacing
-a post-hoc, not-yet-validated hypothesis, flagged as such). Significance claims
-come only from the paired tests with Holm correction, never from raw mean
-differences.
+The pipeline is built to accept any outcome, and both papers report several that cut
+against a tidy story: the small QNN never significantly beats a matched classical
+network; A1's binary thresholds do not transfer even though its continuous score
+does; one of A1's remedy forecasts was refuted; one of A2's pre-registered
+predictions failed and another weakened at scale. Significance claims come only from
+paired tests with Holm correction or dataset-level permutation tests, never from raw
+mean differences or pseudo-replicated pooling.

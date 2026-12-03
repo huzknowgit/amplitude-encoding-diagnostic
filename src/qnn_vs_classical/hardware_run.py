@@ -150,7 +150,7 @@ def stratified_subsample(
             break  # every class is already at the floor
 
     picked: list[np.ndarray] = []
-    for cls, take in zip(classes, quota):
+    for cls, take in zip(classes, quota, strict=True):
         members = np.flatnonzero(y == cls)
         picked.append(rng.choice(members, size=int(take), replace=False))
     return np.sort(np.concatenate(picked))

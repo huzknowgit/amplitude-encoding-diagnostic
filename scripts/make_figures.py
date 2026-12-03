@@ -60,8 +60,10 @@ def _style() -> None:
 
 def _save(fig: plt.Figure, stem: str) -> None:
     FIGDIR.mkdir(parents=True, exist_ok=True)
-    for ext in ("pdf", "png"):
-        fig.savefig(FIGDIR / f"{stem}.{ext}")
+    # No CreationDate: identical inputs must give byte-identical PDFs, so a
+    # regeneration with unchanged data leaves git status clean.
+    fig.savefig(FIGDIR / f"{stem}.pdf", metadata={"CreationDate": None})
+    fig.savefig(FIGDIR / f"{stem}.png")
     plt.close(fig)
     print(f"wrote docs/figures/{stem}.{{pdf,png}}")
 
@@ -183,7 +185,7 @@ def figure_3_shot_noise(shots: pd.DataFrame) -> None:
     pad = 0.05 * (hi - lo)
     lims = (lo - pad, hi + pad)
 
-    for ax, (col, title) in zip(axes, conditions):
+    for ax, (col, title) in zip(axes, conditions, strict=True):
         ax.plot(lims, lims, color=MUTED, linewidth=0.7, linestyle=(0, (4, 3)), zorder=1)
         for encoding, colour in (("amplitude", AMPLITUDE), ("angle", ANGLE)):
             sub = shots[shots["encoding"] == encoding]
@@ -219,7 +221,7 @@ def figure_4_prereg(runs: pd.DataFrame) -> None:
     ]
     fig, axes = plt.subplots(1, 3, figsize=(6.6, 3.3), sharey=True)
 
-    for ax, (family, title, predicted) in zip(axes, families):
+    for ax, (family, title, predicted) in zip(axes, families, strict=True):
         sub = runs[runs["family"] == family]
         # One line per seed: the design is paired, so the pairing is drawn.
         for _, r in sub.iterrows():
@@ -278,7 +280,7 @@ def figure_5_hardware(hw: pd.DataFrame) -> None:
                              gridspec_kw={"width_ratios": [1, 1, 1.2], "wspace": 0.35})
     axes[1].sharey(axes[0])
 
-    for ax, dataset in zip(axes[:2], ("breast_cancer", "churn")):
+    for ax, dataset in zip(axes[:2], ("breast_cancer", "churn"), strict=True):
         sub = hw[hw["dataset"] == dataset].set_index("encoding")
         for row, encoding in enumerate(("amplitude", "angle")):
             colour = AMPLITUDE if encoding == "amplitude" else ANGLE

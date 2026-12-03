@@ -4,9 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qnn-vs-classical"
-version = "0.2.0"
-description = "Data-efficiency comparison between a small QNN and a matched classical neural network."
+version = "2.0.0"
+description = "Pre-training diagnostics for quantum data-encoding failure: the amplitude-encoding diagnostic (A1) and the group-indexed encoding diagnostic (A2), with the simulator and pipelines that reproduce both papers."
+readme = "README.md"
 requires-python = ">=3.10"
+authors = [{ name = "Muhammad Huzaifa Farooq" }]
 dependencies = [
   "numpy",
   "pandas",
@@ -16,6 +18,13 @@ dependencies = [
   "torch",
   "torchvision",
 ]
+
+[project.optional-dependencies]
+# Qiskit circuit export and the cross-framework tests (tests skip without it).
+qiskit = ["qiskit>=2.2"]
+# Real-device submission (scripts/run_hardware_arm.py --submit).
+hardware = ["qiskit>=2.2", "qiskit-ibm-runtime>=0.49"]
+dev = ["pytest", "ruff", "mypy", "pypdf"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -28,6 +37,8 @@ testpaths = ["tests"]
 line-length = 100
 target-version = "py310"
 src = ["src", "tests"]
+# Kaggle notebooks are uploaded as-is; reformatting them only churns cell ids.
+extend-exclude = ["*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "C90"]
@@ -38,6 +49,11 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # The markdown report template contains long prose lines by design.
 "src/qnn_vs_classical/reporting.py" = ["E501"]
+# Research entry points: long report/claim-table lines and long linear main()
+# functions are deliberate. B023 is a false positive here: each arm builds a
+# model factory lambda and calls it within the same loop iteration.
+"scripts/*.py" = ["E501", "C901", "B023"]
+"kaggle/*.py" = ["C901"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 12

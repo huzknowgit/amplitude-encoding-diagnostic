@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software or its results, please cite the A1 preprint below.
+  A2 has no public identifier yet; cite it by title until it does.
+title: "Quantum data-encoding diagnostics: code and data for the A1 and A2 papers"
+type: software
+version: "2.0.0"
+authors:
+  - family-names: Farooq
+    given-names: Muhammad Huzaifa
+    affiliation: Independent Researcher
+doi: 10.5281/zenodo.22323357
+keywords:
+  - quantum machine learning
+  - amplitude encoding
+  - data encoding
+  - variational quantum classifier
+  - encoding diagnostics
+preferred-citation:
+  type: article
+  title: >-
+    A Pre-Training Diagnostic for Amplitude-Encoding Failure in Quantum
+    Classifiers, with Validated Symmetry-Breaking Remedies
+  authors:
+    - family-names: Farooq
+      given-names: Muhammad Huzaifa
+      affiliation: Independent Researcher
+  year: 2026
+  publisher:
+    name: Zenodo
+  doi: 10.5281/zenodo.22323357
+  notes: Preprint, v1.0.0 (2026-09-05)

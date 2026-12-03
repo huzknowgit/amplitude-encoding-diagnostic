@@ -38,7 +38,6 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr, wilcoxon
 
@@ -129,7 +128,7 @@ def main() -> int:
     print(f"  Wilcoxon probe_cv angle > amp    : p={w.pvalue:.4f}")
     print(f"  [sensitivity, split-scored] vs amp gap rho={srho_amp:+.3f} p={sp_amp:.4f}"
           f" | vs recovery rho={srho_rec:+.3f} p={sp_rec:.4f}")
-    print(f"\nn=12 reference (train-only) was +0.816 / -0.203 / +0.641")
+    print("\nn=12 reference (train-only) was +0.816 / -0.203 / +0.641")
     print(f"VERDICT at n={n}: dissociation {verdict}")
     if verdict != "REPLICATES":
         print("  -> Per docs/A2_STATUS.md this IS the finding; report it, do not "
