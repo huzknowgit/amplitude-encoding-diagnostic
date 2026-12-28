@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -65,7 +66,13 @@ def main() -> int:
     expanded_root = _REPO_ROOT / "outputs" / "a1_expanded"
     original_root = _REPO_ROOT / "outputs" / "final_suite"
     diag = pd.read_csv(expanded_root / "diagnostic_table_all15.csv")[
-        ["dataset", "cos_class_means", "trace_distance"]
+        [
+            "dataset",
+            "cos_class_means",
+            "trace_distance",
+            "linear_logreg_cv_accuracy",
+            "even_quadratic_logreg_cv_accuracy",
+        ]
     ]
 
     records = []
@@ -79,23 +86,54 @@ def main() -> int:
             }
         )
     outcome = pd.DataFrame(records).merge(diag, on="dataset")
+    outcome["linear_minus_even_quadratic_probe"] = (
+        outcome["linear_logreg_cv_accuracy"]
+        - outcome["even_quadratic_logreg_cv_accuracy"]
+    )
     outcome = outcome.sort_values("gap", ascending=False)
     outcome.to_csv(expanded_root / "balanced_accuracy_by_dataset.csv", index=False)
 
-    correlations = {
+    diagnostic_cols = (
+        "cos_class_means",
+        "trace_distance",
+        "even_quadratic_logreg_cv_accuracy",
+        "linear_minus_even_quadratic_probe",
+    )
+    correlations: dict[str, Any] = {
         col: correlate_diagnostic_outcome_by_dataset(outcome, diagnostic_col=col)
-        for col in ("cos_class_means", "trace_distance")
+        for col in diagnostic_cols
     }
+    held_out = outcome[outcome["set"] == "held_out"]
+    held_out_correlations = {
+        col: correlate_diagnostic_outcome_by_dataset(held_out, diagnostic_col=col)
+        for col in diagnostic_cols
+    }
+    correlations["held_out_10"] = held_out_correlations
+    # The two image datasets are the only ones not standardized; check that the
+    # pooled association is not driven by them.
+    excluding_images = outcome[~outcome["dataset"].isin(["digits", "fashion_mnist"])]
+    excluding_images_correlations = {
+        col: correlate_diagnostic_outcome_by_dataset(
+            excluding_images, diagnostic_col=col
+        )
+        for col in diagnostic_cols
+    }
+    correlations["excluding_images_13"] = excluding_images_correlations
     (expanded_root / "balanced_accuracy_correlation.json").write_text(
         json.dumps(correlations, indent=2), encoding="utf-8"
     )
 
     print(outcome[["dataset", "set", "cos_class_means", "trace_distance", "gap"]].to_string(index=False))
-    cos = correlations["cos_class_means"]
-    print(
-        f"\nBalanced-accuracy cosine vs gap: Spearman rho={cos['spearman_rho']:.3f} "
-        f"perm p={cos['spearman_perm_p']:.4f} (n={cos['n_datasets']})"
-    )
+    for label, block in (
+        ("all 15", correlations),
+        ("held-out 10", held_out_correlations),
+        ("excluding images 13", excluding_images_correlations),
+    ):
+        cos = block["cos_class_means"]
+        print(
+            f"\nBalanced-accuracy cosine vs gap ({label}): Spearman rho={cos['spearman_rho']:.3f} "
+            f"perm p={cos['spearman_perm_p']:.4f} (n={cos['n_datasets']})"
+        )
     return 0
 
 

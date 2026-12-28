@@ -7,9 +7,9 @@ Replaces the July list in `FUTURE_WORK.md`, most of which is now done._
 
 | | State | Next gate |
 |---|---|---|
-| **A1** (amplitude-encoding diagnostic) | v1 public as a Zenodo preprint (2026-09-05). v2 restructured, figures embedded, declarations complete. | Code deposit, then journal submission |
+| **A1** (amplitude-encoding diagnostic) | v1 public as a Zenodo preprint (2026-09-05). v2 restructured, figures embedded, declarations complete, GitHub public with full history. | Journal submission |
 | **A2** (encoding as hypothesis class) | Complete draft at n = 30 plus a 4-cell hardware run; declarations and A1 citation added. | A1 public in its final form, then npj submission |
-| **Code** | 191 tests, lint/type clean, every A2 number machine-verified, release script builds both papers. | License, then Zenodo v2.0.0 |
+| **Code** | 192 tests, lint/type clean, every A2 number machine-verified, release script builds both papers. | License; optional Zenodo v2.0.0 refresh |
 
 Nothing is compute-blocked. The critical path runs through a few decisions only the author
 can make (§1). Everything after that is optional strengthening (§2–§3) or the next
@@ -31,11 +31,12 @@ Each step unblocks the next. Rough effort in brackets.
    The code archive includes `data/offline_raw/` (30 OpenML datasets as NumPy arrays), so a
    Zenodo upload redistributes them. Confirm each one's OpenML license allows that, or drop
    the folder from the deposit (`docs/RELEASE.md`).
-3. **Upload Zenodo v2.0.0** (20 min, permanent). Run `python scripts/package_release.py`, then
-   follow `docs/RELEASE.md`: add a *new version* of the existing record with the code
-   archive and the A1 v2 PDF. **This step fixes a live inaccuracy.** Both papers say the code
-   is archived under DOI 10.5281/zenodo.22323357, but the v1.0.0 record holds only
-   `A1_arXiv_bundle.zip` (the paper source).
+3. **Optional: refresh Zenodo to v2.0.0** (20 min, permanent). The v1.0.0 archive under
+   DOI 10.5281/zenodo.22323357 already contains code, tables and figures, and the public
+   GitHub repository now carries the latest artifacts and full Git history. If a frozen
+   final code deposit is wanted, run `python scripts/package_release.py`, then follow
+   `docs/RELEASE.md`: add a *new version* of the existing record with the code archive
+   and the A1 v2 PDF.
 4. **Optional: ORCID** (5 min, free). It's the one empty author field. Add it to both title
    blocks and the Zenodo creator, then rebuild.
 5. **Submit A1 v2.** Venue is still open. The July decision was **MLST preferred, QMI
@@ -49,9 +50,9 @@ Each step unblocks the next. Rough effort in brackets.
 7. **Submit A2 to npj Quantum Information** once A1 has its final public form, since A2
    builds on it. Post to arXiv at the same time. Then update A2's `[Farooq, 2026]` entry to the
    arXiv or journal reference. Fallbacks, decided in July: *Quantum*, then MLST.
-8. **Make the GitHub repo public** when the first paper is accepted. The papers promise "a
-   public GitHub repository will be linked on publication":
-   `gh repo edit huzknowgit/amplitude-encoding-diagnostic --visibility public`.
+8. **GitHub repo public** — done 2026-12-28:
+   `https://github.com/huzknowgit/amplitude-encoding-diagnostic`. The A1 v2 code-availability
+   statement and forecast provenance now point to it.
 
 ## 2. Strengthen A2 during review (optional, ~2–6 weeks)
 

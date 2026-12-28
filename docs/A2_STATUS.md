@@ -166,8 +166,9 @@ Nothing here is blocked on compute; the arms are finished.
    affiliation, e-mail, funding, competing-interests, contributions and AI-disclosure
    statements. A2's self-citation and its own Statements and Declarations were added in
    release 2.0.0. What remains is author-only and listed in `docs/ROADMAP.md` §1: choose a
-   license, upload the code archive as Zenodo v2.0.0 (the v1.0.0 record holds only the
-   paper source, though both papers say the code is archived there), and pick venues.
+   license, optionally upload a Zenodo v2.0.0 archive for a final code refresh (v1.0.0
+   already contains code, tables and figures; the GitHub repository is now public with its
+   history), and pick venues.
 
 ## Standing honesty commitments
 

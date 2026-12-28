@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from qnn_vs_classical.analysis_diagnostics import (
+    bootstrap_fraction_mean_recovery,
     correlate_diagnostic_outcome,
     correlate_diagnostic_outcome_by_dataset,
     dataset_level_outcome,
@@ -195,10 +196,14 @@ def test_dataset_level_correlation_uses_dataset_count_not_fraction_rows() -> Non
     assert result["n_datasets"] == 3
     # Perfectly monotone (more antipodal -> larger gap): rho = -1.
     assert result["spearman_rho"] == pytest.approx(-1.0)
-    assert result["permutation_method"].startswith("exact")
+    method = result["permutation_method"]
+    assert isinstance(method, str)
+    assert method.startswith("exact")
     # With only 3 datasets the smallest possible two-sided perm p is 2/6 = 0.333,
     # so even a perfect rank relation is not significant - the honest small-n floor.
-    assert result["spearman_perm_p"] == pytest.approx(1.0 / 3.0, abs=1e-9)
+    p_value = result["spearman_perm_p"]
+    assert isinstance(p_value, float)
+    assert p_value == pytest.approx(1.0 / 3.0, abs=1e-9)
 
 
 def test_dataset_permutation_significant_at_larger_n() -> None:
@@ -211,8 +216,12 @@ def test_dataset_permutation_significant_at_larger_n() -> None:
     )
     assert result["n_datasets"] == 8
     assert result["spearman_rho"] == pytest.approx(-1.0)
-    assert result["permutation_method"].startswith("exact")
-    assert result["spearman_perm_p"] < 0.05
+    method = result["permutation_method"]
+    assert isinstance(method, str)
+    assert method.startswith("exact")
+    p_value = result["spearman_perm_p"]
+    assert isinstance(p_value, float)
+    assert p_value < 0.05
 
 
 def test_diagnostic_outcome_table_joins_and_computes_gap() -> None:
@@ -309,6 +318,33 @@ def _sweep_frame() -> pd.DataFrame:
                 }
             )
     return pd.DataFrame(rows)
+
+
+def test_bootstrap_fraction_mean_recovery_bootstraps_the_averaged_mean() -> None:
+    baseline = _arm_results({"ds": 0.0}, seeds=10, rng_seed=9)
+    remedy = _arm_results({"ds": 0.05}, seeds=10, rng_seed=11)
+    # Add a second fraction with a different recovery level.
+    baseline_2 = baseline.assign(fraction=0.5)
+    remedy_2 = remedy.assign(fraction=0.5, test_accuracy=remedy["test_accuracy"] + 0.05)
+    summary = bootstrap_fraction_mean_recovery(
+        pd.concat([baseline, baseline_2], ignore_index=True),
+        pd.concat([remedy, remedy_2], ignore_index=True),
+        "r",
+    )
+    row = summary.iloc[0]
+    assert row["mean_recovery"] == pytest.approx(0.075, abs=0.02)
+    assert row["bootstrap_ci95_low"] < row["mean_recovery"] < row["bootstrap_ci95_high"]
+    # A direct bootstrap of the averaged mean is narrower than averaging the
+    # endpoints of independent per-fraction intervals would typically be.
+    per_fraction = remedy_ab_statistics(
+        pd.concat([baseline, baseline_2], ignore_index=True),
+        pd.concat([remedy, remedy_2], ignore_index=True),
+        "r",
+    )
+    averaged_endpoint_width = (
+        per_fraction["bootstrap_ci95_high"] - per_fraction["bootstrap_ci95_low"]
+    ).mean()
+    assert (row["bootstrap_ci95_high"] - row["bootstrap_ci95_low"]) < averaged_endpoint_width
 
 
 def test_figures_write_nonempty_png(tmp_path) -> None:

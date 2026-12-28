@@ -1,7 +1,7 @@
 # A1 — Related Work
 
 This section situates our contribution — *a pre-training diagnostic for
-amplitude-encoding failure, with A/B-validated symmetry-breaking remedies* —
+amplitude-encoding failure, with A/B-evaluated symmetry-breaking remedies* —
 against the encoding-expressivity, symmetry-failure, benchmarking-skepticism, and
 trainability literatures. Throughout we are careful to separate the *mechanism*
 (known, and in part concurrent theory) from our *contribution* (a practitioner
@@ -83,7 +83,7 @@ problem was never learnable"; (iii) three **symmetry-breaking remedies**
 (constant-bias pad, positive-orthant scaling, data re-uploading) that are
 *A/B-tested*, not merely proposed; and (iv) evidence that **post-remedy `T` ranks
 the remedies**. In short, prior/concurrent work states the theorem; we turn it
-into a diagnostic and a validated workflow. The re-uploading remedy in particular
+into a diagnostic and an evaluated workflow. The re-uploading remedy in particular
 is a direct empirical instantiation of the escape route both theory papers
 identify [Pérez-Salinas et al., 2020; Zając et al., 2026].
 

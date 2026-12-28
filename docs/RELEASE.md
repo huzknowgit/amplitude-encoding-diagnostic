@@ -67,7 +67,7 @@ python scripts/verify_manuscript_claims.py
 ```
 
 This was checked for release 2.0.0 by extracting the archive into an empty folder:
-191 tests passed and 50/50 claims matched with no access to the working checkout.
+192 tests passed and 50/50 claims matched with no access to the working checkout.
 
 **Data in the archive.** `data/offline_raw/` (30 OpenML datasets as NumPy arrays, ~34 MB)
 has been tracked since `852d649` so the Kaggle runner needs no network, and so it ships in

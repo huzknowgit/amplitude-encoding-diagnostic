@@ -510,6 +510,72 @@ def _bootstrap_interaction_ci(
     return float(np.quantile(diff, alpha / 2)), float(np.quantile(diff, 1 - alpha / 2))
 
 
+def bootstrap_fraction_mean_recovery(
+    baseline_results: pd.DataFrame,
+    remedy_results: pd.DataFrame,
+    remedy_name: str,
+    *,
+    n_bootstrap: int = 10_000,
+    bootstrap_seed: int = 0,
+    alpha: float = 0.05,
+) -> pd.DataFrame:
+    """Mean recovery over fractions with a bootstrap CI computed directly.
+
+    For each dataset, recovery is paired on (fraction, seed). The point estimate
+    is the unweighted mean of the per-fraction mean recoveries (matching the
+    per-fraction rows in :func:`remedy_ab_statistics` and the plotted bars). The
+    interval resamples seeds with replacement within each fraction, averages the
+    resampled fraction means, and repeats; it is therefore a percentile CI for
+    the fraction-averaged mean itself, not an average of per-fraction interval
+    endpoints. Returns one row per dataset with the column names expected by
+    :func:`plot_remedy_recovery`.
+    """
+
+    baseline_q = _quantum_rows(baseline_results)[["dataset", "fraction", "seed", "test_accuracy"]]
+    remedy_q = _quantum_rows(remedy_results)[["dataset", "fraction", "seed", "test_accuracy"]]
+    merged = baseline_q.merge(
+        remedy_q,
+        on=["dataset", "fraction", "seed"],
+        how="inner",
+        suffixes=("_baseline", "_remedy"),
+    )
+    merged["recovery"] = merged["test_accuracy_remedy"] - merged["test_accuracy_baseline"]
+
+    rng = np.random.default_rng(bootstrap_seed)
+    rows: list[dict[str, object]] = []
+    for dataset, group in merged.groupby("dataset", sort=True):
+        fraction_arrays = [
+            fraction_group["recovery"].to_numpy(dtype=float)
+            for _, fraction_group in group.groupby("fraction", sort=True)
+        ]
+        point = float(np.mean([arr.mean() for arr in fraction_arrays]))
+        boot_parts = []
+        for arr in fraction_arrays:
+            indices = rng.integers(0, len(arr), size=(n_bootstrap, len(arr)))
+            boot_parts.append(arr[indices].mean(axis=1))
+        boot = np.mean(boot_parts, axis=0)
+        ci_low, ci_high = np.quantile(boot, [alpha / 2, 1 - alpha / 2])
+        rows.append(
+            {
+                "remedy": remedy_name,
+                "dataset": dataset,
+                "mean_recovery": point,
+                "bootstrap_ci95_low": float(ci_low),
+                "bootstrap_ci95_high": float(ci_high),
+            }
+        )
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "remedy",
+            "dataset",
+            "mean_recovery",
+            "bootstrap_ci95_low",
+            "bootstrap_ci95_high",
+        ],
+    )
+
+
 # --------------------------------------------------------------------------- #
 # Figures                                                                     #
 # --------------------------------------------------------------------------- #
@@ -520,8 +586,9 @@ def plot_sweep_headline(sweep: pd.DataFrame, output_path: Path) -> None:
 
     x = ``cos_theta_target``; mean +- 1 s.d. accuracy per model (classical is the
     flat control, the QNN recovers as the classes become quadratically
-    separable). A secondary axis overlays the mean ``trace_distance`` and
-    ``helstrom_ceiling`` at each target.
+    separable). The Helstrom ceiling 0.5 * (1 + T) is an accuracy and is plotted
+    on the left accuracy axis with the models. Only the mean ``trace_distance``
+    is plotted on the secondary right axis.
     """
 
     with plt.rc_context(_RC):
@@ -536,17 +603,28 @@ def plot_sweep_headline(sweep: pd.DataFrame, output_path: Path) -> None:
             ax.fill_between(
                 mean.index, mean - std, mean + std, color=color, alpha=0.18, linewidth=0
             )
+        diagnostic = (
+            sweep.groupby("cos_theta_target")[["trace_distance", "helstrom_ceiling"]]
+            .mean()
+            .sort_index()
+        )
+        # The single-shot ceiling is an accuracy, so it belongs on the accuracy axis.
+        ax.plot(
+            diagnostic.index,
+            diagnostic["helstrom_ceiling"],
+            color="#9467bd",
+            linestyle=":",
+            marker="^",
+            markersize=3,
+            linewidth=1.2,
+            label="Helstrom ceiling 0.5(1+T)",
+        )
         ax.set_xlabel("Target class-mean cosine (cos_theta_target)")
         ax.set_ylabel("Held-out test accuracy")
         ax.set_title("Accuracy across the class-alignment sweep")
 
         ax2 = ax.twinx()
         ax2.grid(False)
-        diagnostic = (
-            sweep.groupby("cos_theta_target")[["trace_distance", "helstrom_ceiling"]]
-            .mean()
-            .sort_index()
-        )
         ax2.plot(
             diagnostic.index,
             diagnostic["trace_distance"],
@@ -557,17 +635,7 @@ def plot_sweep_headline(sweep: pd.DataFrame, output_path: Path) -> None:
             linewidth=1.2,
             label="Trace distance T",
         )
-        ax2.plot(
-            diagnostic.index,
-            diagnostic["helstrom_ceiling"],
-            color="#9467bd",
-            linestyle=":",
-            marker="^",
-            markersize=3,
-            linewidth=1.2,
-            label="Helstrom ceiling",
-        )
-        ax2.set_ylabel("Diagnostic (trace distance / Helstrom ceiling)")
+        ax2.set_ylabel("Trace distance T")
 
         handles1, labels1 = ax.get_legend_handles_labels()
         handles2, labels2 = ax2.get_legend_handles_labels()
@@ -639,23 +707,26 @@ def plot_diagnostic_scatter(outcome_table: pd.DataFrame, output_path: Path) -> N
 def plot_remedy_recovery(ab_summary: pd.DataFrame, output_path: Path) -> None:
     """Grouped bars of recovery per remedy per dataset with bootstrap CI whiskers.
 
-    Expects a long-form frame with columns ``remedy, dataset, mean_recovery,
+    Expects one row per (remedy, dataset) with columns ``mean_recovery,
     bootstrap_ci95_low, bootstrap_ci95_high`` and an optional boolean
-    ``flagged`` column (flagged datasets are marked with a hatch and a star).
-    Recovery is averaged over fractions within (remedy, dataset).
+    ``flagged`` column (flagged datasets are marked with a hatch). The interval
+    must be for the fraction-averaged recovery itself, such as the direct
+    bootstrap produced by :func:`bootstrap_fraction_mean_recovery`; interval
+    endpoints are not averaged across fractions.
     """
 
     has_flags = "flagged" in ab_summary.columns
-    agg_spec: dict[str, tuple[str, str]] = {
-        "mean_recovery": ("mean_recovery", "mean"),
-        "ci_low": ("bootstrap_ci95_low", "mean"),
-        "ci_high": ("bootstrap_ci95_high", "mean"),
-    }
-    if has_flags:
-        agg_spec["flagged"] = ("flagged", "max")
-    aggregated = (
-        ab_summary.groupby(["remedy", "dataset"]).agg(**agg_spec).reset_index()
+    aggregated = ab_summary.copy()
+    if aggregated.duplicated(subset=["remedy", "dataset"]).any():
+        raise ValueError(
+            "plot_remedy_recovery expects one row per (remedy, dataset) with a "
+            "CI for the fraction-averaged recovery, not one row per fraction."
+        )
+    aggregated = aggregated.rename(
+        columns={"bootstrap_ci95_low": "ci_low", "bootstrap_ci95_high": "ci_high"}
     )
+    if has_flags:
+        aggregated["flagged"] = aggregated["flagged"].fillna(False)
 
     remedies = sorted(aggregated["remedy"].unique())
     datasets = sorted(aggregated["dataset"].unique())
@@ -930,11 +1001,15 @@ def main(argv: list[str] | None = None) -> None:
             plot_accuracy_vs_ceiling(outcome_table, output_dir / "accuracy_vs_ceiling.png")
 
     ab_tables: list[pd.DataFrame] = []
+    plot_summaries: list[pd.DataFrame] = []
     for name, remedy_dir in args.remedy:
         remedy_results = _load_suite_results(remedy_dir)
         table = remedy_ab_statistics(baseline_results, remedy_results, name)
         table.to_csv(output_dir / f"remedy_ab_{name}.csv", index=False)
         ab_tables.append(table)
+        plot_summaries.append(
+            bootstrap_fraction_mean_recovery(baseline_results, remedy_results, name)
+        )
 
     selective: pd.DataFrame | None = None
     if ab_tables and diagnostic_table is not None:
@@ -943,7 +1018,7 @@ def main(argv: list[str] | None = None) -> None:
 
         flags = diagnostic_table[["dataset", "cos_class_means"]].copy()
         flags["flagged"] = flags["cos_class_means"] < -0.9
-        combined = pd.concat(ab_tables, ignore_index=True).merge(
+        combined = pd.concat(plot_summaries, ignore_index=True).merge(
             flags[["dataset", "flagged"]], on="dataset", how="left"
         )
         plot_remedy_recovery(combined, output_dir / "remedy_recovery.png")

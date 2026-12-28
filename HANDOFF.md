@@ -30,9 +30,10 @@ already correct. Grep the manuscript; query the record; then decide.
 ## One-line status
 
 **Both papers are scientifically complete and packaged.** A1 v1 is public as a Zenodo
-preprint; A1 v2 and A2 are ready to submit. What remains is a handful of decisions and
-uploads that only the author can do (license, Zenodo v2.0.0 upload, venue choice), listed
-in `docs/ROADMAP.md` §1.
+preprint; A1 v2 and A2 are ready to submit. The GitHub repository is now public, so the
+forecast commits cited in A1 can be inspected. What remains is a handful of decisions
+and uploads that only the author can do (license, optional Zenodo v2.0.0 refresh, venue
+choice), listed in `docs/ROADMAP.md` §1.
 
 ---
 
@@ -51,7 +52,7 @@ Expected, as of release 2.0.0:
 
 | check | expected |
 |---|---|
-| test suite | **191 passed** |
+| test suite | **192 passed** |
 | manuscript claims (A2) | **50 claims, 0 mismatches** |
 | references (A2) | **11 entries, 10 citations, 0 dangling, 0 orphan** |
 | figures | 5 figures + Table 1; **byte-identical on regeneration** (git status stays clean) |
@@ -71,15 +72,16 @@ citation or missing figure.
 ## The two papers
 
 ### A1 — `docs/DISSERTATION_A1_v2.md` (current) · `docs/latex/A1_v2.tex`
-A pre-training diagnostic for amplitude-encoding failure, plus validated symmetry-breaking
+A pre-training diagnostic for amplitude-encoding failure, plus evaluated symmetry-breaking
 remedies. n = 15, headline ρ = −0.72 (p = 0.003).
 
 - **Public record:** Zenodo preprint v1.0.0, 2026-09-05, concept DOI
-  `10.5281/zenodo.22323357` (record 22323358, CC-BY-4.0). Its only file is
-  `A1_arXiv_bundle.zip` (892 KB), which by name and size is the September paper source,
-  **not the code** — yet both v2's and A2's *Code availability* statements say the code is
-  archived under that DOI. Uploading `quantum2-code-2.0.0.zip` as Zenodo v2.0.0 makes the
-  statements true. Do that before submitting either paper.
+  `10.5281/zenodo.22323357` (record 22323358, CC-BY-4.0). Its `A1_arXiv_bundle.zip`
+  (892 KB) contains the September manuscript plus code, tables and figures under `code/`
+  and `tables/`, but **no Git history**. The GitHub repository
+  `https://github.com/huzknowgit/amplitude-encoding-diagnostic` is now public, so commits
+  `9f53b94` (forecast) and `7410307` (remedy-arm artifacts) are inspectable. A Zenodo
+  v2.0.0 upload of the final code archive is optional.
 - **v2 (2026-11-04)** restructured the paper after reader feedback; no new results.
   Title block, declarations, funding, competing interests, author contributions, AI-tool
   disclosure and DOI are all filled. **ORCID is the only empty author field** (optional for

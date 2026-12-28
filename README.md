@@ -10,7 +10,7 @@ both:
 
 | | Paper | Manuscript | PDF | Status |
 |---|---|---|---|---|
-| **A1** | *A Pre-Training Diagnostic for Amplitude-Encoding Failure in Quantum Classifiers, with Validated Symmetry-Breaking Remedies* | [`docs/DISSERTATION_A1_v2.md`](docs/DISSERTATION_A1_v2.md) | [v2 PDF](docs/Farooq_2026_Amplitude-Encoding-Diagnostic_v2.pdf) | v1 preprint on Zenodo ([10.5281/zenodo.22323357](https://doi.org/10.5281/zenodo.22323357)); v2 revision ready to submit |
+| **A1** | *A Pre-Training Diagnostic for Amplitude-Encoding Failure in Quantum Classifiers, with Evaluated Symmetry-Breaking Remedies* | [`docs/DISSERTATION_A1_v2.md`](docs/DISSERTATION_A1_v2.md) | [v2 PDF](docs/Farooq_2026_Amplitude-Encoding-Diagnostic_v2.pdf) | v1 preprint on Zenodo ([10.5281/zenodo.22323357](https://doi.org/10.5281/zenodo.22323357)); v2 revision ready to submit |
 | **A2** | *The encoding is the hypothesis class: a group-indexed diagnostic that predicts which datasets fail under which quantum data embedding* | [`docs/A2_MANUSCRIPT.md`](docs/A2_MANUSCRIPT.md) | [PDF](docs/Farooq_2026_Encoding-Hypothesis-Class_A2.pdf) | complete draft, targeting npj Quantum Information |
 
 A third, earlier study (a QNN-vs-classical data-efficiency comparison) is the
@@ -25,11 +25,15 @@ two-minute verification. [`docs/ROADMAP.md`](docs/ROADMAP.md) is the plan from h
 drives the two class means toward opposite directions (routine z-scoring often does)
 collapses the classes onto near-identical quantum states. A1 turns that known
 mechanism into a one-pass, pre-training **risk score**: the class-mean cosine. Across
-15 public datasets, 10 of them held out from calibration, the cosine predicts the
-classical-minus-QNN balanced-accuracy gap at Spearman `rho = -0.72` (dataset-permutation
-`p = 0.003`). Three remedies (bias padding, positive-orthant scaling, data re-uploading)
-recover exactly the flagged datasets under a paired, Holm-corrected protocol. A fixed
-binary cutoff does **not** transfer out of sample; the continuous score does.
+15 public datasets, 10 of them held out from calibration, the pooled cosine association
+with the classical-minus-QNN balanced-accuracy gap is Spearman `rho = -0.72`
+(dataset-permutation `p = 0.003`); restricted to the ten held-out datasets it points the
+same way but is suggestive rather than conclusive (`rho = -0.64`, `p = 0.055`). Three
+remedies (bias padding, positive-orthant scaling, data re-uploading) recover both
+flagged calibration datasets under a paired, Holm-corrected protocol, though not always
+to classical parity and not without side effects. A fixed binary cutoff does **not**
+transfer out of sample; the continuous score is a tentative ranking to confirm against
+a classical baseline.
 
 **A2.** An encoding is a choice of hypothesis class: whatever group leaves the encoded
 state invariant caps the achievable accuracy, and no ansatz can recover it. For
@@ -57,7 +61,7 @@ that produced the v2.0.0 release. Real-device submission additionally needs
 ## Verify everything (~2 minutes)
 
 ```bash
-python -m pytest tests/ -q                      # 191 passed
+python -m pytest tests/ -q                      # 192 passed
 python scripts/verify_manuscript_claims.py      # 50 A2 claims, 0 mismatches
 python scripts/verify_references.py             # 11 entries, 10 citations, 0 dangling/orphan
 python scripts/make_figures.py                  # A2 figures 1-5 + Table 1, byte-reproducible
@@ -112,6 +116,7 @@ python scripts/regenerate_mechanism_analysis.py --datasets all
 python scripts/run_expanded_suite.py --seeds 10 --epochs 80 --fractions 1.0
 python scripts/balanced_accuracy_validation.py
 python scripts/plot_extended_validation.py
+python scripts/postfix_gaps.py
 ```
 
 A2 arms: `scripts/run_angle_encoding_arm.py`, `scripts/group_indexed_diagnostic.py`,

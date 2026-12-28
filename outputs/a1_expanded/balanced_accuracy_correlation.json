@@ -18,5 +18,109 @@
     "n_datasets": 15,
     "at_fraction": 1.0,
     "permutation_method": "monte-carlo (100000 permutations)"
+  },
+  "even_quadratic_logreg_cv_accuracy": {
+    "diagnostic_col": "even_quadratic_logreg_cv_accuracy",
+    "spearman_rho": -0.36785714285714277,
+    "spearman_perm_p": 0.17755822441775582,
+    "pearson_r": -0.264956723571054,
+    "pearson_perm_p": 0.33487665123348764,
+    "n_datasets": 15,
+    "at_fraction": 1.0,
+    "permutation_method": "monte-carlo (100000 permutations)"
+  },
+  "linear_minus_even_quadratic_probe": {
+    "diagnostic_col": "linear_minus_even_quadratic_probe",
+    "spearman_rho": 0.5964285714285712,
+    "spearman_perm_p": 0.021309786902130978,
+    "pearson_r": 0.5769658345198339,
+    "pearson_perm_p": 0.022829771702282977,
+    "n_datasets": 15,
+    "at_fraction": 1.0,
+    "permutation_method": "monte-carlo (100000 permutations)"
+  },
+  "held_out_10": {
+    "cos_class_means": {
+      "diagnostic_col": "cos_class_means",
+      "spearman_rho": -0.6363636363636362,
+      "spearman_perm_p": 0.054919450805491946,
+      "pearson_r": -0.5965007190847852,
+      "pearson_perm_p": 0.07089929100708993,
+      "n_datasets": 10,
+      "at_fraction": 1.0,
+      "permutation_method": "monte-carlo (100000 permutations)"
+    },
+    "trace_distance": {
+      "diagnostic_col": "trace_distance",
+      "spearman_rho": -0.5878787878787878,
+      "spearman_perm_p": 0.07863921360786393,
+      "pearson_r": -0.4085788091493179,
+      "pearson_perm_p": 0.24006759932400676,
+      "n_datasets": 10,
+      "at_fraction": 1.0,
+      "permutation_method": "monte-carlo (100000 permutations)"
+    },
+    "even_quadratic_logreg_cv_accuracy": {
+      "diagnostic_col": "even_quadratic_logreg_cv_accuracy",
+      "spearman_rho": -0.05454545454545454,
+      "spearman_perm_p": 0.8935610643893561,
+      "pearson_r": 0.0011103699660149,
+      "pearson_perm_p": 0.997380026199738,
+      "n_datasets": 10,
+      "at_fraction": 1.0,
+      "permutation_method": "monte-carlo (100000 permutations)"
+    },
+    "linear_minus_even_quadratic_probe": {
+      "diagnostic_col": "linear_minus_even_quadratic_probe",
+      "spearman_rho": 0.01818181818181818,
+      "spearman_perm_p": 0.972870271297287,
+      "pearson_r": 0.4330838422787579,
+      "pearson_perm_p": 0.2141178588214118,
+      "n_datasets": 10,
+      "at_fraction": 1.0,
+      "permutation_method": "monte-carlo (100000 permutations)"
+    }
+  },
+  "excluding_images_13": {
+    "cos_class_means": {
+      "diagnostic_col": "cos_class_means",
+      "spearman_rho": -0.6593406593406593,
+      "spearman_perm_p": 0.017069829301706984,
+      "pearson_r": -0.5224411476398249,
+      "pearson_perm_p": 0.06699933000669993,
+      "n_datasets": 13,
+      "at_fraction": 1.0,
+      "permutation_method": "monte-carlo (100000 permutations)"
+    },
+    "trace_distance": {
+      "diagnostic_col": "trace_distance",
+      "spearman_rho": -0.6593406593406593,
+      "spearman_perm_p": 0.016469835301646984,
+      "pearson_r": -0.5337491387341455,
+      "pearson_perm_p": 0.06030939690603094,
+      "n_datasets": 13,
+      "at_fraction": 1.0,
+      "permutation_method": "monte-carlo (100000 permutations)"
+    },
+    "even_quadratic_logreg_cv_accuracy": {
+      "diagnostic_col": "even_quadratic_logreg_cv_accuracy",
+      "spearman_rho": -0.20329670329670327,
+      "spearman_perm_p": 0.5081449185508145,
+      "pearson_r": -0.15611223626015824,
+      "pearson_perm_p": 0.6081939180608193,
+      "n_datasets": 13,
+      "at_fraction": 1.0,
+      "permutation_method": "monte-carlo (100000 permutations)"
+    },
+    "linear_minus_even_quadratic_probe": {
+      "diagnostic_col": "linear_minus_even_quadratic_probe",
+      "spearman_rho": 0.4450549450549451,
+      "spearman_perm_p": 0.13081869181308187,
+      "pearson_r": 0.5254220487918828,
+      "pearson_perm_p": 0.06484935150648494,
+      "n_datasets": 13,
+      "at_fraction": 1.0,
+      "permutation_method": "monte-carlo (100000 permutations)"
+    }
   }
 }

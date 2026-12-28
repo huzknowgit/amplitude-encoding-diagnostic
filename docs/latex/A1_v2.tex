@@ -12,6 +12,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{float}
 \usepackage[labelfont=bf,labelsep=period,font=small,skip=4pt]{caption}
 \usepackage{enumitem}
 \usepackage{microtype}
@@ -22,7 +23,7 @@
 % the two outputs/ paths let the source build in place from docs/latex/.
 \graphicspath{{figures/}{../../outputs/a1_expanded/}{../../outputs/a1_suite/analysis/}}
 \hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=[rgb]{0.1,0.1,0.55},
-  pdftitle={A Pre-Training Diagnostic for Amplitude-Encoding Failure in Quantum Classifiers, with Validated Symmetry-Breaking Remedies},
+  pdftitle={A Pre-Training Diagnostic for Amplitude-Encoding Failure in Quantum Classifiers, with Evaluated Symmetry-Breaking Remedies},
   pdfauthor={Muhammad Huzaifa Farooq},pdfsubject={Quantum Machine Learning},
   pdfkeywords={quantum machine learning; amplitude encoding; variational quantum classifier; data re-uploading; encoding diagnostics; symmetry breaking}}
 
@@ -43,7 +44,7 @@
 \begin{document}
 
 \begin{center}
-{\LARGE\bfseries A Pre-Training Diagnostic for Amplitude-Encoding\\[2pt] Failure in Quantum Classifiers, with Validated\\[2pt] Symmetry-Breaking Remedies\par}
+{\LARGE\bfseries A Pre-Training Diagnostic for Amplitude-Encoding\\[2pt] Failure in Quantum Classifiers, with Evaluated\\[2pt] Symmetry-Breaking Remedies\par}
 \vspace{14pt}
 {\large Muhammad Huzaifa Farooq\par}
 \vspace{3pt}
@@ -65,11 +66,11 @@ Corresponding author: \href{mailto:huzaifa.farook@gmail.com}{huzaifa.farook@gmai
 
 \noindent\textbf{What is missing.} That theory explains \emph{why} the failure happens. It does not give a practitioner a way to tell, \emph{before} training, whether their own dataset will fail; it does not test fixes with rigorous statistics; and it does not say which fix to choose.
 
-\noindent\textbf{What we did.} We propose a cheap pre-training risk score, computed in one pass over the data, and test it on fifteen public datasets, ten of which were held out from its design. We also test three fixes under a paired, multiple-comparison-corrected protocol, and use a controlled synthetic experiment to isolate the cause.
+\noindent\textbf{What we did.} We propose a cheap pre-training risk score, computed in one pass over the data, and test it on fifteen public datasets, ten of which were held out from its design. We also test three fixes under a paired, multiple-comparison-corrected protocol, on the five calibration datasets only, and use a controlled synthetic experiment to isolate the cause.
 
-\noindent\textbf{What we found.} (1)~The main risk score, the cosine between the two class averages, predicts how much worse the quantum classifier does than a matched classical one on held-out data (Spearman $\rho = -0.72$, permutation $p = 0.003$). A simpler yes/no version of the rule is accurate when it fires but misses many failures, so the continuous score, not a fixed cutoff, is what transfers. (2)~All three fixes recover accuracy on exactly the datasets the score flags and leave the others alone (breast cancer $0.784 \to 0.961$; effect sizes up to $\dz = 6.5$). (3)~In the synthetic experiment, quantum accuracy rises in lockstep with the encoded class separation (Spearman 1.0) while the classical control stays perfect. (4)~Recomputing the score after a fix forecast which fix would work; two of three forecasts were confirmed.
+\noindent\textbf{What we found.} (1)~The main risk score, the cosine between the two class averages, predicts how much worse the quantum classifier does than a matched classical one across all fifteen datasets (Spearman $\rho = -0.72$, permutation $p = 0.003$). This pooled association includes the five calibration datasets; restricted to the ten held-out datasets it points the same way but is not significant at the 0.05 level ($\rho = -0.64$, $p = 0.055$). A simpler yes/no version of the rule fired only once on the ten held-out datasets, correctly, but missed seven larger failures; on held-out data the continuous score points in the same direction, though the evidence there is suggestive rather than conclusive, while the fixed cutoffs do not transfer. (2)~On the five calibration datasets, all three fixes recover both flagged datasets substantially (for example, bias\_pad raises breast cancer from 0.784 to 0.961; effect sizes up to $\dz = 6.5$), but recovery is incomplete and not free of harm: bias\_pad and re-uploading still trail their classical controls on the flagged datasets at full data (95\% bootstrap CIs exclude zero; Table~\ref{tab:gaps}), positive\_orthant is consistent with parity there but significantly harms ionosphere, and re-uploading shows small-data dips on the two image datasets. No fix arm was run on the ten held-out datasets. (3)~In the synthetic experiment, quantum accuracy rises in lockstep with the encoded class separation (Spearman 1.0) while the classical control stays at or above 0.994. (4)~Before the breast-cancer and ionosphere positive\_orthant runs, we committed a forecast for each: the breast-cancer forecast was refuted and the ionosphere forecast (hedged as ``may hurt'') was borne out. Results for bias\_pad and for heart under positive\_orthant already existed, so the forecast is exploratory rather than confirmatory; the limits of the post-hoc explanation are reported.
 
-\noindent\textbf{Why it matters.} A failure that is usually discovered only after a long, stalled training run, and is easy to blame on the wrong cause, can instead be caught and fixed before any compute is spent. All results are exact simulations, verified to $\sim 10^{-7}$.\par
+\noindent\textbf{Why it matters.} A failure that is usually discovered only after a long, stalled training run, and is easy to blame on the wrong cause, can instead be caught from one pass over the data before committing to quantum training, and then mitigated, though not always completely or without side effects. All results are exact simulations, verified to $\sim 10^{-7}$.\par
 \endgroup
 
 \Hrule
@@ -87,7 +88,7 @@ Corresponding author: \href{mailto:huzaifa.farook@gmail.com}{huzaifa.farook@gmai
 
 The theory says \emph{why} the failure happens. A practitioner still lacks four things:
 \begin{itemize}
-\item \textbf{A test to run before training.} Today the failure is usually discovered after many epochs of a loss curve that refuses to fall, and it is easily misread as a training or tuning problem.
+\item \textbf{A test to run before training the quantum model.} Today the failure is usually discovered after many epochs of a loss curve that refuses to fall, and it is easily misread as a training or tuning problem.
 \item \textbf{Evidence the test works on real data,} including datasets the test was not designed on.
 \item \textbf{Fixes tested with proper statistics,} rather than single runs.
 \item \textbf{A way to choose between fixes} before trying each one.
@@ -105,7 +106,7 @@ We organize the paper around four questions. Each Results subsection answers one
 \midrule
 \textbf{Q1} & When everything else is held fixed, does amplitude-QNN accuracy really track the encoded class separation? & \S\ref{sec:q1} \\
 \textbf{Q2} & Does a cheap, pre-training score predict which real datasets will fail, including datasets it never saw? & \S\ref{sec:q2} \\
-\textbf{Q3} & Do symmetry-breaking fixes recover accuracy on exactly the flagged datasets, and only those? & \S\ref{sec:q3} \\
+\textbf{Q3} & On the calibration datasets, do symmetry-breaking fixes recover the flagged datasets, what happens elsewhere, and do they close the classical gap? & \S\ref{sec:q3} \\
 \textbf{Q4} & Can the same score, recomputed after a fix, predict \emph{which} fix will work? & \S\ref{sec:q4} \\
 \bottomrule
 \end{tabularx}
@@ -126,7 +127,7 @@ The $x \leftrightarrow -x$ symmetry of amplitude encoding [Schuld and Petruccion
 \addlinespace
 Proof that opposite class averages cause failure, and that standardization triggers it [Wang et al., 2025; Zając et al., 2026] & A \textbf{two-sided decision rule} that avoids a false alarm the naive rule raises (\S\ref{sec:rule}) \\
 \addlinespace
-Trace distance as a measure of how distinguishable two states are [Helstrom, 1969] & \textbf{Validation on fifteen datasets}, ten held out, with an honest account of what transfers and what does not (\S\ref{sec:q2}) \\
+Trace distance as a measure of how distinguishable two states are [Helstrom, 1969] & \textbf{Validation on fifteen datasets}, ten held out, with an honest account of what is supported and what is not (\S\ref{sec:q2}) \\
 \addlinespace
 Trace distance used \emph{inside} a training algorithm [Wang et al., 2026] & Use of the same quantity \emph{before} training, as a screen decoupled from any model (\S\ref{sec:score}) \\
 \addlinespace
@@ -136,12 +137,12 @@ Encoding-level diagnostics that give one score per encoding [Zając et al., 2026
 \addlinespace
 --- & A \textbf{controlled synthetic experiment} isolating the mechanism (\S\ref{sec:q1}) \\
 \addlinespace
---- & A \textbf{written-in-advance forecast} of which fix will help which dataset (\S\ref{sec:forecast}, \S\ref{sec:q4}) \\
+--- & A \textbf{forecast of fix outcomes} for the breast-cancer and ionosphere positive\_orthant runs, committed before they ran---one refuted, one hedged and borne out (\S\ref{sec:forecast}, \S\ref{sec:q4}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-We claim no pre-registration. Results on the original five datasets are confirmatory, because their outcomes were known from the companion study; we say so wherever they appear. The genuinely out-of-sample elements are the ten held-out datasets and the remedy forecast.
+We claim no pre-registration. Results on the original five datasets are confirmatory, because their outcomes were known from the companion study; the three fixes were tested only on those five calibration datasets. The ten held-out datasets are the genuinely out-of-sample validation; the remedy forecast is exploratory, with only the breast-cancer and ionosphere positive\_orthant entries committed before their runs.
 
 % =====================================================================
 \section{Background}
@@ -175,11 +176,17 @@ Data re-uploading [Pérez-Salinas et al., 2020] feeds features into the circuit 
 
 \subsection{The pre-training risk score}\label{sec:score}
 
-We take the training data $\{(x_i, y_i)\}$, $y_i \in \{0,1\}$, preprocessed exactly as the model will see it (standardized, padded to the next power of two, normalized). We compute three quantities.
+We take the training data $\{(x_i, y_i)\}$, $y_i \in \{0,1\}$, and apply the same preprocessing the models use. The exact order matters for the cosine.
 
-\lead{(a) Class-mean cosine (the primary score).}The cosine $\cos(\mu_0,\mu_1)$ between the average vector of class~0 and the average vector of class~1, before encoding. A value near $-1$ means the averages point in opposite directions: the geometry the encoding cannot see. It needs only two averages and one dot product, and can be computed in a spreadsheet.
+\lead{Exact preprocessing order.}(i)~Select the two classes; drop identifier columns and one-hot encode categorical features where applicable. (ii)~Make the fixed 75/25 stratified split (seed 2027; Fashion-MNIST caps each class at 1,600 before the split). (iii)~Scale features: for the tabular datasets (heart, breast cancer, ionosphere, and all ten OpenML datasets), fit a StandardScaler on the full training split and apply it to train and test; for digits, divide pixel values by 16; for Fashion-MNIST, divide pixels by 255 and bilinear-resize to $8 \times 8$. The two image datasets are \textbf{not} standardized. (iv)~Right-pad with zeros to the next power of two ($d = 4$--$256$ here; Tables~\ref{tab:calib} and~\ref{tab:heldoutdata} show the encoded dimensions). (v)~Apply the arm-specific variant: bias\_pad appends a constant 1.0 feature after scaling; positive\_orthant replaces the tabular StandardScaler with a train-fit min--max map into $[0.05, 1]$, and for the image datasets applies the same map after the fixed pixel scaling/resize above. (vi)~Normalize each sample to unit $L_2$ norm, $\tilde x_i = x_i / \norm{x_i}$. All diagnostics below are computed on these normalized training vectors.
 
-\lead{(b) Trace distance $T$ between the encoded class averages.}For each class $c$ we average its encoded states,
+\lead{(a) Class-mean cosine (the primary score).}With $\mu_c = \frac{1}{|C^c|}\sum_{i \in C^c} \tilde x_i$ the average of the \emph{amplitude-normalized} class-$c$ training vectors, the score is
+\[
+\cos = \frac{\mu_0^{\top}\mu_1}{\norm{\mu_0}\norm{\mu_1}}.
+\]
+This is the cosine between the two averaged amplitude vectors, after per-sample normalization, not between the pre-normalization feature means. For $z$-scored tabular data the pre-normalization class means are exactly antiparallel by construction ($n_0\mu_0 + n_1\mu_1 = 0$), so their cosine would be $-1$ for every dataset. Per-sample $L_2$ normalization changes each row by a different norm before averaging, which is why the observed standardized-dataset values vary ($-0.984$ heart, $-0.959$ breast cancer, $-0.843$ ionosphere, and $-0.996$ to $-0.413$ on the held-out sets). The image datasets are not standardized and their pixel vectors are non-negative, so their class-mean cosines are strongly positive ($+0.899$ digits, $+0.982$ Fashion-MNIST). A value near $-1$ means the averages point in opposite directions: the geometry the encoding cannot see. The score needs only two averages and one dot product, and can be computed in a spreadsheet.
+
+\lead{(b) Trace distance $T$ between the encoded class averages.}For each class $c$ we average its encoded states' density matrices,
 \[
 \bar\rho_c = \frac{1}{|C^c|} \sum_{i \in C^c} \ket{\tilde x_i}\bra{\tilde x_i}, \qquad \ket{\tilde x_i} = \tilde x_i / \norm{\tilde x_i},
 \]
@@ -191,7 +198,7 @@ where $\lambda_k$ are the eigenvalues of $\bar\rho_0 - \bar\rho_1$. $T$ runs fro
 
 \lead{(c) Classical probes.}The 5-fold cross-validated accuracy of an ordinary logistic regression on the encoded features (the \emph{linear probe}), and of a logistic regression on quadratic features $\tilde x\,\tilde x^{\top}$ (the \emph{even-quadratic probe}, \S2.2).
 
-\lead{Cost.}Two averaged $d \times d$ matrices and one eigendecomposition ($d \le 64$ here). This takes a fraction of a second, far less than a single training epoch, and involves no circuit, no gradient and no trained model.
+\lead{Cost.}Two averaged $d \times d$ matrices and one eigendecomposition ($d = 4$--$256$ across the fifteen datasets; $d \le 64$ except Musk, padded from 166 features to 256). This takes a fraction of a second, far less than a single training epoch, and involves no circuit, no gradient and no trained model.
 
 \subsection{The decision rule, and why it must be two-sided}\label{sec:rule}
 
@@ -216,10 +223,10 @@ ionosphere & 0.564 & $-0.843$ & 0.852 & 0.901 \\
 Fashion-MNIST has the \textbf{lowest} $T$ (0.193), yet the QNN nearly ties the classical model there (companion study: within 1.3\pp, never significant). A rule of ``small $T$ means failure'' would wrongly flag it. What separates Fashion-MNIST from heart and breast cancer is the linear probe. On Fashion-MNIST the probe is also low (0.787): the classes are hard to separate for any model, so the encoding is not taking anything away. On heart and breast cancer the probe is high (0.866, 0.967) while $T$ is small: the classes \emph{are} separable, and the encoding has folded them together. That combination is the warning sign.
 
 \begin{quote}
-\textbf{Decision rule.} \textbf{NO-GO} for amplitude encoding if \textbf{$\boldsymbol{T}$ is small} \emph{and} \textbf{the linear probe is high}. Small $T$ with a \emph{low} probe is \textbf{GO with caution}: the difficulty is in the data, not the encoding, and switching encodings is unlikely to help.
+\textbf{Decision rule.} \textbf{NO-GO} for amplitude encoding if \textbf{$\boldsymbol{T}$ is small} \emph{and} \textbf{the linear probe is high}. Small $T$ with a \emph{low} probe is \textbf{GO with caution} on these five calibration datasets, but held-out data show this pattern can still accompany a sizable deficit (\S\ref{sec:q2}), and no fix was tested there. In all cases, treat the cosine as a \textbf{tentative ranking} and confirm by comparing against a classical baseline before choosing or fixing an encoding.
 \end{quote}
 
-On the five calibration datasets the rule flags heart and breast cancer, clears digits and ionosphere, and correctly declines to flag Fashion-MNIST. The cutoffs ($T < 0.3$, probe $> 0.85$) were tuned on these five, so this agreement is calibration, not validation. Section~\ref{sec:q2} tests them on ten new datasets.
+On the five calibration datasets the rule flags heart and breast cancer, clears digits and ionosphere, and correctly declines to flag Fashion-MNIST. The cutoffs ($T < 0.3$, probe $> 0.85$) were tuned on these five, so this agreement is calibration, not validation. Section~\ref{sec:q2} tests them on ten new datasets, where the cutoffs do not transfer.
 
 \subsection{Three fixes}\label{sec:fixes}
 
@@ -233,7 +240,7 @@ Each fix targets the same symmetry in a different way.
 \item \textbf{reuploading.} Replace amplitude encoding with a data re-uploading circuit [Pérez-Salinas et al., 2020] that feeds features in as rotation angles, $w_s \cdot x[\mathrm{idx}] + b_s$, cycling through features over $L = \max(\lceil d/2n \rceil, 3)$ layers ($4Ln + n + 1$ parameters). It escapes the symmetry rather than patching it. A unit test confirms its output is not symmetric ($\max|f(x) - f(-x)| \neq 0$). Its parameter count is close to the baseline on the tabular tasks (heart 53 vs 45; breast cancer 66 vs 56; ionosphere 79 vs 67) but larger on the 64-dimensional tasks (151 vs 67), which we disclose in every table.
 \end{enumerate}
 
-\lead{Fairness anchor.}The parameter-matched classical network is the \emph{same} model in every arm, given the same preprocessing as the QNN. Any change in the quantum-minus-classical gap between arms is therefore due to the quantum-side fix, not a moving baseline.
+\lead{Scope and fairness anchor.}The three fixes are evaluated only on the five calibration datasets (two flagged); no fix arm was run on the ten held-out datasets. The classical control is the same architecture and training protocol in every arm. For bias\_pad and positive\_orthant it receives the same preprocessed, amplitude-normalized inputs as the QNN in that arm and is retrained on the same training subsets, so preprocessing changes affect both models together. For re-uploading, the QNN consumes the scaled, padded features as rotation angles while the classical control uses the baseline amplitude-normalized inputs, and the classical network is parameter-matched to the \emph{baseline} amplitude QNN, not to the larger re-uploading circuit. Matching is also approximate for bias\_pad on digits and Fashion-MNIST, where one appended feature pads 64 to 128 dimensions and raises the classical parameter count from 67 to 131 (QNN 78). Section~\ref{sec:q3} therefore reports both recovery and post-fix QNN $-$ classical gaps.
 
 \subsection{Forecasting which fix will work}\label{sec:forecast}
 
@@ -257,15 +264,15 @@ fashion\_mnist & 0.193 & 0.189 & 0.180 & $+0.982$ & $+0.983$ & $+0.984$ \\
 \end{tabular}
 \end{table}
 
-bias\_pad raises $T$ on the three datasets with negative cosines and leaves the image datasets unchanged. positive\_orthant is uneven: it raises heart's $T$ to 0.366, barely moves breast cancer's ($0.276 \to 0.262$), and \emph{lowers} ionosphere's ($0.564 \to 0.223$), with ionosphere's linear probe also falling ($0.852 \to 0.745$; breast cancer's falls $0.967 \to 0.854$). From these numbers alone, before the accuracy results were examined, we wrote down:
+bias\_pad raises $T$ on the three datasets with negative cosines and leaves the image datasets unchanged. positive\_orthant is uneven: it raises heart's $T$ to 0.366, barely moves breast cancer's ($0.276 \to 0.262$), and \emph{lowers} ionosphere's ($0.564 \to 0.223$), with ionosphere's linear probe also falling ($0.852 \to 0.745$; breast cancer's falls $0.967 \to 0.854$). In that draft, the forecast read:
 
 \begin{quote}
 \textbf{Forecast.} positive\_orthant will recover heart, will \emph{not} recover breast cancer, and may \emph{hurt} ionosphere. bias\_pad will recover all flagged datasets.
 \end{quote}
 
-Section~\ref{sec:q4} reports how this forecast fared.
+The forecast was committed in the public repository (\href{https://github.com/huzknowgit/amplitude-encoding-diagnostic}{github.com/huzknowgit/amplitude-encoding-diagnostic}) as \href{https://github.com/huzknowgit/amplitude-encoding-diagnostic/commit/9f53b946ac0e6cfc2295a91debffd9c744b5060e}{\texttt{9f53b94}} (5 July 2026, 00:47 $-$04:00); that commit contains only \file{docs/DISSERTATION_A1.md}, where the positive\_orthant accuracy tables were still marked \texttt{RESULTS-PENDING}. The remedy-arm artifacts were committed in \href{https://github.com/huzknowgit/amplitude-encoding-diagnostic/commit/7410307096110e1a9dcd72b52db755954c690756}{\texttt{7410307}} (6 July 2026). The timing matters. The run logs committed in \texttt{7410307} (local timestamps consistent with the commit's $-$04:00 offset) show that the bias\_pad runs for all five datasets and the positive\_orthant runs for heart and digits had finished before the commit; the committed draft already included a bias\_pad accuracy preview and stated that it confirmed that half of the forecast. The positive\_orthant runs for breast cancer (5 July 01:02--01:05) and ionosphere (01:05--01:08) began after the commit. The positive\_orthant run on Fashion-MNIST was already in progress at commit time, but no separate forecast was made for it. Thus only the breast cancer and ionosphere positive\_orthant forecasts were genuinely prospective: the first was refuted and the second (hedged as ``may hurt'') was borne out. Results for bias\_pad and for heart under positive\_orthant already existed. Section~\ref{sec:q4} reports the details.
 
-\subsection{Experimental setup}
+\subsection{Experimental setup}\label{sec:setup}
 
 \lead{Calibration datasets (5).}We reuse the companion study's datasets and pipeline unchanged, so baseline numbers are directly comparable (Table~\ref{tab:calib}); 75/25 stratified split, seed 2027; Fashion-MNIST capped at 1,600 per class.
 
@@ -294,25 +301,25 @@ Ionosphere & bad / good & 34 & 64 & 6 & 6 \\
 \caption{Held-out datasets.}\label{tab:heldoutdata}
 \begin{tabular}{lcccc}
 \toprule
-Dataset & OpenML id & Raw/encoded features & Qubits & Class balance \\
+Dataset & OpenML id & Raw $\to$ encoded features & Qubits & Class balance \\
 \midrule
-Sonar (mines/rocks) & 40 & 60 & 6 & 111/97 \\
-Pima diabetes & 37 & 8 & 3 & 500/268 \\
-Banknote authentication & 1462 & 4 & 2 & 762/610 \\
-QSAR biodegradation & 1494 & 41 & 6 & 699/356 \\
-Blood transfusion & 1464 & 4 & 2 & 570/178 \\
-Climate-model crashes & 40994 & 18 & 5 & 46/494 \\
-Spambase & 44 & 57 & 6 & 2788/1813 \\
-German credit (Statlog) & 31 & $20 \to 61$ (1-hot) & 6 & 300/700 \\
-Musk (v1) & 1116 & 166 & 8 & 1017/5581 \\
-Parkinsons & 1488 & 22 & 5 & 48/147 \\
+Sonar (mines/rocks) & 40 & $60 \to 64$ & 6 & 111/97 \\
+Pima diabetes & 37 & $8 \to 8$ & 3 & 500/268 \\
+Banknote authentication & 1462 & $4 \to 4$ & 2 & 762/610 \\
+QSAR biodegradation & 1494 & $41 \to 64$ & 6 & 699/356 \\
+Blood transfusion & 1464 & $4 \to 4$ & 2 & 570/178 \\
+Climate-model crashes & 40994 & $18 \to 32$ & 5 & 46/494 \\
+Spambase & 44 & $57 \to 64$ & 6 & 2788/1813 \\
+German credit (Statlog) & 31 & $20 \to 61$ (1-hot) $\to 64$ & 6 & 300/700 \\
+Musk (v2) & 1116 & $166 \to 256$ & 8 & 1017/5581 \\
+Parkinsons & 1488 & $22 \to 32$ & 5 & 48/147 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\lead{Simulation and fairness.}All QNN runs use an exact statevector simulator, cross-checked against an independent NumPy implementation to ${\sim}10^{-7}$ (companion study, Appendix C); the re-uploading circuit is checked the same way. Both models get identical inputs, identical training subsets, the same optimizer (Adam, learning rate 0.03, batch 16, 80 epochs) and the same seeds.
+\lead{Simulation and fairness.}All QNN runs use an exact statevector simulator, cross-checked against an independent NumPy implementation to ${\sim}10^{-7}$ (companion study, Appendix C); the re-uploading circuit is checked the same way. Both models use the same training subsets (fixed by fraction and seed), the same optimizer (Adam, learning rate 0.03, batch 16, 80 epochs) and the same seeds. In the baseline, bias\_pad and positive\_orthant arms both models receive the same preprocessed, amplitude-normalized inputs; in the re-uploading arm the QNN receives the scaled, padded pre-normalization vectors as rotation angles while the classical control retains the baseline amplitude-normalized inputs. The classical architecture is identical across arms and parameter-matched to the baseline amplitude QNN; matching to the larger re-uploading circuit (and to bias\_pad on the image datasets, where padding doubles the input dimension) is approximate.
 
-\lead{Runs.}Each dataset is trained at five training-set sizes (``fractions'') $\times$ 10 seeds. The baseline arm is the companion study's 500-run suite (\file{outputs/final_suite}); each fix reruns the QNN under the same protocol against the fixed classical control.
+\lead{Runs.}Each dataset is trained at five training-set sizes (``fractions'') $\times$ 10 seeds. The baseline arm is the companion study's 500-run suite (\file{outputs/final_suite}). The three fix arms are run only on the five calibration datasets. Each fix reruns both models under the same protocol: for bias\_pad and positive\_orthant the classical control is retrained on that arm's preprocessed inputs; for re-uploading it is the unchanged baseline control, because its inputs are unchanged.
 
 \lead{Statistics.}For each (dataset, fraction) we compare paired runs with a paired $t$-test and a Wilcoxon signed-rank test, correct for testing five fractions per dataset with the Holm method, and report 10,000-sample bootstrap 95\% confidence intervals and the effect size Cohen's $\dz$. Runs can be paired across arms because each training subset is fixed by (seed, fraction). Correlations between the score and the outcome are tested by permuting whole datasets, because the score has one value per dataset; treating the five fractions of a dataset as independent points would overstate the evidence. Before settling on the two-sided rule we examined three candidate screens ($T$ alone, the cosine, and the even-quadratic probe), which we disclose so the reported correlations can be read in that light.
 
@@ -343,7 +350,7 @@ $+0.50$ & 0.611 & 0.994 & 0.994 \\
 \end{tabular}
 \end{table}
 
-The classical model is at ceiling throughout: the task is easy, and it is unaffected by the symmetry. The QNN rises steadily from 0.511 at opposite averages to 1.000 at right angles; its ranking matches $T$ perfectly (Spearman 1.0). Two details:
+The classical model stays at or above 0.994 throughout: the task is easy, and it is unaffected by the symmetry. The QNN rises steadily from 0.511 at opposite averages to 1.000 at right angles; its ranking matches $T$ perfectly (Spearman 1.0). Two details:
 \begin{itemize}
 \item $T$ is 0.096, not 0, at exactly opposite averages, because within-class noise keeps the averaged states from coinciding. The score degrades smoothly rather than switching off.
 \item At $\cos\theta = -0.98$ the QNN (0.694) beats the single-shot ceiling $\tfrac12(1 + T) = 0.588$. This is expected: a trained classifier averages over many measurements and is not bound by a one-measurement limit (Appendix A). $T$ \emph{ranks} difficulty; it is not a literal accuracy cap.
@@ -352,64 +359,64 @@ The classical model is at ceiling throughout: the task is easy, and it is unaffe
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.86\textwidth]{sweep_headline.png}
-\caption{Synthetic class-alignment experiment (Table~\ref{tab:sweep}). Left axis: mean held-out test accuracy over 10 seeds for the classical control (blue) and the amplitude QNN (red); shaded bands are $\pm 1$ standard deviation over seeds. Right axis: the class-mean trace distance $T$ (green) and the single-shot bound $\tfrac12(1+T)$ (purple). The classical model is at ceiling throughout, while the QNN rises with $T$.}\label{fig:sweep}
+\caption{Synthetic class-alignment experiment (Table~\ref{tab:sweep}). Left axis: mean held-out test accuracy over 10 seeds for the classical control (blue) and the amplitude QNN (red), and the single-shot bound $\tfrac12(1+T)$ (purple; an accuracy, plotted on the accuracy axis); shaded bands are $\pm 1$ standard deviation over seeds. Right axis: the class-mean trace distance $T$ (green, dashed). The classical model stays at or above 0.994 throughout, while the QNN rises with $T$.}\label{fig:sweep}
 \end{figure}
 
 \subsection{Q2: Does the score predict failure on real data, including data it never saw?}\label{sec:q2}
 
-\textbf{Answer: the continuous cosine score does; the fixed yes/no cutoffs do not transfer.}
+\textbf{Answer: Suggestively: the direction holds on held-out data, but the evidence is not conclusive; the fixed yes/no cutoffs do not transfer.}
 
-\lead{Calibration datasets.}On the five original datasets the decision rule's verdicts match what the companion study measured. On the two flagged datasets the QNN was significantly worse at every training size (heart $-13.5$ to $-22.6$\pp; breast cancer $-20.9$ to $-39.0$\pp; all Holm-corrected $p \le 0.01$, $|\dz| \ge 1.4$). On the cleared datasets and on Fashion-MNIST, nothing significantly favoured the classical model, and on ionosphere the QNN had the higher ROC AUC (0.932 vs 0.886). The cosine ranks the five datasets' gaps in the predicted direction (Spearman $\rho = -0.80$), but with only five datasets the permutation test cannot reach significance ($p = 0.13$; the smallest possible $p$ at $n = 5$ is $1/60 \approx 0.017$). We treat this as consistent with the mechanism, not as proof, which is why we added held-out data. $T$ alone does not track the gap even directionally ($\rho = -0.10$), because Fashion-MNIST breaks the ranking; this is the reason the rule is two-sided.
+\lead{Calibration datasets.}On the five original datasets the decision rule's verdicts match what the companion study measured. On the two flagged datasets the QNN was significantly worse at every training size (heart $-13.5$ to $-22.6$\pp; breast cancer $-20.9$ to $-39.0$\pp; all Holm-corrected $p \le 0.01$, $|\dz| \ge 1.4$). On the cleared datasets and on Fashion-MNIST, nothing significantly favoured the classical model, and on ionosphere the QNN had the higher ROC AUC (0.932 vs 0.886). The cosine ranks the five datasets' gaps in the predicted direction (Spearman $\rho = -0.80$), and the permutation test gives $p = 0.13$ (the smallest attainable two-sided $p$ at $n = 5$ is $1/60 \approx 0.017$). We treat this as consistent with the mechanism, not as proof, which is why we added held-out data. $T$ alone does not track the gap even directionally ($\rho = -0.10$), because Fashion-MNIST breaks the ranking; this is the reason the rule is two-sided.
 
-\lead{All fifteen datasets.}Across the five calibration and ten held-out datasets, the cosine predicts the quantum-minus-classical gap at $\rho = -0.64$ (permutation $p = 0.013$) on raw accuracy, and at $\boldsymbol{\rho = -0.72}$ \textbf{($\boldsymbol{p = 0.0034}$)} on balanced accuracy (\file{balanced_accuracy_correlation.json}). The most opposite-average datasets (climate-model crashes $\cos = -0.99$, heart $-0.98$, breast cancer $-0.96$, diabetes $-0.94$) carry the largest QNN deficits; the aligned-average datasets (Fashion-MNIST $+0.98$, digits $+0.90$) show none. $T$ alone is not predictive ($\rho = -0.37$, $p = 0.17$). Figure~\ref{fig:scatter} plots the relationship.
+\lead{All fifteen datasets.}Across the five calibration and ten held-out datasets, the cosine predicts the classical-minus-QNN gap (positive when the QNN is worse) at $\rho = -0.64$ (permutation $p = 0.013$) on raw accuracy, and at $\boldsymbol{\rho = -0.72}$ \textbf{($\boldsymbol{p = 0.0034}$)} on balanced accuracy (\file{balanced_accuracy_correlation.json}). That pooled correlation includes the five calibration datasets from the companion study and is an overall fit, not by itself an out-of-sample test. \textbf{Restricted to the ten held-out datasets}, the balanced-accuracy association is $\rho = -0.64$ (permutation $p = 0.055$, $n = 10$; stored as \texttt{held\_out\_10} in the same JSON): same direction, but not significant at the 0.05 level. The most opposite-average datasets (climate-model crashes $\cos = -0.99$, heart $-0.98$, breast cancer $-0.96$, diabetes $-0.94$) tend to carry the largest QNN deficits; the aligned-average datasets (Fashion-MNIST $+0.98$, digits $+0.90$) show none. On balanced accuracy the relation is not monotone: banknote ($\cos = -0.87$, $+27.2$\pp) exceeds both breast cancer ($+23.0$\pp) and heart ($+14.8$\pp), while musk ($\cos = -0.93$, $+10.0$\pp) has a smaller deficit than blood transfusion ($\cos = -0.41$, $+14.6$\pp). On the same fifteen datasets $T$ alone is weaker than the cosine: $\rho = -0.54$ ($p = 0.041$) for the balanced-accuracy gap and $\rho = -0.37$ ($p = 0.17$) for raw accuracy; on the ten held-out datasets alone, $T$ gives $\rho = -0.59$ ($p = 0.079$) on balanced accuracy. Excluding the two unstandardized image datasets (digits and Fashion-MNIST) leaves the pooled cosine association essentially unchanged: $\rho = -0.66$ (permutation $p = 0.017$, $n = 13$; stored as \texttt{excluding\_images\_13} in the same JSON), so it is not driven by them. Two probe-based alternatives do not reproduce this ranking on the ten held-out datasets: the even-quadratic probe (\S2.2) has $\rho = -0.05$ (permutation $p = 0.89$), and the linear-minus-even-quadratic probe difference has $\rho = +0.02$ ($p = 0.97$; both stored under \texttt{held\_out\_10} in the JSON). Among these candidate predictors, the cosine has the only non-negligible held-out association, although at $n = 10$ it remains suggestive. Figure~\ref{fig:scatter} plots the cosine relationship.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.72\textwidth]{extended_validation_scatter.png}
-\caption{The class-mean cosine against the classical-minus-QNN balanced-accuracy gap at full data, for the five calibration datasets (circles) and the ten held-out datasets (squares). Dataset-level Spearman $\rho = -0.72$, dataset-permutation $p = 0.003$ ($n = 15$). Reproduced by \file{scripts/plot_extended_validation.py}.}\label{fig:scatter}
+\caption{The class-mean cosine against the classical-minus-QNN balanced-accuracy gap at full data, for the five calibration datasets (circles) and the ten held-out datasets (squares). Dataset-level Spearman $\rho = -0.72$, dataset-permutation $p = 0.003$ ($n = 15$, calibration plus held-out); restricted to the ten held-out datasets, $\rho = -0.64$, $p = 0.055$. Reproduced by \file{scripts/plot_extended_validation.py}.}\label{fig:scatter}
 \end{figure}
 
-\lead{The fixed cutoffs on held-out data.}Applying the unchanged cutoffs (NO-GO if $T < 0.3$ and probe $> 0.85$) to the ten held-out datasets gives one NO-GO (banknote), which is correct ($+27$\pp\ gap). But the rule stays silent on seven datasets that do show a deficit, for two different reasons:
+\lead{The fixed cutoffs on held-out data.}Applying the unchanged cutoffs (NO-GO if $T < 0.3$ and probe $> 0.85$) to the ten held-out datasets gives one NO-GO (banknote), which is correct ($+27.2$\pp\ balanced-accuracy gap). On the other nine datasets the rule returns GO; seven of those have deficits above 5\pp\ and fail for two different reasons:
 \begin{itemize}
-\item \textbf{Four miss the $\boldsymbol{T}$ cutoff} (climate crashes, musk, spambase, QSAR). $T$'s scale shifts with the number of encoded dimensions, so a cutoff tuned on lower-dimensional data does not carry over. Climate crashes is the clearest case: cosine $-0.99$, a $+32$\pp\ deficit, yet $T = 0.34$.
+\item \textbf{Four miss the $\boldsymbol{T}$ cutoff} (climate crashes, musk, spambase, QSAR). The cutoff does not transfer simply because $T$'s distribution depends on dataset geometry, class balance and dimensionality. Dimension alone is not the explanation: climate crashes (18 features padded to 32) and breast cancer (30 features padded to 32) have the same encoded dimension, yet breast cancer has $T = 0.276$ and is flagged while climate crashes has $T = 0.338$ and is missed. Musk is padded to 256 dimensions, a regime absent from the five calibration datasets.
 \item \textbf{Three miss the probe cutoff} (diabetes, blood transfusion, German credit). Their probes (0.76, 0.78, 0.74) fall below 0.85, so the rule reads them as hard data rather than encoding failure, even though a deficit is present.
 \end{itemize}
-The continuous cosine ranks all seven high. The practical recommendation is therefore to \textbf{use the cosine as a continuous risk score} (more negative means larger expected deficit) and to treat the yes/no rule as a cautious, high-precision flag whose cutoffs must be recalibrated for each setting (Table~\ref{tab:heldout}).
+The continuous cosine is negative for all nine silent datasets (range $-0.99$ to $-0.41$) and is directionally associated with the gap across the held-out set, but it does not cleanly separate the seven larger-deficit misses: three are close to $-1$ (climate crashes $-0.99$, diabetes $-0.94$, musk $-0.93$), while the other four are more moderate (blood transfusion $-0.41$, QSAR $-0.59$, spambase $-0.68$, German credit $-0.79$). The practical recommendation is therefore to \textbf{use the cosine as a tentative ranking} (more negative suggests a larger expected deficit), then \textbf{confirm it by comparing against a classical baseline} on the target task before choosing or fixing an encoding. The yes/no rule produced one correct NO-GO on held-out data (banknote); one firing is too little to estimate its precision, and any cutoff must be recalibrated for each setting (Table~\ref{tab:heldout}). Sonar ($+2.8$\pp) and Parkinsons ($+0.7$\pp) also receive GO, missing both the $T$ cutoff and the probe cutoff; their deficits are small.
 
 \begin{table}[h]
 \centering\small
 \caption{Held-out results (balanced-accuracy gap at full data; $\Delta\mathrm{bal} > 0$ means the QNN is worse). Reproduced by \file{scripts/balanced_accuracy_validation.py}.}\label{tab:heldout}
-\begin{tabular}{lcccrll}
+\begin{tabular}{lcccrl}
 \toprule
-Dataset & cos & $T$ & linP & $\Delta$bal (pp) & Fixed-cutoff rule & Cosine ranking \\
+Dataset & cos & $T$ & linP & $\Delta$bal (pp) & Fixed-cutoff rule \\
 \midrule
-climate\_crashes & $-0.99$ & 0.34 & 0.92 & $+32.2$ & GO ($T$ above cutoff) & correctly high \\
-banknote & $-0.87$ & 0.29 & 0.97 & $+27.2$ & \textbf{NO-GO} \checkmark & correctly high \\
-diabetes & $-0.94$ & 0.17 & 0.76 & $+21.2$ & GO (low probe) & correctly high \\
-blood\_transfusion & $-0.41$ & 0.08 & 0.78 & $+14.6$ & GO & mid \\
-musk & $-0.93$ & 0.39 & 0.93 & $+10.0$ & GO ($T$ above cutoff) & correctly high \\
-credit\_g & $-0.79$ & 0.28 & 0.74 & $+9.9$ & GO (low probe) & mid \\
-spambase & $-0.68$ & 0.53 & 0.93 & $+8.1$ & GO ($T$ above cutoff) & mid \\
-qsar\_biodeg & $-0.59$ & 0.43 & 0.86 & $+5.3$ & GO & mid-low \\
-sonar & $-0.72$ & 0.44 & 0.76 & $+2.8$ & GO & mid-low \\
-parkinsons & $-0.60$ & 0.34 & 0.83 & $+0.7$ & GO & low \\
+climate\_crashes & $-0.99$ & 0.34 & 0.92 & $+32.2$ & GO ($T$ above cutoff) \\
+banknote & $-0.87$ & 0.29 & 0.97 & $+27.2$ & \textbf{NO-GO} \checkmark \\
+diabetes & $-0.94$ & 0.17 & 0.76 & $+21.2$ & GO (low probe) \\
+blood\_transfusion & $-0.41$ & 0.08 & 0.78 & $+14.6$ & GO (low probe) \\
+musk & $-0.93$ & 0.39 & 0.93 & $+10.0$ & GO ($T$ above cutoff) \\
+credit\_g & $-0.79$ & 0.28 & 0.74 & $+9.9$ & GO (low probe) \\
+spambase & $-0.68$ & 0.53 & 0.93 & $+8.1$ & GO ($T$ above cutoff) \\
+qsar\_biodeg & $-0.59$ & 0.43 & 0.86 & $+5.3$ & GO ($T$ above cutoff) \\
+sonar & $-0.72$ & 0.44 & 0.76 & $+2.8$ & GO ($T$ above cutoff; low probe) \\
+parkinsons & $-0.60$ & 0.34 & 0.83 & $+0.7$ & GO ($T$ above cutoff; low probe) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Q3: Do the fixes recover exactly the flagged datasets, and only those?}\label{sec:q3}
+\subsection{Q3: Do the fixes recover the flagged datasets, what happens elsewhere, and do they close the gap?}\label{sec:q3}
 
-\textbf{Answer: yes, for all three fixes, with one important exception for positive\_orthant.} Recovery is the paired difference (fixed QNN $-$ baseline QNN) per (dataset, fraction, seed). Table~\ref{tab:summary} summarizes all three fixes, Figure~\ref{fig:recovery} shows them side by side, and the full per-fix tables follow.
+\textbf{Answer: on the five calibration datasets, all three fixes recover both flagged datasets, but not cleanly and not always to parity.} positive\_orthant significantly harms ionosphere, re-uploading has small-data dips on the two image datasets, and bias\_pad and re-uploading still trail their classical controls on the flagged datasets at full data (95\% bootstrap CIs exclude zero; Table~\ref{tab:gaps}), while positive\_orthant's flagged gaps are consistent with parity (point estimates $+0.2$ and $-0.8$\pp). No fix arm was run on the ten held-out datasets. Recovery is the paired difference (fixed QNN $-$ baseline QNN) in raw test accuracy per (dataset, fraction, seed). Table~\ref{tab:summary} summarizes all three fixes, Figure~\ref{fig:recovery} shows them side by side, Table~\ref{tab:gaps} reports the post-fix gaps, and the full per-fix tables follow.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{remedy_recovery.png}
-\caption{Recovery (fixed QNN $-$ baseline QNN, percentage points) for each fix and dataset, averaged over the five training fractions; these are the ``Mean recovery'' columns of Tables~\ref{tab:biaspad}--\ref{tab:reup}. Whiskers are the per-fraction bootstrap 95\% intervals averaged over fractions. Hatched bars mark the datasets the score flags (breast cancer, heart). All three fixes recover both flagged datasets; positive\_orthant harms ionosphere.}\label{fig:recovery}
+\caption{Recovery (fixed QNN $-$ baseline QNN, raw accuracy, percentage points) for each fix and dataset, averaged over the five training fractions; the bars are the ``Mean recovery'' columns of Tables~\ref{tab:biaspad}--\ref{tab:reup}. Whiskers are percentile bootstrap 95\% intervals for the fraction-averaged mean itself, computed by resampling seeds within each fraction (10,000 replicates) and averaging the resampled fraction means; they are not averages of per-fraction interval endpoints. Hatched bars mark the datasets the score flags (breast cancer, heart). All three fixes recover both flagged datasets on the five calibration datasets; positive\_orthant harms ionosphere and re-uploading dips on the image datasets at small data.}\label{fig:recovery}
 \end{figure}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
-\caption{Summary of recovery at full data (fraction 1.0), percentage points. Bold = Holm-corrected $p < 0.05$.}\label{tab:summary}
+\caption{Summary of recovery at full data (fraction 1.0), percentage points of raw accuracy. Bold = Holm-corrected $p < 0.05$.}\label{tab:summary}
 \begin{tabular}{llrrr}
 \toprule
 Dataset & Flagged? & bias\_pad & positive\_orthant & reuploading \\
@@ -423,9 +430,11 @@ fashion\_mnist & no (control) & $+0.5$ & $-0.4$ & $-0.1$ \\
 \end{tabular}
 \end{table}
 
+\lead{Recovery is not catch-up.}Table~\ref{tab:gaps} reports the full-data quantum-minus-classical balanced-accuracy gap for the baseline and each fix (negative means the QNN is still worse), with percentile bootstrap 95\% CIs across the ten seeds on the single fixed test split. The baseline gaps on breast cancer and heart are $-23.0$\pp\ [$-24.6$, $-21.5$] and $-14.8$\pp\ [$-16.6$, $-12.8$]. bias\_pad shrinks them to $-2.9$\pp\ [$-4.3$, $-1.6$] and $-4.5$\pp\ [$-8.1$, $-1.1$]; re-uploading to $-1.9$\pp\ [$-2.9$, $-1.1$] and $-5.5$\pp\ [$-8.5$, $-2.5$]. Those intervals exclude zero on both flagged datasets, so large recovery does not mean parity. positive\_orthant's gaps are $+0.2$\pp\ [$-0.7$, $+1.0$] (breast cancer) and $-0.8$\pp\ [$-2.5$, $+0.8$] (heart), consistent with parity. These intervals reflect seed variation on one fixed test split, not resampling of test examples; an interval including zero is consistent with parity but does not establish equivalence. Its ionosphere gap also drops to $-5.6$\pp\ [$-7.4$, $-3.9$] from $+0.6$\pp\ [$-0.6$, $+1.7$]. The gap values and CIs are in \file{postfix_gaps.csv}, produced by \file{scripts/postfix_gaps.py} from the committed per-sample logits.
+
 \lead{bias\_pad.}Breast cancer rises from 0.784 to 0.961 and heart from 0.607 to 0.729; ionosphere ($0.910 \to 0.920$), digits ($0.990 \to 0.989$) and Fashion-MNIST ($0.800 \to 0.805$) are unmoved. Averaged over conditions, recovery is \textbf{+16.8\pp\ on flagged datasets} (95\% CI [12.8, 20.9]) versus \textbf{+0.4\pp\ on unflagged} ([0.0, 0.8]), a difference of $+16.4$\pp\ (\file{selective_recovery_summary.csv}; flagged = baseline cosine $< -0.9$).
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \caption{bias\_pad, all fractions (\file{remedy_ab_bias_pad.csv}). ``Sig.'' = fractions with Holm-corrected Wilcoxon $p < 0.05$.}\label{tab:biaspad}
 \begin{tabular}{lrcrrr}
@@ -445,7 +454,7 @@ fashion\_mnist & $+0.2$\pp & 0/5 & $+0.5$\pp\ [$-0.2$, 1.3] & 0.42 & 1.00 \\
 
 \lead{positive\_orthant.}It recovers both flagged datasets strongly but significantly \textbf{harms ionosphere} at every training size ($-6.1$\pp\ on average). Removing standardization breaks the symmetry but also discards scale information ionosphere relies on.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \caption{positive\_orthant, all fractions (\file{remedy_ab_positive_orthant.csv}).}\label{tab:posorth}
 \begin{tabular}{lrcrrr}
@@ -463,9 +472,9 @@ fashion\_mnist & $0.0$\pp & 0/5 & $-0.4$\pp\ [$-1.3$, 0.5] & $-0.28$ & 1.00 \\
 \end{tabular}
 \end{table}
 
-\lead{reuploading.}It recovers both flagged datasets, with the most consistent breast-cancer recovery of any fix ($\dz = 6.51$), and does no harm on ionosphere, the dataset positive\_orthant damaged. Flagged recovery is $+17.9$\pp\ ([13.4, 22.7]) versus $-0.7$\pp\ unflagged ([$-1.9$, 0.4]), a difference of $+18.6$\pp, the cleanest of the three. The one blemish is a small, significant dip on the two image datasets at the smallest training sizes ($-1.9$\pp\ on average), consistent with the larger re-uploading circuit needing more data; at full data these datasets are unmoved.
+\lead{reuploading.}It recovers both flagged datasets, with the largest breast-cancer effect size of any fix ($\dz = 6.51$), and does no harm on ionosphere, the dataset positive\_orthant damaged. Flagged recovery is $+17.9$\pp\ ([13.4, 22.7]) versus $-0.7$\pp\ unflagged ([$-1.9$, 0.4]), a difference of $+18.6$\pp. A significant blemish is a small dip on the two image datasets at the smallest training sizes ($-1.9$\pp\ on average), consistent with the larger re-uploading circuit needing more data; at full data these datasets are unmoved. At full data the residual gaps on the flagged datasets are nevertheless $-1.9$\pp\ [$-2.9$, $-1.1$] (breast cancer) and $-5.5$\pp\ [$-8.5$, $-2.5$] (heart), so it too recovers without reaching parity.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \caption{reuploading, all fractions (\file{remedy_ab_reuploading.csv}). For digits and Fashion-MNIST the significant fractions are small-data \emph{dips}, not recoveries.}\label{tab:reup}
 \begin{tabular}{lrcrrr}
@@ -483,34 +492,70 @@ fashion\_mnist & $-1.9$\pp & 3/5 (dip) & $-0.1$\pp\ [$-0.9$, 0.9] & $-0.03$ & 0.
 \end{tabular}
 \end{table}
 
+\begin{table}[H]
+\centering\small
+\caption{Post-fix gap at full data (fraction 1.0): QNN minus classical, balanced accuracy, percentage points. Negative means the QNN is still worse. Brackets are percentile bootstrap 95\% CIs across the ten seeds on one fixed test split. Computed from the committed \file{predictions.csv} per-sample logits by \file{scripts/postfix_gaps.py}; source \file{postfix_gaps.csv}.}\label{tab:gaps}
+\begin{tabular}{llrr}
+\toprule
+Dataset & Arm & Gap (pp) & 95\% CI (pp) \\
+\midrule
+breast\_cancer & baseline & $-23.0$ & [$-24.6$, $-21.5$] \\
+breast\_cancer & bias\_pad & $-2.9$ & [$-4.3$, $-1.6$] \\
+breast\_cancer & positive\_orthant & $+0.2$ & [$-0.7$, $+1.0$] \\
+breast\_cancer & reuploading & $-1.9$ & [$-2.9$, $-1.1$] \\
+heart & baseline & $-14.8$ & [$-16.6$, $-12.8$] \\
+heart & bias\_pad & $-4.5$ & [$-8.1$, $-1.1$] \\
+heart & positive\_orthant & $-0.8$ & [$-2.5$, $+0.8$] \\
+heart & reuploading & $-5.5$ & [$-8.5$, $-2.5$] \\
+ionosphere & baseline & $+0.6$ & [$-0.6$, $+1.7$] \\
+ionosphere & bias\_pad & $+1.6$ & [$-0.2$, $+3.5$] \\
+ionosphere & positive\_orthant & $-5.6$ & [$-7.4$, $-3.9$] \\
+ionosphere & reuploading & $+1.5$ & [$+0.1$, $+2.9$] \\
+digits & baseline & $+0.1$ & [$-0.9$, $+1.0$] \\
+digits & bias\_pad & $-0.0$ & [$-0.9$, $+0.7$] \\
+digits & positive\_orthant & $-0.3$ & [$-1.3$, $+0.5$] \\
+digits & reuploading & $+0.1$ & [$-0.9$, $+0.9$] \\
+fashion\_mnist & baseline & $-0.0$ & [$-0.9$, $+0.8$] \\
+fashion\_mnist & bias\_pad & $-0.1$ & [$-1.0$, $+1.0$] \\
+fashion\_mnist & positive\_orthant & $-0.5$ & [$-1.2$, $+0.2$] \\
+fashion\_mnist & reuploading & $-0.1$ & [$-0.8$, $+0.8$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+An interval excluding zero is read as a remaining gap (or benefit); an interval including zero is consistent with parity, not evidence of equivalence. No fix was evaluated on the ten held-out datasets; these gaps therefore describe the five calibration tasks only.
+
 \subsection{Q4: Can the score predict which fix will work?}\label{sec:q4}
 
-\textbf{Answer: partly. Two of three forecasts were confirmed.}
+\textbf{Answer: exploratory. Only two forecast entries were prospective: the breast-cancer forecast was refuted and the hedged ionosphere forecast was borne out. Results for bias\_pad and for heart under positive\_orthant already existed.}
 
-\begin{table}[h]
+Table~\ref{tab:forecast} compares the \S\ref{sec:forecast} forecast (committed in the public repository as \href{https://github.com/huzknowgit/amplitude-encoding-diagnostic/commit/9f53b946ac0e6cfc2295a91debffd9c744b5060e}{\texttt{9f53b94}}, 5 July 2026) with the observed outcomes and the timing of the corresponding runs.
+
+\begin{table}[H]
 \centering\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth} >{\raggedright\arraybackslash}X l@{}}
+\caption{Forecast (\S\ref{sec:forecast}) versus observed outcome.}\label{tab:forecast}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}X l@{}}
 \toprule
-Forecast (\S\ref{sec:forecast}) & Outcome & Verdict \\
+Forecast (\S\ref{sec:forecast}) & Timing & Outcome & Verdict \\
 \midrule
-bias\_pad recovers all flagged datasets & heart $+12.2$\pp, breast cancer $+17.7$\pp & \textbf{confirmed} \\
-positive\_orthant recovers heart & $+14.4$\pp & \textbf{confirmed} \\
-positive\_orthant may hurt ionosphere & $-6.1$\pp\ on average, significant at all five sizes & \textbf{confirmed} \\
-positive\_orthant does \emph{not} recover breast cancer & $+19.5$\pp & \textbf{refuted} \\
+bias\_pad recovers all flagged datasets & result existed before commit & heart $+12.2$\pp, breast cancer $+17.7$\pp & confirmed (not prospective) \\
+positive\_orthant recovers heart & result existed before commit & $+14.4$\pp & confirmed (not prospective) \\
+positive\_orthant may hurt ionosphere & committed before run & $-6.1$\pp\ on average, significant at all five sizes & \textbf{borne out} (prospective, hedged) \\
+positive\_orthant does \emph{not} recover breast cancer & committed before run & $+19.5$\pp & \textbf{refuted} (prospective) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\noindent(We count the three positive\_orthant forecasts as the test; bias\_pad's recovery was also forecast and confirmed.)
+\noindent Only the breast-cancer and ionosphere entries were written before their runs; the other two were committed after those results already existed.
 
-\lead{The confirmed harm is the strongest result here.}Predicting that a fix will \emph{damage} a dataset, from a preprocessing calculation alone, is a harder test than predicting benefit, because nothing about the fix's design suggests it. The damage appeared as forecast.
+\lead{The ionosphere harm was the one prospective success, but it was hedged.}Predicting that a fix will \emph{damage} a dataset from a preprocessing calculation alone is a harder test than predicting benefit, and the ionosphere forecast was committed before its run; however, it said ``may hurt'', and one such success does not validate the rule. The damage appeared as forecast.
 
-\lead{The miss is informative.}positive\_orthant recovered breast cancer even though its $T$ barely changed ($0.276 \to 0.262$). What \emph{did} change was the cosine, from $-0.959$ to $+0.965$: the opposite-average geometry was removed even though the encoded classes stayed close. This suggests that the change in cosine, not the change in $T$, predicts whether a fix will help. We stress that this is a \textbf{hypothesis formed after the fact}, from the one case that broke the forecast; it has not been tested in advance. What we can defend now is: screen with the score; treat a fix that \emph{lowers} both $T$ and the probe (as positive\_orthant did on ionosphere: $T$ $0.564 \to 0.223$, probe $0.852 \to 0.745$) as a warning that it destroys information the data needs; and treat cosine-based ranking of fixes as promising but unproven.
+\lead{The miss is informative, but it does not validate a cosine rule.}positive\_orthant recovered breast cancer even though its $T$ barely changed ($0.276 \to 0.262$). What \emph{did} change was the cosine, from $-0.959$ to $+0.965$: the opposite-average geometry was removed even though the encoded classes stayed close. It is tempting to infer that the change in cosine, not the change in $T$, predicts whether a fix will help. We do not draw that conclusion: the idea was formed after seeing the one case that broke the forecast, and the arm data contradict a simple cosine rule. positive\_orthant makes the cosine strongly positive on every dataset ($+0.918$ to $+0.992$; Table~\ref{tab:postremedy}), including ionosphere ($+0.992$), where it significantly harms accuracy. The cosine therefore cannot distinguish the breast-cancer recovery from the ionosphere harm. On ionosphere, positive\_orthant also lowered both $T$ ($0.564 \to 0.223$) and the linear probe ($0.852 \to 0.745$); we record this as a single observation, not a rule, because the same fix lowered both on breast cancer ($T$ $0.276 \to 0.262$, probe $0.967 \to 0.854$) yet recovered it by $+19.5$\pp. The post-hoc cosine hypothesis remains unvalidated; the prospective record here consists of one refuted forecast and one hedged forecast that was borne out.
 
 \subsection{Robustness checks}
 
 \begin{itemize}
-\item \textbf{Cosine versus $\boldsymbol{T}$.} The cosine is the stronger single score ($\rho = -0.80$ on five datasets, $-0.72$ on fifteen) than $T$ ($-0.10$ and $-0.37$, not significant), because it measures the opposite-average geometry directly. $T$ still earns its place: the ionosphere warning in \S\ref{sec:q4} is visible in $T$ and the probe but not in the cosine, which is pinned near $+0.99$ for every positive\_orthant dataset.
+\item \textbf{Cosine versus $\boldsymbol{T}$.} The cosine is the stronger single score on every set examined: $\rho = -0.80$ on the five calibration datasets, $-0.72$ pooled across fifteen, and $-0.64$ on the ten held-out datasets ($p = 0.055$). $T$ is weaker in each comparison: $\rho = -0.10$ on five; pooled across fifteen, $-0.54$ on balanced accuracy ($p = 0.041$) but $-0.37$ on raw accuracy ($p = 0.17$); and $-0.59$ on the ten held-out datasets ($p = 0.079$). The cosine measures the opposite-average geometry directly. $T$ and the linear probe remain complementary: on ionosphere both fell under positive\_orthant ($T$ $0.564 \to 0.223$, probe $0.852 \to 0.745$) while the cosine rose to $+0.992$, but this is a single observation, not a rule (\S\ref{sec:q4}).
 \item \textbf{Cutoff sensitivity.} On the five calibration datasets, any $T$ cutoff in $(0.28, 0.45)$ combined with any probe cutoff in $(0.80, 0.86)$ gives the same five verdicts. Appendix A.6 derives the recommended zone.
 \item \textbf{Re-uploading checks.} Its output is confirmed non-symmetric ($\max|f(x) - f(-x)| > 0.01$ at initialization), its circuit matches an independent NumPy reference to $< 10^{-4}$, and its gradients match finite differences.
 \end{itemize}
@@ -520,18 +565,18 @@ positive\_orthant does \emph{not} recover breast cancer & $+19.5$\pp & \textbf{r
 % =====================================================================
 \section{Discussion: why this matters}
 
-\lead{A decision before training, not a diagnosis after it.}Without the score, a practitioner learns that amplitude encoding is wrong for their data by watching a training run stall, and may well blame the optimizer or the circuit depth. With it, they learn the same thing from one pass over the data. Practical guidance:
+\lead{A data-only screen before quantum training, not a diagnosis after it.}Without the score, a practitioner learns that amplitude encoding is wrong for their data by watching a training run stall, and may well blame the optimizer or the circuit depth. With it, they get a directional warning from one pass over the data before committing to quantum training. Practical guidance:
 \begin{itemize}
-\item \textbf{Cosine near $\boldsymbol{-1}$ and the classes are separable classically:} expect amplitude encoding to fail. Fix it before training.
-\item \textbf{Low $\boldsymbol{T}$ but the classes are also hard classically:} the difficulty is in the data; changing the encoding is unlikely to help.
-\item \textbf{Large $\boldsymbol{T}$ or aligned averages:} amplitude encoding is not the bottleneck.
+\item \textbf{Cosine near $\boldsymbol{-1}$ and classes separable classically:} treat this as a tentative warning that amplitude encoding will fail; confirm by comparing against a classical baseline before choosing or fixing an encoding.
+\item \textbf{Low $\boldsymbol{T}$ but the classes are also hard classically:} do not conclude that changing the encoding cannot help. On held-out data this pattern accompanied sizable deficits (diabetes $+21.2$\pp, blood transfusion $+14.6$\pp; \S\ref{sec:q2}), and no fix was tested there. Confirm against a classical baseline.
+\item \textbf{Large $\boldsymbol{T}$ or aligned averages:} not a safe all-clear. Four held-out datasets with $T$ above the cutoff still had deficits above 5\pp\ (climate crashes $+32.2$\pp\ at $T = 0.34$, musk $+10.0$\pp\ at $T = 0.39$, spambase $+8.1$\pp\ at $T = 0.53$, QSAR $+5.3$\pp\ at $T = 0.43$; Table~\ref{tab:heldout}), and aligned averages were harmless only on the two calibration image datasets. Confirm against a classical baseline.
 \end{itemize}
 
-\lead{The failure is caused by a preprocessing choice, so it can be undone.}Standardization creates the opposite-average geometry; it is not a property of the data or of quantum models in general. That is why the fixes work. But not every fix is safe: positive\_orthant removed the symmetry and also damaged ionosphere, and the score warned of this in advance. Re-uploading was the only fix that helped where needed without harming anything at full data.
+\lead{The failure is caused by a preprocessing choice, so it can be mitigated.}Standardization creates the opposite-average geometry; it is not a property of the data or of quantum models in general. That is why the fixes help. But not every fix is safe, and even positive\_orthant, whose flagged gaps are consistent with parity, damaged ionosphere; the forecast committed before the ionosphere run had named it as a possible harm (``may hurt''), while re-uploading dipped at small data on the two image tasks. All fix conclusions are limited to the five calibration datasets on which they were tested.
 
-\lead{Which fix to use.}bias\_pad is the cheapest and safest preprocessing fix. Re-uploading is the most robust overall, at the cost of a larger circuit. positive\_orthant should be checked with the post-fix score before use.
+\lead{Which fix to use.}On these five datasets, no single fix dominates. bias\_pad is the cheapest and safest preprocessing option: at full data it helped both flagged datasets without significant harm anywhere, and both flagged gaps remain negative with CIs excluding zero. Its fraction-averaged recovery is the smallest of the three (16.8\pp\ averaged over the flagged datasets), although at full data it beats re-uploading on heart ($+12.2$ vs $+10.3$\pp) while trailing it on breast cancer ($+17.7$ vs $+19.1$\pp). positive\_orthant gives the largest full-data and fraction-averaged recovery on the flagged datasets (breast cancer $+19.5$\pp, heart $+14.4$\pp; 19.1\pp\ averaged over fractions), but it is the only fix with significant harm at full data (ionosphere), and it should be validated against a classical baseline on the target task rather than screened by post-fix diagnostics alone. Re-uploading matches positive\_orthant on breast cancer (largest $\dz$, 6.51), avoids harm on ionosphere, but is weakest on heart ($+10.3$\pp, lowest $\dz$ 1.89), needs a larger circuit, and has significant small-data dips on the two image datasets.
 
-\lead{Relation to benchmarking concerns.}[Bowles et al., 2024] show that fair comparisons erase many claimed quantum advantages. This work is complementary: rather than arguing about advantage, it predicts one specific, common failure before it happens and validates fixes under the kind of fair, paired protocol those authors call for.
+\lead{Relation to benchmarking concerns.}[Bowles et al., 2024] show that fair comparisons erase many claimed quantum advantages. This work is complementary: rather than arguing about advantage, it predicts one specific, common failure before it happens and evaluates fixes under the kind of fair, paired protocol those authors call for.
 
 \lead{Scope.}The score applies to \emph{static} amplitude encodings, where the $x \leftrightarrow -x$ symmetry holds. It is a test for one common design choice, not a general forecast of quantum-classifier performance. Its value is that this common choice is where a silent failure lives.
 
@@ -540,20 +585,21 @@ positive\_orthant does \emph{not} recover breast cancer & $+19.5$\pp & \textbf{r
 
 \begin{enumerate}
 \item \textbf{Simulation only.} All results are exact simulations, without hardware noise; they are the QNN's best case. The score itself is a property of the data and does not depend on hardware.
-\item \textbf{Fifteen datasets and one synthetic family.} The continuous score is validated on ten held-out datasets; the yes/no cutoffs were tuned on five and do not transfer as fixed constants. More encodings, task types and geometries remain untested.
+\item \textbf{Fifteen datasets and one synthetic family.} The continuous score is tested on ten held-out datasets, where the balanced-accuracy association is $\rho = -0.64$ (permutation $p = 0.055$) and therefore suggestive rather than significant at the 0.05 level; the pooled fifteen-dataset correlation includes the five calibration datasets. The yes/no cutoffs were tuned on five and do not transfer as fixed constants. More encodings, task types and geometries remain untested.
 \item \textbf{Two-class tasks only.} Extending $T$ to more than two classes (for example, pairwise) is untested.
-\item \textbf{Approximate parameter matching for re-uploading} on the 64-dimensional datasets (151 vs 67 parameters), disclosed in every table.
-\item \textbf{Calibration was retrospective; there was no pre-registration.} The cutoffs were tuned on datasets whose outcomes were known. The ten held-out datasets and the fix forecast are the out-of-sample elements; the forecast went two for three.
+\item \textbf{Approximate parameter matching.} The re-uploading QNN has more parameters than the classical control on the 64-dimensional datasets (151 vs 67); bias\_pad on digits and Fashion-MNIST pads 64 to 128 dimensions, giving the classical control 131 parameters versus 78 for the QNN. Both are disclosed in \S\ref{sec:fixes} and \S\ref{sec:setup}.
+\item \textbf{Calibration was retrospective; there was no pre-registration.} The cutoffs were tuned on datasets whose outcomes were known. The ten held-out datasets are the out-of-sample validation. The remedy forecast is exploratory: only the breast-cancer and ionosphere positive\_orthant entries were committed before their runs; one was refuted and the other was hedged (``may hurt'') and borne out. Results for bias\_pad and for heart under positive\_orthant already existed at commit time.
+\item \textbf{Fixes were tested on the five calibration datasets only.} No fix arm was run on the ten held-out datasets, so the recovery and residual-gap results in \S\ref{sec:q3} do not establish how the fixes transfer elsewhere.
 \item \textbf{Re-uploading's data needs.} A small, significant dip on the image datasets at the smallest training sizes ($-1.9$\pp), absent at full data.
-\item \textbf{The gap is not only the symmetry.} The quantum-minus-classical gap the cosine predicts includes general QNN weakness: the companion study found the small QNN no stronger than the classical model even without opposite averages. The synthetic experiment isolates the mechanism, but on real data the score predicts \emph{QNN disadvantage under this encoding}, which the mechanism drives but does not wholly explain.
+\item \textbf{Recovery is incomplete and the gap is not only the symmetry.} At full data, bias\_pad and re-uploading still trail the classical control on both flagged datasets (95\% CIs exclude zero), while positive\_orthant's flagged gaps are consistent with parity (Table~\ref{tab:gaps}). The classical-minus-QNN gap the cosine predicts includes general QNN weakness: the companion study found the small QNN no stronger than the classical model even without opposite averages. The synthetic experiment isolates the mechanism, but on real data the score predicts \emph{QNN disadvantage under this encoding}, which the mechanism drives but does not wholly explain.
 \end{enumerate}
 
 % =====================================================================
 \section{Conclusion}
 
-It is established theory that amplitude-encoded classifiers fail when standardization places the class averages opposite each other [Wang et al., 2025; Zając et al., 2026]. This paper supplies the practical workflow around that fact. A one-pass score, chiefly the class-mean cosine, predicts the QNN's deficit on held-out data ($\rho = -0.72$, $p = 0.003$), while the fixed yes/no cutoffs do not transfer and are reported as such. Three fixes recover accuracy on exactly the flagged datasets (breast cancer $0.784 \to 0.961$; effect sizes up to $\dz = 6.5$) and leave the others alone, with one forecast exception. A controlled experiment isolates the mechanism. And the score, recomputed after a fix, forecast which fix would help, including a correctly predicted harm, with one miss that suggests a refinement for future testing.
+It is established theory that amplitude-encoded classifiers fail when standardization places the class averages opposite each other [Wang et al., 2025; Zając et al., 2026]. This paper supplies the practical workflow around that fact. A one-pass score, chiefly the class-mean cosine, predicts the QNN's deficit across fifteen datasets ($\rho = -0.72$, $p = 0.003$); restricted to the ten held-out datasets the association is in the same direction but not significant at 0.05 ($\rho = -0.64$, $p = 0.055$), while the fixed yes/no cutoffs do not transfer and are reported as such. On the five calibration datasets, all three fixes recover both flagged datasets (breast cancer $0.784 \to 0.961$; effect sizes up to $\dz = 6.5$), but recovery is incomplete: bias\_pad and re-uploading still trail the classical control on the flagged datasets at full data, positive\_orthant harms ionosphere, re-uploading dips at small data on the image tasks, and no fix was tested on the held-out datasets. A controlled experiment isolates the mechanism. A forecast from the recomputed diagnostics was committed before two of the positive\_orthant runs: it was refuted for breast cancer and, though hedged as ``may hurt'', borne out for ionosphere. Results for bias\_pad and for heart under positive\_orthant already existed. The miss does not establish the post-hoc cosine hypothesis, and one hedged prospective success makes the forecast exploratory rather than confirmatory.
 
-The score costs a fraction of one training run and turns a silent, easily misdiagnosed failure into a decision made before any compute is spent. Its scope is static amplitude encodings, two-class tasks and exact simulation.
+The score costs a fraction of one training run and turns a silent, easily misdiagnosed failure into a data-only screen before quantum training. Its scope is static amplitude encodings, two-class tasks and exact simulation.
 
 % =====================================================================
 \section*{Statements and Declarations}
@@ -561,7 +607,7 @@ The score costs a fraction of one training run and turns a silent, easily misdia
 
 \lead{Data availability.}All datasets are public. The five calibration datasets are available through scikit-learn and OpenML; the ten held-out datasets are on OpenML under the ids in Table~\ref{tab:heldoutdata}. No new data were collected.
 
-\lead{Code availability.}The simulator, pipeline, diagnostic and analysis code, and scripts reproducing every number, table and figure are archived at DOI: \href{https://doi.org/10.5281/zenodo.22323357}{10.5281/zenodo.22323357}. A public GitHub repository will be linked on publication.
+\lead{Code availability.}The v1.0.0 archive at DOI \href{https://doi.org/10.5281/zenodo.22323357}{10.5281/zenodo.22323357} contains an earlier snapshot of the code, tables and figures; it predates \file{scripts/postfix_gaps.py} and the updated correlation JSON. The current code and all cited artifacts, including \file{scripts/postfix_gaps.py}, \file{outputs/a1_suite/analysis/postfix_gaps.csv}, and \file{outputs/a1_expanded/balanced_accuracy_correlation.json}, together with the full Git history (including the forecast commit \texttt{9f53b94} and the remedy artifacts in \texttt{7410307}) are publicly available at \href{https://github.com/huzknowgit/amplitude-encoding-diagnostic}{github.com/huzknowgit/amplitude-encoding-diagnostic}.
 
 \lead{Funding.}The author received no specific funding for this work.
 
